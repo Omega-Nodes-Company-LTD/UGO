@@ -1,8 +1,8 @@
 ---
 title: "Primo avvio"
 description: "Accendere UGO, metterlo nel dock e fare la prima conversazione."
-version: "0.38.0"
-last_updated: "2026-11-27"
+version: "0.91.0"
+last_updated: "2026-11-28"
 author: "ThinkPink Studio"
 ---
 
@@ -13,14 +13,28 @@ Serve che il server sia già stato installato (se non lo è, chi lo gestisce tro
 
 ## Collegare il telefono a UGO
 
-1. Sul telefono, apri l'app **Tailscale** e verifica di essere connesso alla rete di casa. Senza,
-   il telefono non trova UGO.
-2. Apri il browser e vai all'indirizzo di UGO che ti è stato dato. È del tipo
-   `https://ugo.tua-rete.ts.net` — **deve cominciare per `https://`**: su un indirizzo `http://` il
-   telefono si rifiuta di dare il microfono, e UGO resta muto per colpa del browser, non sua.
-   Compare il muso del porcetto su sfondo scuro.
-3. Nella barra in alto leggi **connesso**, con un pallino verde accanto. Se leggi _disconnesso_,
-   controlla il punto 1.
+Di norma UGO sta su un indirizzo web (per esempio `https://ugo.omeganodes.ai`) e **non ti serve
+nessuna app o rete particolare**: ti serve il browser e un codice. Se invece chi gestisce il server
+lo tiene solo nella rete di casa, vai alla fine di questa sezione.
+
+1. Apri il browser del telefono e vai all'indirizzo di UGO che ti è stato dato. **Deve cominciare per
+   `https://`**: su un indirizzo `http://` il telefono si rifiuta di dare il microfono, e UGO resta
+   muto per colpa del browser, non sua.
+2. Compare la schermata **Fammi entrare**. Scrivi il **codice di abbinamento** che ti ha dato chi
+   amministra UGO e tocca **Entra**. Vale dieci minuti e una volta sola; maiuscole, spazi e
+   trattino non contano. Se ti è arrivato un link che comincia per `/pair/`, aprilo: il codice si
+   scrive da solo e resta da toccare **Entra**.
+3. Compare il muso del porcetto su sfondo scuro. Nella barra in alto leggi **connesso**, con un
+   pallino verde accanto. Se leggi _disconnesso_, controlla di avere campo o Wi-Fi e ricarica la
+   pagina; se torna **Fammi entrare**, il codice era scaduto o già usato: chiedine uno nuovo.
+
+Come si genera il codice, come entrare con l'email e come togliere un telefono sta in
+[Entrare da fuori casa](./entrare-da-fuori-casa.md).
+
+**Se UGO sta solo nella rete di casa.** Allora la schermata **Fammi entrare** non compare e serve
+essere nella stessa rete: apri l'app **Tailscale** sul telefono, verifica di essere connesso, e vai
+all'indirizzo di UGO che ti è stato dato (del tipo `https://ugo.tua-rete.ts.net`, sempre con
+`https://`). Senza la rete, il telefono non trova UGO.
 
 ## Installarlo come app
 
@@ -115,5 +129,6 @@ Il tasto **⌃** in fondo alla fila riporta tutto. UGO si ricorda la scelta: ogn
 
 ## Prossimi Passi
 
+- [Entrare da fuori casa](./entrare-da-fuori-casa.md)
 - [Parlare con UGO](../02-core-features/parlare-con-ugo.md)
 - [Problemi comuni](../04-troubleshooting/problemi-comuni.md)

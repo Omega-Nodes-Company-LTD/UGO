@@ -3389,6 +3389,14 @@ conversazione. **Non è chiuso**: la spec è una bozza non approvata e le **sess
   `primo-avvio.md` (parla ancora di Tailscale, ADR-127 ha messo soul sul web); la spiegazione dei permessi; la spec della vetrina
   per l'acquirente; le pagine legali; come suona il saluto
   detto dal TTS del telefono; la tenuta della finestra di 60 s con una persona vera.
+- **2026-11-28, i lavori aperti della spec §8**: **(2) fatto** — `primo-avvio.md` riscritta nella sezione «Collegare il telefono»
+  (v0.91.0): `https://` → «Fammi entrare» → codice → **Entra**, Tailscale solo se il server sta nella rete di casa; rimanda a
+  `entrare-da-fuori-casa.md`. Ricavata da `routes/deviceAccess.ts`, ADR-127 e `apps/face/index.html`, **non provata su un telefono**; le
+  sezioni «Installarlo come app» e quelle sotto **non sono state riverificate** (restano come erano). **(1) progettato, non costruito**
+  — `docs/ADR/133-il-link-d-ingresso-monouso.md`, **PROPOSTA**: link monouso da `member`, consumato con un tocco e non con l'apertura
+  (le anteprime brucerebbero un GET), 24 h; la scelta è una raccomandazione mia, **da confermare**; costruirlo vuole migrazione,
+  `/admin` e un **nuovo bundle del muso**. **(4) spiegazione dei permessi e (5) spec della vetrina: non fatti** (il testo dei permessi
+  è delicato sul piano legale; la vetrina vuole decisioni di prodotto).
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).
