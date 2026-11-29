@@ -1,14 +1,15 @@
 ---
-title: "Il copione del primo incontro (BOZZA)"
+title: "Il copione del primo incontro"
 description: "UGOMKT-11, scelta E1: cosa dice la creatura appena consegnata — il saluto, la domanda, la risposta e il congedo — e come lo si verifica."
-version: "0.3.0-bozza"
-last_updated: "2026-11-28"
+version: "0.4.0"
+last_updated: "2026-11-29"
 author: "Senior Principal Engineer & Privacy Officer"
 ---
 
-# Il copione del primo incontro (BOZZA)
+# Il copione del primo incontro
 
-**Stato: bozza non approvata, ma implementata e provata** (v0.91.0, PR #125 in bozza).
+**Stato: approvato dal proprietario il 2026-11-29, implementato e provato** (v0.91.0, PR #125).
+Restano aperti il congedo (§8.2) e le sessioni con persone vere (§6).
 Specifica il lavoro 3 di `PRIMI_CINQUE_MINUTI.md` §8, dopo la scelta **E1**: la creatura
 **conduce** la prima conversazione con **una riga e una domanda**. **Le tre scelte di voce sono
 chiuse (2026-11-26): V3, alla connessione, in silenzio se la persona tace.** Il codice: saluto in
@@ -152,4 +153,5 @@ La parte generata è probabilistica: la prova è una **frequenza** su più esecu
 2. Il congedo (§4) oggi lo genera il modello: le frasi vietate si controllano con `makesAPromise`,
    ma il testo non è fisso e nelle sonde compaiono congedi vaghi («a presto»). Tenerlo generato o
    renderlo fisso: **non deciso**.
-3. L'approvazione del copione da parte del proprietario, e le sessioni con persone vere (§6).
+3. ~~L'approvazione del copione da parte del proprietario~~ **data il 2026-11-29**. Restano le
+   sessioni con persone vere (§6).

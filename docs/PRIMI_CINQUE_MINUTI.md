@@ -1,15 +1,17 @@
 ---
-title: "I primi cinque minuti — specifica (BOZZA)"
+title: "I primi cinque minuti — specifica"
 description: "UGOMKT-11: come dovrebbe essere il primo incontro con una creatura, con le scelte chiuse e quelle scartate segnate."
-version: "0.5.0-bozza"
-last_updated: "2026-11-28"
+version: "0.6.0"
+last_updated: "2026-11-29"
 author: "Senior Principal Engineer & Privacy Officer"
 ---
 
-# I primi cinque minuti — specifica (BOZZA)
+# I primi cinque minuti — specifica
 
-**Stato: bozza, non approvata.** Il 2026-11-26 sono state chiuse le scelte **A1, B1, C1, D1, E1**
-(sezione 2): **nessuna scelta resta aperta**. La spec però **non è approvata**: nessun tempo
+**Stato: approvata dal proprietario il 2026-11-29** (scelte A1–E1, copione, e la lettura di D1:
+telefono come corpo, senza guscio). **L'approvazione non chiude UGOMKT-11**: restano le pagine
+legali riviste e le cinque sessioni (sezione 10). Il 2026-11-26 sono state chiuse le scelte
+**A1, B1, C1, D1, E1** (sezione 2): **nessuna scelta resta aperta**. Nessun tempo
 umano è stato misurato e le cinque sessioni non sono state fatte. Dove manca una misura, c'è
 scritto. **Dalla 0.5.0 la spec è completa nel contenuto**: ogni minuto, ogni giuntura, il
 giorno dopo e la regola di riuscita sono scritti, con cosa è fatto nel codice e cosa no; i
@@ -184,12 +186,12 @@ Ogni punto è una fase a sé (regola 8). Se si riaprono B2/B3 o C2 serve un ADR.
 2. Chi conduce le sessioni, e dove si trovano cinque persone esterne allo studio?
 3. Il congedo resta generato dal modello (e misurato) o diventa un testo fisso?
 
-## 10. Cosa separa questa bozza da una spec approvata
+## 10. Cosa separa questa spec approvata dalla chiusura di UGOMKT-11
 
-Il contenuto è scritto. Per approvarla mancano cose che **non posso chiudere io**:
+Il contenuto è scritto e approvato. Per chiudere la card mancano cose che **non posso chiudere io**:
 
-1. **L'approvazione del proprietario** su A1–E1, sul copione e in particolare sulla lettura
-   mia di D1 (telefono come corpo, senza guscio).
+1. ~~L'approvazione del proprietario~~ **Data il 2026-11-29** su A1–E1, sul copione e su D1
+   (telefono come corpo, senza guscio).
 2. **Le pagine legali riviste** da chi ne ha titolo (§3, §9.1) prima di far provare persone esterne.
 3. **Le cinque sessioni** con `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md`: da lì escono i tempi
    (§7.2), la tenuta del saluto alla connessione, se la persona trova la riga «scrivigli…», e

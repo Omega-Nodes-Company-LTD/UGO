@@ -3335,8 +3335,8 @@ notarizzazione. L'icona è provvisoria (`icons/icon.png`): va sostituita e rigen
 
 Branch `feat/UGOMKT-11-primi-cinque-minuti-telefono-come-casa-d`, PR #125 **in bozza**. Criterio (Product lens): spec dei
 primi 5 minuti, provata con 5 persone esterne, e il giorno dopo la creatura cita spontaneamente qualcosa della prima
-conversazione. **Non è chiuso**: la spec è una bozza non approvata e le **sessioni con persone esterne non sono state fatte**
-(quindi nessun tempo umano misurato).
+conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-11-29**: A1–E1, copione, lettura di D1) ma le
+**sessioni con persone esterne non sono state fatte** (quindi nessun tempo umano misurato) e le pagine legali non sono riviste.
 
 - **Decisioni chiuse, 2026-11-26** (`PRIMI_CINQUE_MINUTI.md` §2, `COPIONE_PRIMO_INCONTRO.md`): **A1** i cinque minuti cominciano dal
   primo tocco sul telefono con la creatura già consegnata; **B1** il pagamento sta fuori; **C1** deploy ospitato (il kit «a casa
@@ -3344,8 +3344,8 @@ conversazione. **Non è chiuso**: la spec è una bozza non approvata e le **sess
   — **lettura mia** del titolo del compito, alternativa scartata scritta; **E1** la creatura conduce; copione: formula **V3**,
   saluto **alla connessione** (la mia proposta era ai sensi), **silenzio** se la persona tace.
 - **Documenti**: `MISURA_PRIMO_INCONTRO.md` (il percorso di oggi, 10 passaggi di mano, solo la parte macchina misurata: < 1,5 s),
-  `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md` v0.5.0 (mai usata), `PRIMI_CINQUE_MINUTI.md` v0.5.0-bozza, `COPIONE_PRIMO_INCONTRO.md`
-  v0.3.0-bozza. **2026-11-28**: la spec è **completa nel contenuto** (§4 riallineato al saluto alla connessione e a ciò che è
+  `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md` v0.5.0 (mai usata), `PRIMI_CINQUE_MINUTI.md` v0.6.0 (approvata 2026-11-29), `COPIONE_PRIMO_INCONTRO.md`
+  v0.4.0 (approvato 2026-11-29; resta aperto il congedo). **2026-11-28**: la spec è **completa nel contenuto** (§4 riallineato al saluto alla connessione e a ciò che è
   fatto, §6 con la sonda, §8 con lo stato dei sei lavori, nuovo §10 su cosa separa la bozza dall'approvazione); **resta bozza non
   approvata**. Trovato leggendo `apps/face`: la riga «scrivigli…» manda il testo **senza passare dal cancello del nome**, quindi è
   un'uscita dal rischio dei 60 s; non so se la persona la trova. La spiegazione dei permessi **non esiste** (`micReason.ts` spiega
