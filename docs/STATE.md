@@ -3437,6 +3437,10 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   link assente dalla tabella dei tempi, minore non registrato, dettatura senza «nessuna conservazione», immagini intere), il testo dei
   permessi parola per parola, le domande e una tabella d'esito vuota. Nessuna pagina legale è stata modificata; i segnaposto del
   titolare restano e li deve dare il proprietario.
+- **Sblocco delle sessioni (2026-11-29)**: i tre ostacoli restano **aperti** e sono di persone, non di codice (titolare: cinque dati
+  mancanti; revisore: nessuno incaricato; conduttore e cinque partecipanti: nessuno). Preparato `docs/SBLOCCO_PRIMO_INCONTRO.md` v0.1.0:
+  per ognuno chi decide, il materiale pronto (scheda dati da compilare, messaggio al revisore, profilo del conduttore, criteri e tabella
+  dei partecipanti P1–P5, proposta di oblio a fine prova) e quando è chiuso. Nessun nome o dato inventato.
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).
