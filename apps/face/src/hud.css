@@ -794,8 +794,32 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* UGOMKT-11: la spiegazione prima dei permessi. Si legge in piedi, su un telefono: righe corte. */
+#senses-list {
+  margin: 0;
+  padding: 0 24px 0 40px;
+  max-width: 34rem;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#senses-list li + li {
+  margin-top: 10px;
+}
+#senses-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#senses-cancel {
+  background: transparent !important;
+  color: var(--ink) !important;
+  border: 1px solid #3a4258 !important;
+}
 #pair-overlay button,
-#entry-overlay button {
+#entry-overlay button,
+#senses-overlay button {
   height: 48px;
   padding: 0 20px;
   border-radius: 10px;

@@ -20,6 +20,7 @@ import { resolveSoulUrl, soulHttpBase } from "./soulUrl.js";
 import { currentKey, installSoulKey, socketUrlWithKey, type KeyStore } from "./deviceKey.js";
 import { wireTypedLine } from "./typedLine.js";
 import { PairingScreen } from "./pairingScreen.js";
+import { markSensesExplained, needsSensesExplanation } from "./sensesExplained.js";
 import { myBuildId, shouldReload } from "./version.js";
 import { DEFAULT_SENSITIVITY, SENSITIVITIES, type NoiseSensitivity } from "./noiseGate.js";
 import { CHROME_STORE_KEY, mountHudChrome, type ChromeState } from "./hudChrome.js";
@@ -1119,8 +1120,32 @@ const pointerGaze = startPointerGaze(canvas, (target) => {
   renderer.setGaze(target);
 });
 
-micButton.addEventListener("click", () => {
-  void (async () => {
+/**
+ * UGOMKT-11: prima dei due permessi del sistema, una volta per dispositivo, si dice DOVE vanno
+ * le cose che la persona dice e mostra. «Ho capito» è il gesto che `getUserMedia` richiede:
+ * l'ordine dei permessi (microfono per primo) non cambia, si sposta solo il tocco.
+ */
+const sensesOverlay = requireElement("#senses-overlay");
+function askToExplainThenActivate(): void {
+  if (!needsSensesExplanation(keyStore)) {
+    void activateSenses();
+    return;
+  }
+  sensesOverlay.hidden = false;
+}
+requireElement("#senses-go").addEventListener("click", () => {
+  markSensesExplained(keyStore);
+  sensesOverlay.hidden = true;
+  void activateSenses();
+});
+requireElement("#senses-cancel").addEventListener("click", () => {
+  // niente permessi, niente segno di «letta»: la spiegazione tornerà al prossimo tocco
+  sensesOverlay.hidden = true;
+});
+micButton.addEventListener("click", askToExplainThenActivate);
+
+function activateSenses(): Promise<void> {
+  return (async () => {
     await awake.acquire();
     // il microfono PRIMA della camera, come sempre: e' l'ordine in cui il
     // gesto dell'utente vale ancora, ed e' l'unico senso che le orecchie
@@ -1181,7 +1206,7 @@ micButton.addEventListener("click", () => {
     micButton.hidden = true;
     earsButton.hidden = false;
   })();
-});
+}
 
 earsButton.addEventListener("click", () => {
   // Si chiede al MUSO se sta ascoltando, non al riconoscitore del browser.

@@ -93,6 +93,30 @@
         </form>
         <p id="pair-status" data-testid="pair-status" role="status"></p>
       </div>
+      <!-- UGOMKT-11: cosa succede a ciò che dici e che mostri, PRIMA dei due permessi del
+           sistema. Compare una volta per dispositivo; «Ho capito» è il gesto per i permessi.
+           BOZZA di testo: non rivista da chi ha titolo legale (spec §9.1). -->
+      <div id="senses-overlay" data-testid="senses-overlay" class="overlay" role="dialog"
+           aria-labelledby="senses-title" hidden>
+        <b id="senses-title">Prima di accendere i sensi</b>
+        <ul id="senses-list">
+          <li><strong>Microfono, per sentirti.</strong> Quello che dici diventa testo. Di norma lo fa
+            il server di UGO con un servizio esterno; se quella strada non funziona, il
+            riconoscimento del tuo browser (su Chrome passa dai server di Google). Il testo arriva a UGO.</li>
+          <li><strong>Fotocamera, per seguirti con lo sguardo.</strong> Il volto è guardato sul tuo
+            telefono, per muovere le pupille. Quando compari, un ritaglio piccolo del volto può
+            andare al server di UGO per capire se ti conosce; se non ti conosce, ne tiene solo
+            un'impronta cifrata. Un'immagine intera parte solo quando UGO ti guarda per davvero, e va
+            a un servizio che la descrive: non viene salvata.</li>
+          <li>Per fermarti: <strong>ti ascolto</strong> spegne le orecchie, <strong>Metti in
+            privacy</strong> spegne tutto. Il telefono ti chiederà il permesso, uno alla volta.</li>
+        </ul>
+        <p>Cosa si conserva e per quanto è scritto nell'informativa sulla privacy.</p>
+        <div id="senses-actions">
+          <button id="senses-go" data-testid="senses-go" type="button">Ho capito, attiva</button>
+          <button id="senses-cancel" data-testid="senses-cancel" type="button">Non adesso</button>
+        </div>
+      </div>
       <!-- ADR-133: chi riceve la creatura apre un link e tocca. Il tocco, non l'apertura,
            consuma il link: le anteprime dei messaggi lo aprono da sole. -->
       <div id="entry-overlay" data-testid="entry-overlay" class="overlay" hidden>

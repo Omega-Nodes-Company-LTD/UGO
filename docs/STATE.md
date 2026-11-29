@@ -3416,6 +3416,21 @@ conversazione. **Non è chiuso**: la spec è una bozza non approvata e le **sess
   nome: che i 2 dell'ingresso ci siano è **dedotto dal conteggio** (36 test nelle spec del muso + altri 3 di un secondo giro), non
   letto riga per riga. **Non provato**: l'app iOS col link universale; come il link arriva a chi
   riceve (oggi lo copia un amministratore dal pannello). **Giro regola 12**: BO, `/admin` e FE toccati, vedi sopra.
+- **La spiegazione dei permessi (UGOMKT-11, lavoro 4), costruita 2026-11-29.** Prima di «Attiva sensi», una volta per dispositivo
+  (`localStorage`, chiave `ugo-senses-explained`), compare «Prima di accendere i sensi»: microfono (il testo diventa testo, di norma dal
+  server di UGO con un servizio esterno, altrimenti dal browser: su Chrome Google), fotocamera (volto guardato sul telefono; un ritaglio
+  piccolo può andare al server per riconoscerti, un'impronta cifrata se non ti conosce; un'immagine intera solo quando UGO ti guarda,
+  non salvata), come fermarsi. «Ho capito, attiva» è il gesto per i permessi: l'ordine non cambia (microfono prima); «Non adesso» non
+  apre niente. **BO**: nessuno. **`/admin`**: non toccato (nessun dato ha cambiato forma). **FE**: `index.html`, `hud.css`, `main.ts`,
+  `sensesExplained.ts` — **serve ricostruire il bundle di soul**. Prove: 4 unit sulla memoria (187 test del muso verdi, `tsc` e `eslint`
+  puliti); l'e2e `senses.e2e.spec.ts` (2 test) è scritto e **non l'ho mai visto girare**: in locale soul non è diventato sano in tempo.
+  **Il testo è una bozza che nessuno con titolo legale ha riletto**, e dice cosa fanno i sensi, non cosa si conserva (rimanda
+  all'informativa, che ha ancora i segnaposto `[ indirizzo ]` e `[ email ]`). **Trovato scrivendola, da vedere con chi ha titolo**:
+  (1) `primo-avvio.md` diceva che il default era il riconoscimento di Google e `?stt=locale` un'opzione: **era il contrario** dal
+  ADR-109 (default: dettatura sul server → OpenAI via OpenRouter; Google solo come ripiego); corretto il riquadro, la sottosezione
+  «Misurare le orecchie» **resta com'era e ormai è vecchia**; (2) per ADR-057 un volto sconosciuto si conserva come impronta cifrata
+  *senza* che la persona abbia dato un consenso, mentre l'informativa lo prevede «se li insegni»: **non ho deciso io cosa sia giusto**,
+  ho scritto nella schermata ciò che il codice fa.
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).

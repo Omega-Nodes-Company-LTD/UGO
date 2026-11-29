@@ -57,23 +57,24 @@ col telefono in tasca e lo schermo spento. Per il dock questo basta.
 
 1. Tocca **Attiva sensi** nel foglio dei comandi in fondo allo schermo (su un computer i comandi
    sono la colonna a sinistra, sotto la voce «Sensi»).
-2. Il telefono chiede il permesso per microfono e fotocamera: concedili entrambi. Senza microfono
+2. La prima volta su un dispositivo compare **Prima di accendere i sensi**: dice a cosa servono
+   microfono e fotocamera e dove vanno le cose che dici e che mostri. Leggila e tocca **Ho capito,
+   attiva**. Con **Non adesso** non succede niente e la schermata torna al prossimo tocco.
+3. Il telefono chiede il permesso per microfono e fotocamera: concedili entrambi. Senza microfono
    UGO non ti sente; senza fotocamera non ti segue con lo sguardo.
-3. Il pulsante sparisce: da adesso le pupille ti seguono e UGO sobbalza ai rumori forti.
-4. Da questo momento **lo schermo resta acceso** finché UGO è in ascolto: nel dock non si spegne a
+4. Il pulsante sparisce: da adesso le pupille ti seguono e UGO sobbalza ai rumori forti.
+5. Da questo momento **lo schermo resta acceso** finché UGO è in ascolto: nel dock non si spegne a
    metà discorso. Se cambi app e torni, si riaccende da solo.
 
 > Se il telefono si spegne lo stesso, guarda il risparmio energetico: sotto una certa soglia di
 > batteria alcuni telefoni ignorano la richiesta. Nel dock, tienilo alimentato.
 
-> **Una cosa da sapere sull'ascolto continuo.** Il riconoscimento vocale è quello del browser, e
-> quello di Chrome **non è locale**: mentre le orecchie sono accese, ciò che dici passa dai server di
-> Google per essere trascritto. Il pulsante **ti ascolto** è il modo di chiudere il rubinetto in qualsiasi
-> momento; la soluzione definitiva è la dettatura locale sul server di casa. Chi vuole provarla
-> già adesso apre il muso con `?stt=locale` nell'indirizzo: le frasi vengono trascritte in casa e
-> Google esce dal percorso; se il server non ce l'ha accesa, il muso torna da solo al
-> riconoscitore del browser e lo scrive nel registro. Diventerà il default quando l'avremo
-> misurata per bene su un telefono vero.
+> **Una cosa da sapere sull'ascolto continuo.** Di norma ciò che dici viene trascritto dal **server
+> di UGO**, che si appoggia a un servizio esterno (OpenAI, tramite OpenRouter): l'audio esce dal
+> telefono per quel solo scopo. Se quella strada non funziona su questo dispositivo, il muso ripiega
+> sul riconoscimento del **browser**, e quello di Chrome **non è locale**: passa dai server di
+> Google. Il pulsante **ti ascolto** chiude il rubinetto in qualsiasi momento. Cosa si conserva e
+> per quanto è scritto nell'[informativa sulla privacy](../05-legale/informativa-privacy.md).
 
 ### Misurare le orecchie: il metro per scegliere il default
 
