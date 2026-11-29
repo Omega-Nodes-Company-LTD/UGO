@@ -124,9 +124,11 @@ nomi, email o telefoni nel repo (regola 6, e le sessioni sono dati personali).
 ### 3.3 Dopo ogni sessione `[PROPOSTA]`
 
 Voce e volto di una persona esterna sono stati trattati. **Proposta**, da far confermare al
-revisore: a prova finita (non prima del «giorno dopo») la creatura di prova si **dimentica** col
-pulsante dell'oblio, che distrugge anche le impronte ignote (ADR-057), e il partecipante viene
-avvisato di quando. Così nulla di una prova resta oltre la prova.
+revisore: a prova finita (non prima del «giorno dopo») la **creatura di prova** si butta, una per
+persona, e il partecipante viene avvisato di quando. **Correzione (2026-11-29):** qui avevo scritto
+che bastasse il pulsante «dimentica». **Non è provato e probabilmente non basta**: cancella un
+*essere* e le impronte ignote, non i messaggi di chi ha solo parlato. Il dettaglio, e la prova a
+secco che serve prima della prima sessione, sono in `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md` §7.
 
 **Chiuso quando:** conduttore nominato, cinque partecipanti con data di sessione e del «giorno
 dopo» nella tabella, e il revisore ha dato il via.

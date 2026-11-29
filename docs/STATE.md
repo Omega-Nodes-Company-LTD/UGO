@@ -3445,6 +3445,33 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   Luweero), privacy@omeganodes.ai e info@omeganodes.ai — in `informativa-privacy.md` v1.1.1 e `termini-d-uso.md` v1.0.1. Il
   fornitore uguale al titolare l'ho **assunto io**. Foro: **Kampala**, indicato dal proprietario (termini v1.0.2): nessun segnaposto resta nelle due pagine. Aggiunte al fascicolo tre domande per il
   revisore che nascono da questi dati (rappresentante UE art. 27, «Legge italiana» per una società ugandese, P.O. Box come sede).
+- **Parere preliminare (2026-11-29)**: la revisione legale **resta non fatta** (serve chi ha titolo). Scritto
+  `docs/PARERE_PRELIMINARE_PRIMO_INCONTRO.md` v0.1.0 da chi non è avvocato: giudizio «le sessioni non dovrebbero partire con le
+  pagine di oggi», tre blocchi (impronta di sconosciuti senza consenso; titolare in Uganda: rappresentante UE e trasferimenti;
+  la schermata dei permessi non è un consenso e informa poco), nove correzioni, condizioni per le sessioni e una scheda di
+  consenso del partecipante in bozza. Riferimenti normativi a memoria, tutti `[NON VERIFICATO]`. Nessuna pagina modificata.
+- **Criterio 2, la scheda (2026-11-29)**: `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md` v0.6.0 allineata al costruito (link d'ingresso, copione
+  che esiste, spiegazione dei permessi come passo 3c, riga *camera*) e con i **cancelli** davanti a tutto (§0): revisione firmata,
+  consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
+  bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
+  creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
+- **Prova a secco del buttare la creatura di prova (2026-11-29)**: `apps/soul/tests/integration/discardTestCreature.integration.test.ts`, Postgres vero,
+  3 test verdi in locale (**in CI da vedere**; eslint pulito; mutazione provata: spazzare solo per `gosino_id` lo rompe). **Trovato:**
+  `unknown_prints` è per **casa** (`account_id`), non per creatura: il volto di chi è passato sopravvive a un «butto la creatura»; l'unità
+  è la **casa di prova**, e si spazza ogni tabella con `gosino_id` o `account_id`, scoperte da `information_schema`, con i tentativi
+  che le chiavi esterne richiedono. **Nessun codice di produzione** (regola 14: nessuna rotta, nessun comando): la procedura sta solo
+  nel test. **Non coperti:** bucket (audio 90 giorni, foto), backup (30 giorni), log, fornitori, tabelle senza le due colonne. Cancello 6
+  della scheda: provato sul database, **non chiuso**.
+- **La schermata dei permessi, la scelta (2026-11-29)** — parere B3. «Ho capito» non era un consenso sul volto: ora tre pulsanti, **«Sì, voce
+  e fotocamera»**, **«Solo la voce»** e **«Non adesso»**. Con «solo la voce» `activateSenses` **non apre la fotocamera né carica il
+  rilevatore** (nessun permesso della camera, nessun ritaglio verso soul; `data-camera="off"`). Si ricorda **solo il sì** (chiave
+  `ugo-senses-choice`, valore `voice-and-camera`); «solo la voce» no, così chi ha detto no può ancora dire sì; il vecchio
+  `ugo-senses-explained` **non vale più** (quel testo non bastava). Il testo ora nomina il titolare, privacy@omeganodes.ai, i 30 giorni
+  dell'impronta e la dettatura senza «nessuna conservazione». **Giro (regola 12):** **BO** nessuno; **`/admin`** non toccato (nessun dato
+  ha cambiato forma); **FE** `index.html`, `hud.css`, `main.ts`, `sensesExplained.ts` (+ test unit 189 verdi, e2e `senses.e2e.spec.ts`
+  riscritto a 4 test, **in CI da vedere**; tsc ed eslint puliti). **Serve ricostruire il bundle di soul.** **Non fatto:** il link
+  all'informativa (soul non serve la pagina e non ho un indirizzo pubblico), e la schermata resta una bozza per il revisore. **Limite:**
+  non esiste un punto da cui cambiare idea dopo «sì»: «Metti in privacy» spegne tutto, ma la scelta salvata resta.
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).
