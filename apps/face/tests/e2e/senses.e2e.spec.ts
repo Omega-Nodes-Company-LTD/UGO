@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 // (una volta per dispositivo) è il gesto che poi apre i permessi.
 
 const KEY = "ugo-senses-explained";
+const SENSES_ON_TIMEOUT_MS = 30_000;
 
 const faceUrl = (): string => {
   const ws = process.env.UGO_E2E_SOUL_WS;
@@ -44,13 +45,15 @@ test("«Ho capito» accende i sensi e la spiegazione non torna sullo stesso disp
   await page.getByTestId("btn-mic").click();
   await page.getByTestId("senses-go").click();
   await expect(page.getByTestId("senses-overlay")).toBeHidden();
-  // il microfono finto di Chrome concede il permesso: il pulsante lascia il posto alle orecchie
-  await expect(page.getByTestId("btn-mic")).toBeHidden();
+  // il microfono finto di Chrome concede il permesso: il pulsante lascia il posto alle orecchie.
+  // Ma si nasconde SOLO dopo che il rilevatore di volti (WASM + modello MediaPipe) ha finito di
+  // caricarsi: su un runner CI supera i 5 s di default, e in CI è già fallito per questo.
+  await expect(page.getByTestId("btn-mic")).toBeHidden({ timeout: SENSES_ON_TIMEOUT_MS });
   expect(await stored(page)).toBe("1");
 
   // un'altra visita sullo stesso dispositivo: il tocco accende subito, senza rileggere
   await openFace(page);
   await page.getByTestId("btn-mic").click();
-  await expect(page.getByTestId("btn-mic")).toBeHidden();
+  await expect(page.getByTestId("btn-mic")).toBeHidden({ timeout: SENSES_ON_TIMEOUT_MS });
   await expect(page.getByTestId("senses-overlay")).toBeHidden();
 });
