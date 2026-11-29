@@ -1,7 +1,7 @@
 ---
 title: "Termini d'uso"
 description: "Le regole per usare UGO quando è raggiungibile dal web: chi può entrare, cosa fa il servizio e cosa non promette."
-version: "1.0.1"
+version: "1.0.2"
 last_updated: "2026-11-29"
 author: "ThinkPink Studio"
 ---
@@ -53,7 +53,7 @@ ferme le responsabilità che la legge non consente di escludere.
 
 ## Legge applicabile
 
-Legge italiana. Foro competente: **[ foro ]**, salvo quanto previsto inderogabilmente dalla legge.
+Legge italiana. Foro competente: **Kampala**, salvo quanto previsto inderogabilmente dalla legge.
 
 ## Modifiche
 

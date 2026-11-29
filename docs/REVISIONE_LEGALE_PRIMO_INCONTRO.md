@@ -33,15 +33,17 @@ in una pagina utente, `[NON VERIFICATO]` non so.
 sede Kawempe division, Kawempe 1, Kakungulu 1, Central, Kampala, Uganda (P.O. Box 172130, Luweero),
 privacy@omeganodes.ai (informativa), info@omeganodes.ai (termini). Il proprietario ha detto che il
 **titolare** è quella società; che sia anche il **fornitore** l'ho assunto io perché ha dato
-indirizzo ed email per entrambe le pagine: va confermato. **Resta un segnaposto**: `[ foro ]`
-nei termini (riga «Legge italiana. Foro competente»). Non è un dato che io possa scegliere.
+indirizzo ed email per entrambe le pagine: va confermato. **Il foro è stato indicato dal
+proprietario: Kampala** (termini, riga «Legge italiana. Foro competente»). Nessun segnaposto resta
+nelle due pagine.
 
 Cose che il revisore deve vedere **perché i dati sono questi**:
 
 - titolare con sede in **Uganda** che offre un servizio a persone in Italia/UE: serve un
   **rappresentante nell'Unione** (art. 27 GDPR)? `[NON VERIFICATO]`;
-- i termini dicono **«Legge italiana»** e un foro italiano, per una società ugandese: è
-  coerente? `[NON VERIFICATO]`;
+- i termini dicono **«Legge italiana»** con foro **Kampala**: legge di un Paese e foro di un altro.
+  È coerente, e vale anche per i consumatori residenti in Italia/UE, a cui il foro del loro
+  Paese non si può togliere? `[NON VERIFICATO]`;
 - l'indirizzo ha una **casella postale a Luweero** e una sede a Kampala: quale va indicata
   come sede, e un P.O. Box basta per l'art. 13? `[NON VERIFICATO]`.
 
