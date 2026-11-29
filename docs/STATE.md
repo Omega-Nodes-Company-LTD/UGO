@@ -3409,10 +3409,12 @@ conversazione. **Non è chiuso**: la spec è una bozza non approvata e le **sess
   emette, hash e non segreto, **aprire non consuma**, il tocco dà `member` e il link si brucia, **dieci tocchi insieme: entra uno**,
   scaduto/sconosciuto/già usato rispondono uguale, revoca, 429 al sesto, giornale senza segreto); **mutazione**: con il `GET` che
   consuma, il test «aprire non consuma» cade. Unit: `webSecurity` (+`/v1/entry-links` chiusa, `/v1/entry-links/redeem` aperta, AASA),
-  `deepLinks`. `tsc`/`eslint` puliti su soul e face; `soul` 700+ test unit verdi tranne i 3 già noti di Windows. **Non provato**: l'e2e
-  `apps/face/tests/e2e/entry.e2e.spec.ts` è scritto ma **non l'ho visto passare per intero in locale** (il solo test «scaduto» è
-  passato una volta; il resto è caduto per i timeout del Postgres del container, `CONNECT_TIMEOUT`, anche nelle query del test: nessun
-  messaggio attribuibile al codice; **serve la CI**, che ha la chiave vera); l'app iOS col link universale; come il link arriva a chi
+  `deepLinks`. `tsc`/`eslint` puliti su soul e face; `soul` 700+ test unit verdi tranne i 3 già noti di Windows. **E2E**:
+  `apps/face/tests/e2e/entry.e2e.spec.ts` (2 test, browser vero contro soul vero) **in locale non è mai passato per intero** (il solo
+  test «scaduto» una volta; il resto è caduto per i timeout del Postgres del container, `CONNECT_TIMEOUT`, anche nelle query del
+  test); **in CI è passato**: PR #125, commit `deb526b`, 7 controlli su 7 verdi, job e2e «39 passed». Il log non elenca i test per
+  nome: che i 2 dell'ingresso ci siano è **dedotto dal conteggio** (36 test nelle spec del muso + altri 3 di un secondo giro), non
+  letto riga per riga. **Non provato**: l'app iOS col link universale; come il link arriva a chi
   riceve (oggi lo copia un amministratore dal pannello). **Giro regola 12**: BO, `/admin` e FE toccati, vedi sopra.
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
