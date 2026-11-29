@@ -1,9 +1,11 @@
 # ADR-133 — Il link d'ingresso monouso per chi riceve la creatura
 
-**Stato: PROPOSTA** (2026-11-28, UGOMKT-11, lavoro 1 di `PRIMI_CINQUE_MINUTI.md` §8). **Non
-implementata e non approvata dal proprietario.** La scelta fra le alternative è stata fatta
-dall'assistente come raccomandazione («link monouso da `member`») e va confermata. Niente codice
-e niente migrazione finché non è accettata (regola 5: ogni cambio schema strutturale = ADR).
+**Stato: ACCETTATA** (proprietario, 2026-11-29: «accept ADR-133 and build the entry link»). La
+scelta fra le alternative era una raccomandazione dell'assistente (link monouso da `member`, via
+rotta) e il proprietario l'ha accettata con la richiesta di costruirla; **le 24 ore restano un
+default di lavoro, non una misura**. Costruita nella stessa fase (UGOMKT-11, lavoro 1 di
+`PRIMI_CINQUE_MINUTI.md` §8): migrazione `0063_il-link-d-ingresso`, `services/entryLink.ts`, rotte in
+`routes/deviceAccess.ts`, pulsante in `/admin`, schermata in `apps/face`.
 
 ## Contesto
 
@@ -55,7 +57,7 @@ del titolare. Per chi **riceve** servono un solo gesto **e** l'autorità minima.
   (PII, retention, base giuridica) e oggi la porta email vale solo per il titolare. Rimandata: non
   serve al primo incontro e si decide con chi ha titolo legale (spec §9.1).
 
-## Conseguenze (se accettata)
+## Conseguenze
 
 - **BO:** una tabella (`entry_links`: `account_id`, `token_hash`, `expires_at`, `used_at`,
   `token_id`, `created_by_token_id`) **via drizzle-kit**, senza RLS come `login_links` (si legge prima

@@ -9,6 +9,7 @@ import {
   redeemPairingCode,
   WEB_SESSION_TTL_MS,
 } from "../services/deviceAccess.js";
+import { createEntryLink, redeemEntryLink } from "../services/entryLink.js";
 import { loginEmail, type Mailer } from "../services/resendMailer.js";
 import { soleAccount } from "../services/tenantAuth.js";
 import { AttemptLimiter, appleAppSiteAssociation, sessionCookie } from "../services/webSecurity.js";
@@ -74,6 +75,54 @@ export function registerDeviceAccessRoutes(app: FastifyInstance, deps: DeviceAcc
       resourceId: "-",
     });
     return reply.code(201).send({ code: made.code, expiresAt: made.expiresAt.toISOString() });
+  });
+
+  // ADR-133: il link per chi riceve la creatura. Come il codice, lo emette solo chi amministra
+  app.post("/v1/entry-links", { preHandler: deps.guard }, async (request, reply) => {
+    if (deps.publicUrl === undefined) {
+      return problem(reply, 501, "Entry links need the house to be on the web (UGO_PUBLIC_URL)");
+    }
+    const made = await inAccount(deps.db, request, reply, { requireAdmin: true }, async (db, accountId) =>
+      createEntryLink(db, { accountId, createdByTokenId: request.tenant?.tokenId ?? "unknown" }),
+    );
+    if (made === undefined) return reply;
+    await deps.audit?.record({
+      verb: "entry_link_issued",
+      outcome: "ok",
+      actor: request.tenant,
+      resourceType: "entry_link",
+      resourceId: "-",
+    });
+    const url = `${deps.publicUrl.replace(/\/$/u, "")}/enter/${made.secret}`;
+    return reply.code(201).send({ url, expiresAt: made.expiresAt.toISOString() });
+  });
+
+  // il tocco sul pulsante del muso: solo qui il link si consuma
+  app.post("/v1/entry-links/redeem", async (request, reply) => {
+    if (tooMany(request.ip, reply)) return reply;
+    const parsed = redeemSchema.safeParse(request.body);
+    if (!parsed.success) return problem(reply, 400, "Invalid entry request");
+    const issued = await redeemEntryLink(
+      deps.db,
+      parsed.data.secret,
+      `dispositivo: ${parsed.data.deviceLabel ?? "app"} (link d'ingresso)`,
+    );
+    if (issued === undefined) return problem(reply, 401, "Invalid or expired link");
+    await deps.audit?.record({
+      verb: "entry_link_redeemed",
+      outcome: "ok",
+      resourceType: "token",
+      resourceId: issued.id,
+    });
+    return reply.code(201).send({ token: issued.token });
+  });
+
+  // aprire il link NON lo consuma (le anteprime lo aprono da sole): si porta
+  // il segreto al muso, che chiede un tocco
+  app.get("/enter/:secret", async (request, reply) => {
+    if (tooMany(request.ip, reply)) return reply;
+    const { secret } = request.params as { secret: string };
+    return reply.redirect(`/?enter=${encodeURIComponent(secret)}`, 302);
   });
 
   app.post("/v1/pair", async (request, reply) => {

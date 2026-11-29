@@ -3393,10 +3393,27 @@ conversazione. **Non è chiuso**: la spec è una bozza non approvata e le **sess
   (v0.91.0): `https://` → «Fammi entrare» → codice → **Entra**, Tailscale solo se il server sta nella rete di casa; rimanda a
   `entrare-da-fuori-casa.md`. Ricavata da `routes/deviceAccess.ts`, ADR-127 e `apps/face/index.html`, **non provata su un telefono**; le
   sezioni «Installarlo come app» e quelle sotto **non sono state riverificate** (restano come erano). **(1) progettato, non costruito**
-  — `docs/ADR/133-il-link-d-ingresso-monouso.md`, **PROPOSTA**: link monouso da `member`, consumato con un tocco e non con l'apertura
-  (le anteprime brucerebbero un GET), 24 h; la scelta è una raccomandazione mia, **da confermare**; costruirlo vuole migrazione,
-  `/admin` e un **nuovo bundle del muso**. **(4) spiegazione dei permessi e (5) spec della vetrina: non fatti** (il testo dei permessi
-  è delicato sul piano legale; la vetrina vuole decisioni di prodotto).
+  — `docs/ADR/133-il-link-d-ingresso-monouso.md`, **ACCETTATA 2026-11-29** e **costruita**: link monouso da `member`, consumato con un
+  tocco e non con l'apertura (le anteprime brucerebbero un GET), 24 h (default di lavoro, non una misura). **(4) spiegazione dei
+  permessi e (5) spec della vetrina: non fatti** (il testo dei permessi è delicato sul piano legale; la vetrina vuole decisioni di
+  prodotto).
+- **Il link d'ingresso (UGOMKT-11, lavoro 1, ADR-133), costruito 2026-11-29.** **BO**: migrazione `0063_il-link-d-ingresso` (tabella
+  `entry_links`, via drizzle-kit, solo hash), `services/entryLink.ts`, `POST /v1/entry-links` (`requireAdmin`, 501 senza
+  `UGO_PUBLIC_URL`), `POST /v1/entry-links/redeem` (aperta: `needsToken`, con test), `GET /enter/:secret` (redirect a `/?enter=`, **non
+  consuma**), AASA con `/enter/*`, due verbi d'audit (`entry_link_issued`, `entry_link_redeemed`, mai il segreto), tabella fra le
+  credenziali esportate-ma-omesse (`policyTables`, `exportCoverage`). **`/admin`**: pulsante «Genera un link per chi riceve» accanto a
+  «Genera un codice» (via `call()`, id nel markup; `script.test.ts` verde). **FE**: schermata `#entry-overlay` («Una creatura ti
+  aspetta» + «Entra»), `PairingScreen.showEntry/enter`, `deepLinks` con `enter`; il primo 401 non la copre con «Fammi entrare»; se la
+  rete manca lo dice invece di restare su «Un attimo…». **Cambia `apps/face`: serve ricostruire il bundle di soul (`pnpm build`), e
+  redeploy di soul con la migrazione.** Prove: 9 integrazione su Postgres vero (`entryLink.integration.test.ts`: solo l'amministratore
+  emette, hash e non segreto, **aprire non consuma**, il tocco dà `member` e il link si brucia, **dieci tocchi insieme: entra uno**,
+  scaduto/sconosciuto/già usato rispondono uguale, revoca, 429 al sesto, giornale senza segreto); **mutazione**: con il `GET` che
+  consuma, il test «aprire non consuma» cade. Unit: `webSecurity` (+`/v1/entry-links` chiusa, `/v1/entry-links/redeem` aperta, AASA),
+  `deepLinks`. `tsc`/`eslint` puliti su soul e face; `soul` 700+ test unit verdi tranne i 3 già noti di Windows. **Non provato**: l'e2e
+  `apps/face/tests/e2e/entry.e2e.spec.ts` è scritto ma **non l'ho visto passare per intero in locale** (il solo test «scaduto» è
+  passato una volta; il resto è caduto per i timeout del Postgres del container, `CONNECT_TIMEOUT`, anche nelle query del test: nessun
+  messaggio attribuibile al codice; **serve la CI**, che ha la chiave vera); l'app iOS col link universale; come il link arriva a chi
+  riceve (oggi lo copia un amministratore dal pannello). **Giro regola 12**: BO, `/admin` e FE toccati, vedi sopra.
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).

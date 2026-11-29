@@ -21,6 +21,8 @@ describe("the token wall (ADR-127)", () => {
     "/v1/memories/search",
     "/v1/privacy/export",
     "/v1/pairing-codes",
+    // ADR-133: emettere un link d'ingresso è dell'amministratore; solo il tocco è aperto
+    "/v1/entry-links",
     "/v1/mcp",
   ])("closes %s", (path) => {
     expect(needsToken(path)).toBe(true);
@@ -35,6 +37,8 @@ describe("the token wall (ADR-127)", () => {
     "/v1/pair",
     "/v1/login/email",
     "/v1/login/redeem",
+    "/v1/entry-links/redeem",
+    "/enter/abc",
     "/v1/version",
     "/v1/vetrina",
     "/v1/vetrina/123/pedigree",
@@ -49,6 +53,8 @@ describe("the token wall (ADR-127)", () => {
     expect(needsToken("/v1/pairing")).toBe(true);
     expect(needsToken("/v1/vetrinaX")).toBe(true);
     expect(needsToken("/v1/login/email/../../chat")).toBe(true);
+    expect(needsToken("/v1/entry-links/redeem/../../chat")).toBe(true);
+    expect(needsToken("/v1/entry-links/redeemX")).toBe(true);
   });
 });
 
@@ -133,13 +139,13 @@ describe("the pairing code", () => {
 });
 
 describe("apple-app-site-association", () => {
-  it("opens /pair and /login links in the app", () => {
+  it("opens /pair, /login and /enter links in the app", () => {
     expect(appleAppSiteAssociation(["8UH44UM49Z.ai.omeganodes.ugo"])).toEqual({
       applinks: {
         details: [
           {
             appIDs: ["8UH44UM49Z.ai.omeganodes.ugo"],
-            components: [{ "/": "/pair/*" }, { "/": "/login/*" }],
+            components: [{ "/": "/pair/*" }, { "/": "/login/*" }, { "/": "/enter/*" }],
           },
         ],
       },

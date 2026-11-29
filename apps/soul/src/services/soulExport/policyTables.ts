@@ -111,6 +111,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
     embed: { vector: "embedding", from: "text", required: true },
   },
   house_documents: { encrypted: ["filename"], mediaColumn: "s3_key" },
+  entry_links: { omit: credentials },
   list_items: { encrypted: ["text"] },
   login_links: { omit: credentials },
   meetings: { mediaColumn: "audio_uri" },

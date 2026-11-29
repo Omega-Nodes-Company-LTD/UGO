@@ -71,6 +71,7 @@ describe("the export policy", () => {
       "access_tokens",
       "pairing_codes",
       "login_links",
+      "entry_links",
       "customer_access_tokens",
       "recognition_profiles",
       "unknown_prints",

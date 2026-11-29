@@ -155,6 +155,23 @@ $("pair-new").addEventListener("click", () => {
   }, "pair-msg");
 });
 
+// ADR-133: il link per chi riceve. Compare una volta sola, in un campo da cui si copia
+$("entry-new").addEventListener("click", () => {
+  void section(async () => {
+    const made = await call("/v1/entry-links", { method: "POST", body: JSON.stringify({}) });
+    const until = new Date(made.expiresAt).toLocaleString("it-IT", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+    });
+    $("entry-url").hidden = false;
+    $("entry-url").value = made.url;
+    $("entry-url").select();
+    $("entry-note").hidden = false;
+    $("entry-note").className = "msg ok";
+    $("entry-note").textContent = "Copialo adesso, non si rivede. Vale fino al " + until + ", una volta sola.";
+    await loadKeys();
+  }, "pair-msg");
+});
+
 $("key-rows").addEventListener("click", (event) => {
   const id = event.target.dataset ? event.target.dataset.burn : undefined;
   if (!id) return;

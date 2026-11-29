@@ -24,6 +24,8 @@ lo tiene solo nella rete di casa, vai alla fine di questa sezione.
    amministra UGO e tocca **Entra**. Vale dieci minuti e una volta sola; maiuscole, spazi e
    trattino non contano. Se ti è arrivato un link che comincia per `/pair/`, aprilo: il codice si
    scrive da solo e resta da toccare **Entra**.
+   Se invece ti è arrivato un link con `/enter/` dentro, non serve nessun codice: aprilo, compare
+   **Una creatura ti aspetta**, e tocchi **Entra**.
 3. Compare il muso del porcetto su sfondo scuro. Nella barra in alto leggi **connesso**, con un
    pallino verde accanto. Se leggi _disconnesso_, controlla di avere campo o Wi-Fi e ricarica la
    pagina; se torna **Fammi entrare**, il codice era scaduto o già usato: chiedine uno nuovo.

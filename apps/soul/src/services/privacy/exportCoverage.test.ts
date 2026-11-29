@@ -32,6 +32,7 @@ const NOT_PERSONAL: Readonly<Record<string, string>> = {
   access_tokens: "credenziali: sono hash di token, non dati della famiglia",
   pairing_codes: "credenziali: hash di codici di abbinamento a uso singolo (ADR-127)",
   login_links: "credenziali: hash di link di accesso a uso singolo (ADR-127)",
+  entry_links: "credenziali: hash di link d'ingresso a uso singolo (ADR-133)",
 };
 
 function tablesInSchema(): string[] {

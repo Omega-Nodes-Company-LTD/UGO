@@ -93,6 +93,14 @@
         </form>
         <p id="pair-status" data-testid="pair-status" role="status"></p>
       </div>
+      <!-- ADR-133: chi riceve la creatura apre un link e tocca. Il tocco, non l'apertura,
+           consuma il link: le anteprime dei messaggi lo aprono da sole. -->
+      <div id="entry-overlay" data-testid="entry-overlay" class="overlay" hidden>
+        <b>Una creatura ti aspetta</b>
+        <p>Tocca per entrare: da adesso questo dispositivo è di casa.</p>
+        <button id="entry-submit" data-testid="entry-submit" type="button">Entra</button>
+        <p id="entry-status" data-testid="entry-status" role="status"></p>
+      </div>
       <div id="qr-overlay" data-testid="qr-overlay" class="overlay" hidden>
         <b>Piacere, UGO</b>
         <p>Inquadra per i contatti.</p>
