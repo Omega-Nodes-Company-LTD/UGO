@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  markSensesExplained,
-  needsSensesExplanation,
-  SENSES_EXPLAINED_KEY,
+  rememberedCameraChoice,
+  rememberSensesChoice,
+  SENSES_CHOICE_KEY,
   type ExplainedMemory,
 } from "./sensesExplained.js";
 
@@ -15,19 +15,26 @@ function memoryOf(): ExplainedMemory & { stored: Map<string, string> } {
   };
 }
 
-describe("la spiegazione prima dei permessi", () => {
-  it("compare finché la persona non l'ha letta, poi non più", () => {
+describe("la scelta prima dei permessi", () => {
+  it("il sì alla fotocamera si ricorda: la spiegazione non torna sullo stesso dispositivo", () => {
     const memory = memoryOf();
-    expect(needsSensesExplanation(memory)).toBe(true);
-    markSensesExplained(memory);
-    expect(memory.stored.get(SENSES_EXPLAINED_KEY)).toBe("1");
-    expect(needsSensesExplanation(memory)).toBe(false);
+    expect(rememberedCameraChoice(memory)).toBeUndefined();
+    rememberSensesChoice(memory, "voice-and-camera");
+    expect(memory.stored.get(SENSES_CHOICE_KEY)).toBe("voice-and-camera");
+    expect(rememberedCameraChoice(memory)).toBe("voice-and-camera");
   });
 
-  it("senza memoria compare sempre: è la scelta prudente", () => {
-    expect(needsSensesExplanation(undefined)).toBe(true);
+  it("«solo la voce» non lascia traccia: chi ha detto no può ancora dire sì", () => {
+    const memory = memoryOf();
+    rememberSensesChoice(memory, "voice-only");
+    expect(memory.stored.size).toBe(0);
+    expect(rememberedCameraChoice(memory)).toBeUndefined();
+  });
+
+  it("senza memoria la scelta si rifà sempre: è la scelta prudente", () => {
+    expect(rememberedCameraChoice(undefined)).toBeUndefined();
     expect(() => {
-      markSensesExplained(undefined);
+      rememberSensesChoice(undefined, "voice-and-camera");
     }).not.toThrow();
   });
 
@@ -40,15 +47,21 @@ describe("la spiegazione prima dei permessi", () => {
         throw new Error("blocked");
       },
     };
-    expect(needsSensesExplanation(broken)).toBe(true);
+    expect(rememberedCameraChoice(broken)).toBeUndefined();
     expect(() => {
-      markSensesExplained(broken);
+      rememberSensesChoice(broken, "voice-and-camera");
     }).not.toThrow();
   });
 
-  it("un valore che non è quello scritto da noi non vale come «letta»", () => {
+  it("il vecchio segno «letta» (bastava «Ho capito») non vale più come consenso", () => {
     const memory = memoryOf();
-    memory.setItem(SENSES_EXPLAINED_KEY, "forse");
-    expect(needsSensesExplanation(memory)).toBe(true);
+    memory.setItem("ugo-senses-explained", "1");
+    expect(rememberedCameraChoice(memory)).toBeUndefined();
+  });
+
+  it("un valore che non è quello scritto da noi non vale", () => {
+    const memory = memoryOf();
+    memory.setItem(SENSES_CHOICE_KEY, "forse");
+    expect(rememberedCameraChoice(memory)).toBeUndefined();
   });
 });

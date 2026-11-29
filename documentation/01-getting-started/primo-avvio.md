@@ -1,8 +1,8 @@
 ---
 title: "Primo avvio"
 description: "Accendere UGO, metterlo nel dock e fare la prima conversazione."
-version: "0.91.0"
-last_updated: "2026-11-28"
+version: "0.93.0"
+last_updated: "2026-11-29"
 author: "ThinkPink Studio"
 ---
 
@@ -57,12 +57,20 @@ col telefono in tasca e lo schermo spento. Per il dock questo basta.
 
 1. Tocca **Attiva sensi** nel foglio dei comandi in fondo allo schermo (su un computer i comandi
    sono la colonna a sinistra, sotto la voce «Sensi»).
-2. La prima volta su un dispositivo compare **Prima di accendere i sensi**: dice a cosa servono
-   microfono e fotocamera e dove vanno le cose che dici e che mostri. Leggila e tocca **Ho capito,
-   attiva**. Con **Non adesso** non succede niente e la schermata torna al prossimo tocco.
-3. Il telefono chiede il permesso per microfono e fotocamera: concedili entrambi. Senza microfono
-   UGO non ti sente; senza fotocamera non ti segue con lo sguardo.
-4. Il pulsante sparisce: da adesso le pupille ti seguono e UGO sobbalza ai rumori forti.
+2. Compare **Prima di accendere i sensi**: dice chi tiene i dati (OMEGA NODES COMPANY LIMITED),
+   a cosa servono microfono e fotocamera, dove vanno le cose che dici e che mostri e per quanto
+   si tiene l'impronta di un volto che UGO non conosce (30 giorni). **Scegli tu:**
+   - **Sì, voce e fotocamera**: si accendono entrambi. La scelta si ricorda su questo dispositivo,
+     quindi la schermata non torna;
+   - **Solo la voce**: si apre solo il microfono. La fotocamera **non si accende**, il telefono non
+     ne chiede il permesso e nessun volto parte verso UGO. Questa scelta **non si ricorda**: al
+     prossimo tocco la schermata torna, e puoi dire sì alla fotocamera;
+   - **Non adesso**: non succede niente e la schermata torna al prossimo tocco.
+3. Il telefono chiede il permesso per il microfono e, se hai scelto la fotocamera, anche per
+   quella: concedili. Senza microfono UGO non ti sente; senza fotocamera non ti segue con lo
+   sguardo (e non ti riconosce dal volto).
+4. Il pulsante sparisce: da adesso UGO ti ascolta, e se hai scelto la fotocamera le pupille ti
+   seguono. UGO sobbalza ai rumori forti.
 5. Da questo momento **lo schermo resta acceso** finché UGO è in ascolto: nel dock non si spegne a
    metà discorso. Se cambi app e torni, si riaccende da solo.
 
