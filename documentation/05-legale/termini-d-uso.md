@@ -1,8 +1,8 @@
 ---
 title: "Termini d'uso"
 description: "Le regole per usare UGO quando è raggiungibile dal web: chi può entrare, cosa fa il servizio e cosa non promette."
-version: "1.0.0"
-last_updated: "2026-11-09"
+version: "1.0.1"
+last_updated: "2026-11-29"
 author: "ThinkPink Studio"
 ---
 
@@ -13,7 +13,8 @@ il **titolare della casa**, che usa UGO per sé.
 
 ## Chi fornisce il servizio
 
-**[ ragione sociale o nome del fornitore ]**, **[ indirizzo ]**, **[ email di contatto ]**.
+**OMEGA NODES COMPANY LIMITED**, Kawempe division, Kawempe 1, Kakungulu 1, Central, Kampala, Uganda
+(P.O. Box 172130, Luweero), **info@omeganodes.ai**.
 
 ## Chi può entrare
 

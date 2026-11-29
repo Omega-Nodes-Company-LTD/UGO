@@ -27,12 +27,23 @@ in una pagina utente, `[NON VERIFICATO]` non so.
 | 4 | `documentation/02-core-features/il-primo-incontro.md` e `le-facce.md` | Dicono a chi entra in casa cosa viene tenuto |
 | 5 | Il link d'ingresso (ADR-133) | Fa entrare una seconda persona, che l'informativa oggi non prevede |
 
-## 2. Cose che il proprietario deve dare — non le invento
+## 2. Dati del titolare
 
-Nell'informativa e nei termini restano i segnaposto: **[ ragione sociale o nome del titolare ]**,
-**[ indirizzo ]**, **[ email ]** (privacy), **[ ragione sociale o nome del fornitore ]**,
-**[ email di contatto ]** (termini). `[PAGINA]` Sono dati di una persona o di una società vera: se
-li scrivessi io, sarebbero inventati. Finché mancano, l'informativa **non è pubblicabile**.
+**Compilati il 2026-11-29 dal proprietario** `[PAGINA]`: titolare e fornitore **OMEGA NODES COMPANY LIMITED**,
+sede Kawempe division, Kawempe 1, Kakungulu 1, Central, Kampala, Uganda (P.O. Box 172130, Luweero),
+privacy@omeganodes.ai (informativa), info@omeganodes.ai (termini). Il proprietario ha detto che il
+**titolare** è quella società; che sia anche il **fornitore** l'ho assunto io perché ha dato
+indirizzo ed email per entrambe le pagine: va confermato. **Resta un segnaposto**: `[ foro ]`
+nei termini (riga «Legge italiana. Foro competente»). Non è un dato che io possa scegliere.
+
+Cose che il revisore deve vedere **perché i dati sono questi**:
+
+- titolare con sede in **Uganda** che offre un servizio a persone in Italia/UE: serve un
+  **rappresentante nell'Unione** (art. 27 GDPR)? `[NON VERIFICATO]`;
+- i termini dicono **«Legge italiana»** e un foro italiano, per una società ugandese: è
+  coerente? `[NON VERIFICATO]`;
+- l'indirizzo ha una **casella postale a Luweero** e una sede a Kampala: quale va indicata
+  come sede, e un P.O. Box basta per l'art. 13? `[NON VERIFICATO]`.
 
 ## 3. Divergenze tra le pagine e il codice
 

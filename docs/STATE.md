@@ -3441,6 +3441,10 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   mancanti; revisore: nessuno incaricato; conduttore e cinque partecipanti: nessuno). Preparato `docs/SBLOCCO_PRIMO_INCONTRO.md` v0.1.0:
   per ognuno chi decide, il materiale pronto (scheda dati da compilare, messaggio al revisore, profilo del conduttore, criteri e tabella
   dei partecipanti P1–P5, proposta di oblio a fine prova) e quando è chiuso. Nessun nome o dato inventato.
+- **Dati del titolare (2026-11-29)**: compilati dal proprietario — OMEGA NODES COMPANY LIMITED, sede a Kampala (Uganda, P.O. Box a
+  Luweero), privacy@omeganodes.ai e info@omeganodes.ai — in `informativa-privacy.md` v1.1.1 e `termini-d-uso.md` v1.0.1. Il
+  fornitore uguale al titolare l'ho **assunto io**. Resta il segnaposto `[ foro ]`. Aggiunte al fascicolo tre domande per il
+  revisore che nascono da questi dati (rappresentante UE art. 27, «Legge italiana» per una società ugandese, P.O. Box come sede).
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).

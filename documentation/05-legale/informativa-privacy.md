@@ -1,8 +1,8 @@
 ---
 title: "Informativa sulla privacy"
 description: "Quali dati tratta UGO quando è raggiungibile dal web, perché, dove, per quanto tempo, e quali diritti hai."
-version: "1.1.0"
-last_updated: "2026-11-10"
+version: "1.1.1"
+last_updated: "2026-11-29"
 author: "ThinkPink Studio"
 ---
 
@@ -16,9 +16,9 @@ visitatori che UGO incontra in casa sono trattati secondo le regole descritte in
 
 ## Chi è il titolare del trattamento
 
-- Titolare: **[ ragione sociale o nome del titolare ]**
-- Indirizzo: **[ indirizzo ]**
-- Contatto per la privacy: **[ email ]**
+- Titolare: **OMEGA NODES COMPANY LIMITED**
+- Indirizzo: **Kawempe division, Kawempe 1, Kakungulu 1, Central, Kampala, Uganda** (P.O. Box 172130, Luweero)
+- Contatto per la privacy: **privacy@omeganodes.ai**
 
 ## Quali dati, e perché
 

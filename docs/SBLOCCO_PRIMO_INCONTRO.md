@@ -19,6 +19,11 @@ sessioni trattano voce e volto di persone vere e **non partono prima della revis
 
 ## 1. I dati del titolare — li dà il proprietario
 
+> **Aggiornamento 2026-11-29: compilati** (OMEGA NODES COMPANY LIMITED, indirizzo, privacy@ e info@)
+> in `informativa-privacy.md` v1.1.1 e `termini-d-uso.md` v1.0.1. Resta `[ foro ]` nei termini, e
+> da confermare che il fornitore sia la stessa società. Il resto di questa sezione è la guida che
+> si è usata.
+
 **Chi decide:** il proprietario. **Perché non li scrivo io:** sono nome, indirizzo ed email di una
 persona o di una società vera; scritti da me sarebbero inventati, e finirebbero in un'informativa.
 
