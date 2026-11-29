@@ -3423,7 +3423,8 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   non salvata), come fermarsi. «Ho capito, attiva» è il gesto per i permessi: l'ordine non cambia (microfono prima); «Non adesso» non
   apre niente. **BO**: nessuno. **`/admin`**: non toccato (nessun dato ha cambiato forma). **FE**: `index.html`, `hud.css`, `main.ts`,
   `sensesExplained.ts` — **serve ricostruire il bundle di soul**. Prove: 4 unit sulla memoria (187 test del muso verdi, `tsc` e `eslint`
-  puliti); l'e2e `senses.e2e.spec.ts` (2 test) è scritto e **non l'ho mai visto girare**: in locale soul non è diventato sano in tempo.
+  puliti); l'e2e `senses.e2e.spec.ts` (2 test) **in CI è verde**: il job e2e di PR #125 (run 46250675645, 2026-11-29) riporta **41 passed**
+  (39 + i 2 di senses), 0 falliti; il conteggio è letto dal log, non i nomi dei singoli test. In locale non l'ho mai visto girare (soul non diventava sano in tempo).
   **Il testo è una bozza che nessuno con titolo legale ha riletto**, e dice cosa fanno i sensi, non cosa si conserva (rimanda
   all'informativa, che ha ancora i segnaposto `[ indirizzo ]` e `[ email ]`). **Trovato scrivendola, da vedere con chi ha titolo**:
   (1) `primo-avvio.md` diceva che il default era il riconoscimento di Google e `?stt=locale` un'opzione: **era il contrario** dal
