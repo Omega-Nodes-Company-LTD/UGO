@@ -3442,8 +3442,8 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   per ognuno chi decide, il materiale pronto (scheda dati da compilare, messaggio al revisore, profilo del conduttore, criteri e tabella
   dei partecipanti P1–P5, proposta di oblio a fine prova) e quando è chiuso. Nessun nome o dato inventato.
 - **Dati del titolare (2026-11-29)**: compilati dal proprietario — OMEGA NODES COMPANY LIMITED, sede a Kampala (Uganda, P.O. Box a
-  Luweero), privacy@omeganodes.ai e info@omeganodes.ai — in `informativa-privacy.md` v1.1.1 e `termini-d-uso.md` v1.0.1. Il
-  fornitore uguale al titolare l'ho **assunto io**. Foro: **Kampala**, indicato dal proprietario (termini v1.0.2): nessun segnaposto resta nelle due pagine. Aggiunte al fascicolo tre domande per il
+  Luweero), privacy@omeganodes.ai e info@omeganodes.ai — in `informativa-privacy.md` v1.1.1 e `termini-d-uso.md` v1.0.1. **Titolare e
+  fornitore sono la stessa società** (confermato dal proprietario: l'assunzione che avevo fatto era giusta). Foro: **Kampala**, indicato dal proprietario (termini v1.0.2): nessun segnaposto resta nelle due pagine. Aggiunte al fascicolo tre domande per il
   revisore che nascono da questi dati (rappresentante UE art. 27, «Legge italiana» per una società ugandese, P.O. Box come sede).
 - **Parere preliminare (2026-11-29)**: la revisione legale **resta non fatta** (serve chi ha titolo). Scritto
   `docs/PARERE_PRELIMINARE_PRIMO_INCONTRO.md` v0.1.0 da chi non è avvocato: giudizio «le sessioni non dovrebbero partire con le
@@ -3455,6 +3455,13 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
   bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
   creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
+- **Correzioni di testo alle pagine legali (2026-11-29)**: informativa v1.2.0 e termini v1.0.3 allineati al comportamento: proprietario della
+  casa al posto di «titolare della casa»; non più «un solo utente» (link d'ingresso e dispositivi abbinati); sezione «Chi passa da casa»
+  (impronte di volti sconosciuti: 30 giorni, senza nome, **senza consenso**; minori non indicati; avviso su ciò che si dice a voce); righe
+  nelle tabelle dati e tempi per link d'ingresso e impronte; i termini dicono che UGO è un'IA anche quando saluta per primo; la schermata
+  dice «UGO non la salva» per le immagini intere (non parla più per il fornitore). **Non risolte, spettano al revisore:** base giuridica
+  delle impronte di sconosciuti (dichiararla non la dà), rappresentante UE e trasferimento verso l'Uganda, P.O. Box, legge/foro, DPIA.
+  **Cambiare il comportamento di ADR-057 resta una decisione del proprietario.** Bundle del muso da ricostruire (testo dell'`index.html`).
 - **Prova a secco del buttare la creatura di prova (2026-11-29)**: `apps/soul/tests/integration/discardTestCreature.integration.test.ts`, Postgres vero,
   3 test verdi in locale (**in CI da vedere**; eslint pulito; mutazione provata: spazzare solo per `gosino_id` lo rompe). **Trovato:**
   `unknown_prints` è per **casa** (`account_id`), non per creatura: il volto di chi è passato sopravvive a un «butto la creatura»; l'unità

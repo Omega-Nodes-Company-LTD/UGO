@@ -29,11 +29,12 @@ in una pagina utente, `[NON VERIFICATO]` non so.
 
 ## 2. Dati del titolare
 
-**Compilati il 2026-11-29 dal proprietario** `[PAGINA]`: titolare e fornitore **OMEGA NODES COMPANY LIMITED**,
-sede Kawempe division, Kawempe 1, Kakungulu 1, Central, Kampala, Uganda (P.O. Box 172130, Luweero),
-privacy@omeganodes.ai (informativa), info@omeganodes.ai (termini). Il proprietario ha detto che il
-**titolare** è quella società; che sia anche il **fornitore** l'ho assunto io perché ha dato
-indirizzo ed email per entrambe le pagine: va confermato. **Il foro è stato indicato dal
+**Compilati il 2026-11-29 dal proprietario** `[PAGINA]`: **titolare e fornitore sono la stessa
+società**, OMEGA NODES COMPANY LIMITED (confermato dal proprietario), sede Kawempe division, Kawempe 1,
+Kakungulu 1, Central, Kampala, Uganda (P.O. Box 172130, Luweero), privacy@omeganodes.ai
+(informativa), info@omeganodes.ai (termini). Il proprietario aveva citato per un momento una persona
+fisica come fornitore e poi ha chiarito che **non è così**: nelle pagine non compare nessun
+altro soggetto. **Il foro è stato indicato dal
 proprietario: Kampala** (termini, riga «Legge italiana. Foro competente»). Nessun segnaposto resta
 nelle due pagine.
 
@@ -80,6 +81,22 @@ Trovate leggendo; **nessuna è stata corretta**, perché cosa sia giusto lo deci
    tale. Un bambino che non è registrato (l'ospite, il figlio di un ospite) **non è riconosciuto
    come minore**: il muso lo vede come uno sconosciuto qualunque (punto 1). `[NON VERIFICATO]` se
    questo basti.
+
+### Stato delle sei divergenze (2026-11-29, dopo le correzioni di testo)
+
+| # | Divergenza | Stato |
+|---|---|---|
+| 1 | Impronte di sconosciuti senza consenso | **Dichiarata, non risolta.** L'informativa v1.2.0 ora lo dice (sezione «Chi passa da casa»: 30 giorni, senza nome, senza consenso, cancellazione di tutte le impronte). **Dirlo non dà una base giuridica**: resta la domanda 2 del §5. Se si vuole **cambiare il comportamento** (non conservare l'impronta di chi non ha acconsentito), è una modifica di ADR-057, decisione del proprietario |
+| 2 | «Un solo utente» | **Corretta nel testo** (informativa v1.2.0, termini v1.0.3): proprietario della casa + persone invitate; «titolare della casa» ora è «proprietario della casa» |
+| 3 | Link d'ingresso fuori dalla tabella | **Corretta nel testo**: righe nella tabella dei dati e dei tempi (24 h, si consuma al primo uso) |
+| 4 | Minore non registrato | **Dichiarata, non risolta.** Il testo dice che un minore non indicato è trattato come ogni sconosciuto; è un fatto, non una tutela |
+| 5 | Dettatura senza «nessuna conservazione» | **Risolta**: la schermata dei permessi lo dice (commit d6fb5a4); l'informativa lo diceva già |
+| 6 | «Non viene salvata» per le immagini intere | **Corretta nel testo della schermata** («UGO non la salva»: non si dice nulla di ciò che fa il fornitore); da ricostruire il bundle |
+
+Anche corretti nel testo: C1 («titolare» per due cose), C2 (sezione «Chi passa da casa»), C4 (avviso su salute e
+convinzioni dette a voce, **solo come avviso**: non è un consenso art. 9), C5 (link d'ingresso), C9 (i termini dicono che UGO è
+un'IA anche quando saluta per primo). **Restano al revisore, e non sono testo:** B1 (base giuridica o comportamento), B2
+(rappresentante UE, trasferimento verso l'Uganda), C6 (indirizzo), C7 (legge e foro), C8 (valutazione d'impatto).
 
 ## 4. Il testo della schermata dei permessi, parola per parola
 

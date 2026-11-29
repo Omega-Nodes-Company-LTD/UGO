@@ -1,15 +1,16 @@
 ---
 title: "Termini d'uso"
 description: "Le regole per usare UGO quando è raggiungibile dal web: chi può entrare, cosa fa il servizio e cosa non promette."
-version: "1.0.2"
+version: "1.0.3"
 last_updated: "2026-11-29"
 author: "ThinkPink Studio"
 ---
 
 # Termini d'uso
 
-Questi termini valgono per UGO quando è raggiungibile da un indirizzo web. Oggi l'unico utente è
-il **titolare della casa**, che usa UGO per sé.
+Questi termini valgono per UGO quando è raggiungibile da un indirizzo web. UGO ha un **proprietario
+della casa**, che lo usa per sé e può far entrare altre persone con un link d'ingresso monouso o con
+un dispositivo abbinato.
 
 ## Chi fornisce il servizio
 
@@ -19,7 +20,8 @@ il **titolare della casa**, che usa UGO per sé.
 ## Chi può entrare
 
 - Entra solo chi ha una chiave: un dispositivo abbinato con un codice dal pannello, oppure il
-  titolare col link via email.
+  proprietario della casa col link via email, oppure una persona invitata col link d'ingresso
+  monouso (24 ore, si consuma al primo uso).
 - Le chiavi sono personali. Chi le riceve risponde di come le custodisce; se un dispositivo va
   perso, la sua chiave si revoca dal pannello.
 - È vietato provare a entrare senza chiave, indovinare codici o link, o aggirare i limiti di
@@ -30,8 +32,9 @@ il **titolare della casa**, che usa UGO per sé.
 - UGO è un **compagno artificiale**: conversa, ricorda ciò che ha sentito, ha un carattere e un
   umore. Le sue risposte sono generate da un modello linguistico e **possono essere sbagliate**.
 - Non è un servizio medico, legale, finanziario o di emergenza. Per un'emergenza chiama il 112.
-- Quando parla con qualcuno che non è di casa (per esempio al telefono), dice di essere un
-  assistente artificiale.
+- UGO è **un'intelligenza artificiale, non una persona**: lo è anche quando saluta per primo e
+  anche quando risponde a qualcuno che non è di casa. Al telefono, a chi non è di casa, lo dice
+  esplicitamente.
 - Il carattere e la voce di un gosino vengono dal suo genoma e non si regolano: è una scelta del
   progetto, non un difetto.
 
