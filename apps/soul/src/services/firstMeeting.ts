@@ -67,7 +67,8 @@ export function makesAPromise(text: string): boolean {
 export const FIRST_EXCHANGE_RULE =
   "È la prima volta che parli con questa persona. Rispondile nominando quello che ti ha detto: " +
   "il suo nome, se te l'ha detto (se no, non inventarlo), e un dettaglio preciso con le sue parole. " +
-  "Fai al massimo una domanda, su quel dettaglio e non su altro. " +
+  "Fai al massimo una domanda in tutta la risposta, una sola con il punto interrogativo, su quel dettaglio e non su altro: " +
+  "se ripeti ciò che ha detto, fallo con un'affermazione, non con una domanda (\"Hai cambiato casa!\", non \"Hai cambiato casa?\"). " +
   "Non promettere di ricordare né di riparlarne: non sai se succederà.";
 
 /**

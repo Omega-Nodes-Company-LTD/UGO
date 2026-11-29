@@ -59,6 +59,11 @@ describe("FIRST_EXCHANGE_RULE", () => {
     expect(makesAPromise(FIRST_EXCHANGE_RULE)).toBe(false);
   });
 
+  it("limita i punti interrogativi, anche a quelli retorici", () => {
+    expect(FIRST_EXCHANGE_RULE).toMatch(/una sola con il punto interrogativo/iu);
+    expect(FIRST_EXCHANGE_RULE).toMatch(/affermazione, non con una domanda/iu);
+  });
+
   it("è una sola riga: il blocco dinamico è fatto di righe", () => {
     expect(FIRST_EXCHANGE_RULE).not.toContain("\n");
   });
