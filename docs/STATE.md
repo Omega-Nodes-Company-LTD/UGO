@@ -3432,6 +3432,11 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   «Misurare le orecchie» **resta com'era e ormai è vecchia**; (2) per ADR-057 un volto sconosciuto si conserva come impronta cifrata
   *senza* che la persona abbia dato un consenso, mentre l'informativa lo prevede «se li insegni»: **non ho deciso io cosa sia giusto**,
   ho scritto nella schermata ciò che il codice fa.
+- **Revisione legale (2026-11-29)**: **non fatta** — serve chi ha titolo. Preparato `docs/REVISIONE_LEGALE_PRIMO_INCONTRO.md` v0.1.0:
+  cosa rileggere, sei divergenze pagine↔codice (impronte di sconosciuti senza consenso, «un solo utente» contro il link d'ingresso,
+  link assente dalla tabella dei tempi, minore non registrato, dettatura senza «nessuna conservazione», immagini intere), il testo dei
+  permessi parola per parola, le domande e una tabella d'esito vuota. Nessuna pagina legale è stata modificata; i segnaposto del
+  titolare restano e li deve dare il proprietario.
 - **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
   `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
   `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).
