@@ -3455,7 +3455,11 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
   bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
   creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
-- **Misura del sogno, pronta e NON lanciata (2026-11-30)** — `ops/jobs/tests/measure_reflect.py` + `.github/workflows/measure-dream.yml`. Gira
+- **Misura del sogno, ESEGUITA: 20/20 (2026-11-30)** — run 46365744891 (etichetta `measure-dream` su PR #125): 20 giri su 20 con ≥1 ricordo e ≥1 desiderio,
+  0 JSON non validi, 0 tipi rifiutati. Tasso di perdita **sotto ~15%** (95%, regola del tre), non zero. Ipotesi «tipi in italiano» **non sostenuta**;
+  causa dei due fallimenti in CI **ignota**. **Nessun cambio al comportamento del sogno**. Costo della misura non letto dal registro. Per una stima
+  più stretta servono più giri (tetto 40) o i contatori al prossimo fallimento reale. Il testo qui sotto è la preparazione, prima dell'esecuzione.
+- **Misura del sogno, preparazione (2026-11-30)** — `ops/jobs/tests/measure_reflect.py` + `.github/workflows/measure-dream.yml`. Gira
   `run_reflect` N volte (1–40, tetto duro nel test) col modello vero sullo stesso giorno sintetico e classifica ogni giro: ok / zero ricordi
   (non proposti vs scartati da noi) / zero desideri / JSON non valido / altro errore. Non è raccolto da `pytest` (il nome non comincia per `test_`)
   e il workflow parte solo a richiesta (`workflow_dispatch`, o etichetta `measure-dream` sulla PR): **costa denaro su OpenRouter**, mai su push.

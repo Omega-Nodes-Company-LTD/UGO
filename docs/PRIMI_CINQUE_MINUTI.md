@@ -146,6 +146,13 @@ La definizione di «cita spontaneamente» è già **fissata prima** in
   quanti ricordi e desideri il modello ha proposto e quanti si sono persi (`memories_offered`,
   `memories_wrong_kind`, `memories_over_cap`, `rejected_kinds`, `desires_offered`, `desires_over_cap`):
   stampato dallo scheduler su stdout, **non** nel pannello `/admin`. Comportamento invariato.
+- `[MISURATO]` **Misura del 2026-11-30** (CI, PR #125, run 46365744891): `run_reflect` col modello vero,
+  **20 giri su 20 completi** (≥1 ricordo e ≥1 desiderio), nessun JSON non valido, nessun tipo di ricordo
+  rifiutato. Con 0 fallimenti su 20 il tasso di perdita è **sotto circa il 15%** (95%, regola del tre), non
+  zero: un 3-5% resterebbe invisibile. L'`[IPOTESI]` dei tipi in italiano **non è sostenuta** dai dati. La
+  causa dei due fallimenti sopra resta **ignota**. Limiti: un solo giorno sintetico, solo il passo `reflect`
+  (i fallimenti erano nel sogno intero), un solo momento del fornitore. Non dice nulla sul «giorno dopo»
+  con una persona vera. Comportamento del sogno **non** cambiato.
 - `[CODICE]` Dal 2026-11-27 il sogno (`reflect.py`) scrive i desideri come **frasi da dire a voce**,
   perché `speakDesire` le pronuncia alla lettera (prima 9 su 15 erano istruzioni a sé stesso).
   **Cambia il sogno in ogni casa**, non solo nel primo incontro.
