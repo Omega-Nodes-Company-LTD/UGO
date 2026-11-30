@@ -3463,6 +3463,12 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   dopo un «sì» esplicito (cambia ADR-057, non costruito); (3) legge e foro per sede dell'utente (UE: italiana; Uganda: ugandese/Kampala). Fatti dal
   proprietario: Omega Nodes Italia è una **ditta individuale** «sorella» della società ugandese (il suo titolare è anche amministratore della società ugandese ed è **la stessa persona del «proprietario»** del progetto; se sia anche socio della società ugandese: non so; nessuna società italiana con patrimonio proprio a cui spostare il rischio); i cinque partecipanti
   sono **3 in Italia e 2 in Uganda**. **Non un parere legale**, articoli a memoria. Nessuna pagina legale e nessun codice modificati.
+- **Spec della vetrina per l'acquirente: BOZZA (2026-11-30)** — `docs/SPEC_VETRINA_ACQUIRENTE.md` v0.1.0-bozza (lavoro 5 di PRIMI_CINQUE_MINUTI §8). Letto il
+  codice: le rotte pubbliche ci sono (ADR-083/084), **per chi compra non c'è nessuna schermata**; `prenota` chiede solo nome e slug della casa, quindi
+  **l'acquirente non ha un recapito** e l'allevamento non può dirgli come pagare; il token torna una volta sola, un recupero **non l'ho trovato**.
+  Cinque scelte V1–V5 con raccomandazione, **nessuna chiusa, nessuna schermata costruita**; V4 (chi vende, recesso, IVA, accettazione dei termini)
+  dipende da NOTA_DECISIONE_BASE_GIURIDICA e dal revisore. **Tempo obiettivo (§7.2): NON fissato**, per spec dipende dalle prime due sessioni; scritta
+  solo la **regola** (una misura, numero dopo la sessione 2 e prima della 3, poi immutabile; raccomandato valutarlo sulle sessioni 3–5 «su 3 persone»).
 - **Misura del sogno, ESEGUITA: 20/20 (2026-11-30)** — run 46365744891 (etichetta `measure-dream` su PR #125): 20 giri su 20 con ≥1 ricordo e ≥1 desiderio,
   0 JSON non validi, 0 tipi rifiutati. Tasso di perdita **sotto ~15%** (95%, regola del tre), non zero. Ipotesi «tipi in italiano» **non sostenuta**;
   causa dei due fallimenti in CI **ignota**. **Nessun cambio al comportamento del sogno**. Costo della misura non letto dal registro. Per una stima

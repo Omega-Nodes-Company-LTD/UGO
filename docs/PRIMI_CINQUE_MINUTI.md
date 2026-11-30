@@ -176,6 +176,18 @@ Il criterio passa **solo** se tutte queste cose valgono, sulle **5 persone**:
 1. nessuna rimane **senza una via d'uscita**;
 2. la prima risposta arriva entro un **obiettivo di tempo** da fissare **dopo le prime due
    sessioni**, non prima `[IPOTESI]`: un numero deciso senza aver visto nessuno è un'invenzione;
+   **oggi il numero è vuoto, non provvisorio**, e questa spec non ne scrive nessuno.
+   `[PROPOSTA]` *Come si fissa, scritto adesso perché non si sposti dopo aver visto le sessioni*:
+   - si misura **una sola cosa**: il tempo dalla consegna 1 alla prima risposta della creatura a ciò
+     che la persona ha detto, **senza** le attese della macchina (`SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md`,
+     riepilogo, riga 1);
+   - **dopo la sessione 2 e prima della 3** il proprietario scrive qui il numero di secondi e la data;
+   - dopo, **non si cambia più**: spostarlo dopo le sessioni 3–5 vorrebbe dire scriverlo guardando il
+     risultato;
+   - **domanda aperta al proprietario:** le sessioni 1 e 2 hanno formato il numero, quindi non possono
+     anche dimostrarlo. Raccomando di valutare il tempo **solo sulle sessioni 3–5** e di scriverlo
+     **«su 3 persone»** (punto 4), non su cinque. Se si valuta su tutte e cinque, il numero è
+     circolare per le prime due.
 3. il giorno dopo la creatura cita un fatto preciso, per la definizione fissata;
 4. il numero si scrive **su quante persone su cinque**, senza arrotondare.
 
@@ -191,7 +203,7 @@ Con le scelte A1 + B1 + C1 + D1 + E1 chiuse:
 | 2 | Verifica reale del percorso web del telefono e aggiornamento di `primo-avvio.md` | **Pagina riscritta (0.91.0), percorso non provato su un telefono.** Ora: indirizzo `https://` → «Fammi entrare» → codice → **Entra**, con Tailscale solo se il server sta nella rete di casa. Ricavata da codice, ADR-127, `entrare-da-fuori-casa.md` e dal markup di `apps/face` |
 | 3 | Copione di primo incontro (saluto V3 alla connessione, regola del primo scambio, niente promesse) | **Fatto nel codice e provato** (v0.91.0, PR #125 in bozza): vedi §4 e `COPIONE_PRIMO_INCONTRO.md` |
 | 4 | Spiegazione dei permessi prima del permesso | **Costruita (2026-11-29), testo da far rivedere.** Schermata `#senses-overlay` prima di «Attiva sensi», una volta per dispositivo; «Ho capito, attiva» è il gesto per i permessi. 4 unit sulla memoria; l'e2e `senses.e2e.spec.ts` è scritto e **non l'ho visto girare** (in locale soul non è partito). Il testo dice cosa fanno microfono e fotocamera, **non** cosa si conserva e per quanto (rimanda all'informativa, che ha ancora i segnaposto `[ indirizzo ]` e `[ email ]`) |
-| 5 | Spec separata della vetrina per l'acquirente (fuori dalla finestra) | **Non fatto** |
+| 5 | Spec separata della vetrina per l'acquirente (fuori dalla finestra) | **Bozza scritta (2026-11-30), non approvata**: `SPEC_VETRINA_ACQUIRENTE.md`. Dice cosa c'è (API pubbliche) e cosa manca (nessuna schermata per chi compra, nessun recapito dell'acquirente, token una volta sola senza recupero noto) e propone cinque scelte V1–V5 **da chiudere**; nessuna schermata costruita `[CODICE]` |
 | 6 | Le cinque sessioni, con la scheda | **Non fatto** |
 
 Ogni punto è una fase a sé (regola 8). Se si riaprono B2/B3 o C2 serve un ADR.
