@@ -205,6 +205,13 @@ def _run_step(
             "memories": result.memories_written,
             "desires": result.desires_written,
             "diary": result.diary_written,
+            # solo numeri ed etichette di forma controllata, mai testi: dicono PERCHÉ un sogno
+            # ha scritto zero ricordi (il modello non ne ha proposti, o ne abbiamo scartati noi)
+            "memories_offered": result.memories_offered,
+            "memories_wrong_kind": result.memories_wrong_kind,
+            "memories_over_cap": result.memories_over_cap,
+            "rejected_kinds": result.rejected_kinds,
+            "desires_offered": result.desires_offered,
         }
     elif step == "recap":
         # backlog gruppo 2: il diario di stanotte diventa un desiderio con

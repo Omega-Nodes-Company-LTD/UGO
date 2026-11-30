@@ -3455,6 +3455,15 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
   bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
   creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
+- **Il sogno dice perché scrive zero (2026-11-29)** — `ops/jobs`. Due fallimenti intermittenti nel job `jobs` con il modello vero (JSON non valido per
+  `ReflectionOutput`; poi `memories: 0` con il diario scritto). Leggendo `reflect.py`: i ricordi con un `kind` fuori da
+  `fact|preference|episode|insight` **si scartavano in silenzio**, e il prompt è in italiano: **ipotesi** (non provata) che un `episodio` o un
+  `fatto` li faccia sparire tutti; i desideri vuoti, per UGOMKT-11, sono più gravi (senza desideri la creatura il giorno dopo non cita niente).
+  **Fatto, solo visibilità:** `split_memories` (funzione pura) e il report del sogno ora portano `memories_offered`, `memories_wrong_kind`,
+  `memories_over_cap`, `rejected_kinds` (solo etichette di forma `[a-z_]{1,20}`, mai testi; altrimenti «altro») e `desires_offered`; il test del sogno
+  stampa il report intero se fallisce. 7 test unit nuovi (verdi in locale, mutazione provata); `test_dream` col modello vero **solo in CI**.
+  **Non cambiato il comportamento**: niente alias italiani, nessuna soglia sui desideri. Prima misurare, poi decidere. **Non misurato** quante
+  volte il sogno produce zero: serve la chiave OpenRouter, che in locale non c'è.
 - **Correzioni di testo alle pagine legali (2026-11-29)**: informativa v1.2.0 e termini v1.0.3 allineati al comportamento: proprietario della
   casa al posto di «titolare della casa»; non più «un solo utente» (link d'ingresso e dispositivi abbinati); sezione «Chi passa da casa»
   (impronte di volti sconosciuti: 30 giorni, senza nome, **senza consenso**; minori non indicati; avviso su ciò che si dice a voce); righe
