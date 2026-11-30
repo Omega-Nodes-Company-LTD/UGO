@@ -3455,6 +3455,14 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
   bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
   creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
+- **Nota di decisione su base giuridica, titolare per l'UE, legge e foro (2026-11-30)** — `docs/NOTA_DECISIONE_BASE_GIURIDICA.md` v0.4.0. Tre decisioni
+  del proprietario per ridurre le domande al revisore: (1) chi risponde verso l'UE: titolare resta la società ugandese; **DECISIONE DEL PROPRIETARIO 2026-11-30: rappresentante art. 27 = il titolare della ditta
+  Omega Nodes Italia (la stessa persona), contro la mia raccomandazione di un servizio esterno**, da confermare dal revisore (conflitto: è anche
+  amministratore del titolare). Mancano: mandato scritto, dati della ditta, indicazione nell'informativa (non scritta);
+  Italia come titolare sposterebbe il rischio biometrico su una persona fisica e non toglierebbe il trasferimento verso l'Uganda; (2) impronta del volto solo
+  dopo un «sì» esplicito (cambia ADR-057, non costruito); (3) legge e foro per sede dell'utente (UE: italiana; Uganda: ugandese/Kampala). Fatti dal
+  proprietario: Omega Nodes Italia è una **ditta individuale** «sorella» della società ugandese (il suo titolare è anche amministratore della società ugandese ed è **la stessa persona del «proprietario»** del progetto; se sia anche socio della società ugandese: non so; nessuna società italiana con patrimonio proprio a cui spostare il rischio); i cinque partecipanti
+  sono **3 in Italia e 2 in Uganda**. **Non un parere legale**, articoli a memoria. Nessuna pagina legale e nessun codice modificati.
 - **Misura del sogno, ESEGUITA: 20/20 (2026-11-30)** — run 46365744891 (etichetta `measure-dream` su PR #125): 20 giri su 20 con ≥1 ricordo e ≥1 desiderio,
   0 JSON non validi, 0 tipi rifiutati. Tasso di perdita **sotto ~15%** (95%, regola del tre), non zero. Ipotesi «tipi in italiano» **non sostenuta**;
   causa dei due fallimenti in CI **ignota**. **Nessun cambio al comportamento del sogno**. Costo della misura non letto dal registro. Per una stima
