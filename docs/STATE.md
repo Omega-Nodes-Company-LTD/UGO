@@ -3463,6 +3463,12 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   dopo un «sì» esplicito (cambia ADR-057, non costruito); (3) legge e foro per sede dell'utente (UE: italiana; Uganda: ugandese/Kampala). Fatti dal
   proprietario: Omega Nodes Italia è una **ditta individuale** «sorella» della società ugandese (il suo titolare è anche amministratore della società ugandese ed è **la stessa persona del «proprietario»** del progetto; se sia anche socio della società ugandese: non so; nessuna società italiana con patrimonio proprio a cui spostare il rischio); i cinque partecipanti
   sono **3 in Italia e 2 in Uganda**. **Non un parere legale**, articoli a memoria. Nessuna pagina legale e nessun codice modificati.
+- **Fase 1 del piano di chiusura UGOMKT-11 (2026-11-30), bozze scritte, NIENTE provato** — `docs/PACCHETTO_REVISORE.md` (indice in ordine di lettura e UNA lista
+  numerata di domande A1–G3, con cosa blocca le sessioni e cosa la distribuzione); `docs/DPIA_BOZZA_PRIMO_INCONTRO.md` (DPIA art. 35 in bozza, nove rischi R1–R9
+  qualitativi, e registro art. 30 in appendice: il mandato obbliga a darne copia al rappresentante e non esisteva); `docs/PROCEDURA_SCARTO_CASA_DI_PROVA.md` (due
+  strade, raccomandata: buttare l'istanza di prova intera; prova a secco da fare su un server di prova, **non eseguita**: mi mancano un server e i permessi).
+  **Verifica del deploy ospitato NON fatta**: nell'elenco della PaaS di HQ non c'è un progetto UGO, quindi non so dove sia né a quale versione. Mancano i dati della
+  ditta e della società ugandese per completare il mandato (v0.2). Ripreso il piano approvato; commit non ancora fatto.
 - **Bozza di mandato del rappresentante UE (2026-11-30)** — `docs/BOZZA_MANDATO_RAPPRESENTANTE_UE.md` v0.1.0-bozza: dalla società ugandese alla ditta Omega
   Italia (art. 27), come da decisione del proprietario. **Non firmabile**: restano segnaposto (ragione sociale, indirizzo, partita IVA, dati di registrazione
   dell'Ltd, compenso, termini), e due domande al revisore PRIMA della firma: il **conflitto** (la stessa persona firma per titolare e rappresentante) e il
