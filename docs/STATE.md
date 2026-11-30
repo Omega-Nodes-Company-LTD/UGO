@@ -3463,6 +3463,11 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   dopo un «sì» esplicito (cambia ADR-057, non costruito); (3) legge e foro per sede dell'utente (UE: italiana; Uganda: ugandese/Kampala). Fatti dal
   proprietario: Omega Nodes Italia è una **ditta individuale** «sorella» della società ugandese (il suo titolare è anche amministratore della società ugandese ed è **la stessa persona del «proprietario»** del progetto; se sia anche socio della società ugandese: non so; nessuna società italiana con patrimonio proprio a cui spostare il rischio); i cinque partecipanti
   sono **3 in Italia e 2 in Uganda**. **Non un parere legale**, articoli a memoria. Nessuna pagina legale e nessun codice modificati.
+- **Bozza di mandato del rappresentante UE (2026-11-30)** — `docs/BOZZA_MANDATO_RAPPRESENTANTE_UE.md` v0.1.0-bozza: dalla società ugandese alla ditta Omega
+  Italia (art. 27), come da decisione del proprietario. **Non firmabile**: restano segnaposto (ragione sociale, indirizzo, partita IVA, dati di registrazione
+  dell'Ltd, compenso, termini), e due domande al revisore PRIMA della firma: il **conflitto** (la stessa persona firma per titolare e rappresentante) e il
+  **rischio personale** (ditta senza personalità separata). Le clausole su manleva (6) e indipendenza (7) sono marcate fragili. Non regola i trasferimenti
+  verso l'Uganda (capo V). **Informativa NON modificata**: il testo sul rappresentante è in appendice, non inserito.
 - **Spec della vetrina per l'acquirente: BOZZA (2026-11-30)** — `docs/SPEC_VETRINA_ACQUIRENTE.md` v0.1.0-bozza (lavoro 5 di PRIMI_CINQUE_MINUTI §8). Letto il
   codice: le rotte pubbliche ci sono (ADR-083/084), **per chi compra non c'è nessuna schermata**; `prenota` chiede solo nome e slug della casa, quindi
   **l'acquirente non ha un recapito** e l'allevamento non può dirgli come pagare; il token torna una volta sola, un recupero **non l'ho trovato**.
