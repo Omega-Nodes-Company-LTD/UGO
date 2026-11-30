@@ -137,6 +137,15 @@ La definizione di «cita spontaneamente» è già **fissata prima** in
 - `[MISURATO]` Il sogno vero, davanti a una prima conversazione sintetica con fatti precisi,
   scrive desideri che li citano **5 sogni su 5** e ricordi **5 su 5**; **14 desideri su 14 in
   forma di domanda diretta** dopo il cambio al prompt (prima 6 su 15).
+- `[MISURATO]` **Ma non sempre**: in CI (PR #125, `test_dream` col modello vero) il sogno ha scritto il
+  diario con **0 ricordi** in 1 esecuzione, e in un'altra JSON non valido per `ReflectionOutput`:
+  2 fallimenti noti, **numero di esecuzioni totale non contato**, quindi nessuna frequenza. Il «5 su 5»
+  qui sopra è un campione piccolo e non lo contraddice, ma non va letto come affidabilità. Causa
+  **non accertata**: `[IPOTESI]` il filtro su `kind` (`fact|preference|episode|insight`, in inglese
+  mentre il prompt è in italiano) scarta in silenzio tutto. Dal 2026-11-30 il report del sogno dice
+  quanti ricordi e desideri il modello ha proposto e quanti si sono persi (`memories_offered`,
+  `memories_wrong_kind`, `memories_over_cap`, `rejected_kinds`, `desires_offered`, `desires_over_cap`):
+  stampato dallo scheduler su stdout, **non** nel pannello `/admin`. Comportamento invariato.
 - `[CODICE]` Dal 2026-11-27 il sogno (`reflect.py`) scrive i desideri come **frasi da dire a voce**,
   perché `speakDesire` le pronuncia alla lettera (prima 9 su 15 erano istruzioni a sé stesso).
   **Cambia il sogno in ogni casa**, non solo nel primo incontro.

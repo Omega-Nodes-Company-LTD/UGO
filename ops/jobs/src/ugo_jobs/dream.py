@@ -212,6 +212,7 @@ def _run_step(
             "memories_over_cap": result.memories_over_cap,
             "rejected_kinds": result.rejected_kinds,
             "desires_offered": result.desires_offered,
+            "desires_over_cap": result.desires_over_cap,
         }
     elif step == "recap":
         # backlog gruppo 2: il diario di stanotte diventa un desiderio con

@@ -50,6 +50,7 @@ class ReflectResult:
     memories_over_cap: int = 0
     rejected_kinds: list[str] = field(default_factory=list)
     desires_offered: int = 0
+    desires_over_cap: int = 0
 
 
 @dataclass
@@ -241,4 +242,5 @@ def run_reflect(conn: psycopg.Connection, cfg: JobsConfig, dream_date: str) -> R
         memories_over_cap=split.over_cap,
         rejected_kinds=split.rejected_kinds,
         desires_offered=len(output.desires),
+        desires_over_cap=max(0, len(output.desires) - MAX_DESIRES),
     )

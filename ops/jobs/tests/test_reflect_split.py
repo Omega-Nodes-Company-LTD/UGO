@@ -56,3 +56,12 @@ def test_nothing_offered_is_nothing_lost() -> None:
     split = split_memories([])
     assert split.kept == []
     assert (split.wrong_kind, split.over_cap) == (0, 0)
+
+
+def test_report_fields_exist_with_zero_defaults() -> None:
+    # il cablaggio verso il report: senza questi campi dream.py non può dire perché scrive zero
+    from ugo_jobs.reflect import ReflectResult
+
+    r = ReflectResult(memories_written=0, desires_written=0, diary_written=True)
+    assert (r.memories_offered, r.memories_wrong_kind, r.memories_over_cap) == (0, 0, 0)
+    assert (r.desires_offered, r.desires_over_cap, r.rejected_kinds) == (0, 0, [])
