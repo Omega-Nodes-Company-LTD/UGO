@@ -1,0 +1,38 @@
+name: measure-dream
+
+# Misura quante volte il sogno scrive zero ricordi/desideri col modello vero (UGOMKT-11).
+# COSTA DENARO su OpenRouter: parte solo a richiesta, mai su push.
+#   - a mano: Actions > measure-dream > Run workflow (il file deve stare sul ramo di default);
+#   - da una PR: aggiungere l'etichetta `measure-dream` (funziona dal ramo della PR).
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Quanti giri (1-40, ognuno e' una chiamata a pagamento)"
+        default: "20"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'measure-dream'
+    name: dream zero-rate measurement
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: ops/jobs
+        run: pip install -e ".[test]"
+      - working-directory: ops/jobs
+        run: pytest tests/measure_reflect.py -s -q
+        env:
+          # ADR-125/131: il fornitore vero, niente stub. Il numero di giri ha un tetto duro
+          # dentro il test (MAX_RUNS): un input fuori scala fa fallire la misura, non spendere.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          UGO_MEASURE_RUNS: ${{ github.event.inputs.runs || '20' }}

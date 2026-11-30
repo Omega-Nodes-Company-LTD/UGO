@@ -3455,6 +3455,13 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
   bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
   creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
+- **Misura del sogno, pronta e NON lanciata (2026-11-30)** — `ops/jobs/tests/measure_reflect.py` + `.github/workflows/measure-dream.yml`. Gira
+  `run_reflect` N volte (1–40, tetto duro nel test) col modello vero sullo stesso giorno sintetico e classifica ogni giro: ok / zero ricordi
+  (non proposti vs scartati da noi) / zero desideri / JSON non valido / altro errore. Non è raccolto da `pytest` (il nome non comincia per `test_`)
+  e il workflow parte solo a richiesta (`workflow_dispatch`, o etichetta `measure-dream` sulla PR): **costa denaro su OpenRouter**, mai su push.
+  Logica di classificazione provata in locale (6 test unit); il giro col modello vero **non è mai stato eseguito**. Limiti: un solo giorno
+  sintetico, solo il passo `reflect` (non il sogno intero): dice se il problema esiste, non quanto pesa in una casa vera. `workflow_dispatch`
+  da interfaccia richiede il file sul ramo di default; l'etichetta funziona dal ramo della PR.
 - **Il sogno dice perché scrive zero (2026-11-29)** — `ops/jobs`. Due fallimenti intermittenti nel job `jobs` con il modello vero (JSON non valido per
   `ReflectionOutput`; poi `memories: 0` con il diario scritto). Leggendo `reflect.py`: i ricordi con un `kind` fuori da
   `fact|preference|episode|insight` **si scartavano in silenzio**, e il prompt è in italiano: **ipotesi** (non provata) che un `episodio` o un
