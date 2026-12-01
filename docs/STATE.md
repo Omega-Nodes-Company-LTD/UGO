@@ -3330,3 +3330,12 @@ notarizzazione. L'icona è provvisoria (`icons/icon.png`): va sostituita e rigen
 - **Giro regola 12 (10.9)**: solo documentazione; BO, `/admin` e FE non toccati e non serviva.
 - **MKT-10.10, 2026-11-23 — accettazione: PARTE TECNICA FATTA, PROVA CON UNA PERSONA NON FATTA.** `docs/UAT_A_CASA_TUA.md`: protocollo (regole, preparazione, 5 consegne, 10 misure con criteri, rapporto) e le evidenze raccolte sul kit vero: `start.ps1` da zero → contenitori healthy → `/setup` attraverso la porta pubblicata → runtime con `/health` ok → processo non-root (uid 1000), segreti 0600 → riavvio senza nuovo setup → `ugo.ps1 backup`/`restore` con soul acceso/`update` → ok. **Non provato**: macOS, Linux, Docker assente, ricerca nei ricordi e chat con la chiave OpenRouter vera, memoria/CPU reali (i requisiti di ADR-132 §3 restano ipotesi), e soprattutto **la persona non tecnica**: senza di lei 10.10 non è chiusa e UGOMKT-10 non è completo.
 - **Giro regola 12 (10.10)**: BO — `.dockerignore` e prova del kit; `/admin` e FE non toccati.
+
+## Il sogno dice perché scrive zero ricordi (2026-12-01)
+
+**Solo visibilità, comportamento del sogno INVARIATO.** `test_dream_writes_diary_desires_memories` (`ops/jobs`, col modello vero) è caduto in CI con `assert 0 >= 1`: il sogno scrive il diario ma **0 ricordi**, e il messaggio non diceva se il modello non ne avesse proposti o se li avessimo scartati noi. Osservato in CI **due volte** su una dozzina circa di esecuzioni del job (una misura di 20 giri su 20 sullo stesso passo non l'ha riprodotto): **la causa è ancora ignota**.
+
+- `split_memories` (`reflect.py`, funzione pura, 8 test unit): divide i ricordi proposti dal modello in tenuti / scartati per tipo fuori da `fact|preference|episode|insight` / oltre il tetto di 20, e riporta le etichette rifiutate **solo se di forma `[a-z_]{1,20}`** (altrimenti «altro»): nei log non entra niente che possa essere un contenuto.
+- Il report del passo `reflect` porta ora `memories_offered`, `memories_wrong_kind`, `memories_over_cap`, `rejected_kinds`, `desires_offered`, `desires_over_cap`; lo scheduler lo stampa su stdout (**non** va in `/admin`). Il test del sogno stampa il report intero se le asserzioni su ricordi o desideri cadono.
+- **Non fatto, di proposito**: nessun alias italiano per i tipi, nessuna soglia sui desideri vuoti. La misura non ha mostrato tipi rifiutati, quindi non c'è evidenza che servano. Prima si guarda un fallimento con questi numeri, poi si decide.
+- **Giro regola 12**: BO sì (`ops/jobs` e le sue fixture); `/admin` e FE non toccati e non serviva.

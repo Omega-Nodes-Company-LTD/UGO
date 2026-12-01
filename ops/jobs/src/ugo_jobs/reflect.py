@@ -7,7 +7,8 @@ no longer exists, owner directive 2026-11-09), each call with its ledger row.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 import psycopg
 from pydantic import BaseModel, Field
@@ -18,7 +19,11 @@ from .crypto import decrypt_text, parse_data_key
 from .embeddings import embed
 
 MAX_DESIRES = 3
+MAX_MEMORIES = 20
 ALLOWED_KINDS = {"fact", "preference", "episode", "insight"}
+# Un'etichetta di tipo rifiutata si riporta SOLO se ha la forma di un'etichetta: il tipo lo scrive
+# il modello, e nei log non entra niente che possa essere un contenuto.
+_LABEL = re.compile(r"^[a-z_]{1,20}$")
 
 
 class CandidateMemory(BaseModel):
@@ -38,6 +43,35 @@ class ReflectResult:
     memories_written: int
     desires_written: int
     diary_written: bool
+    # Quanto il modello ha proposto e quanto si è perso per strada. Senza questi numeri «0 ricordi»
+    # è muto: non dice se il modello non ne ha proposti o se li abbiamo scartati noi.
+    memories_offered: int = 0
+    memories_wrong_kind: int = 0
+    memories_over_cap: int = 0
+    rejected_kinds: list[str] = field(default_factory=list)
+    desires_offered: int = 0
+    desires_over_cap: int = 0
+
+
+@dataclass
+class MemorySplit:
+    kept: list[CandidateMemory]
+    wrong_kind: int
+    over_cap: int
+    rejected_kinds: list[str]
+
+
+def split_memories(offered: list[CandidateMemory]) -> MemorySplit:
+    """Quali ricordi proposti si tengono, e perché gli altri no (funzione pura)."""
+    right = [m for m in offered if m.kind in ALLOWED_KINDS]
+    wrong = [m for m in offered if m.kind not in ALLOWED_KINDS]
+    labels = sorted({m.kind if _LABEL.match(m.kind) else "altro" for m in wrong})
+    return MemorySplit(
+        kept=right[:MAX_MEMORIES],
+        wrong_kind=len(wrong),
+        over_cap=max(0, len(right) - MAX_MEMORIES),
+        rejected_kinds=labels[:5],
+    )
 
 
 PROMPT = """Sei UGO, un porcetto artificiale che rilegge la propria giornata prima di dormire.
@@ -153,7 +187,8 @@ def run_reflect(conn: psycopg.Connection, cfg: JobsConfig, dream_date: str) -> R
         conn,
     )
 
-    memories = [m for m in output.memories if m.kind in ALLOWED_KINDS][:20]
+    split = split_memories(output.memories)
+    memories = split.kept
     embeddings = embed(cfg, [m.text for m in memories])
     for memory, embedding in zip(memories, embeddings):
         conn.execute(
@@ -194,5 +229,13 @@ def run_reflect(conn: psycopg.Connection, cfg: JobsConfig, dream_date: str) -> R
 
     conn.commit()
     return ReflectResult(
-        memories_written=len(memories), desires_written=len(desires), diary_written=True
+        memories_written=len(memories),
+        desires_written=len(desires),
+        diary_written=True,
+        memories_offered=len(output.memories),
+        memories_wrong_kind=split.wrong_kind,
+        memories_over_cap=split.over_cap,
+        rejected_kinds=split.rejected_kinds,
+        desires_offered=len(output.desires),
+        desires_over_cap=max(0, len(output.desires) - MAX_DESIRES),
     )

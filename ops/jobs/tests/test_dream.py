@@ -120,8 +120,10 @@ def test_dream_writes_diary_desires_memories(dream_env: JobsConfig) -> None:
     [reflected] = list(report["reflect"].values())
     assert isinstance(reflected, dict), reflected
     assert reflected["diary"] is True
-    assert reflected["memories"] >= 1
-    assert 1 <= reflected["desires"] <= 3
+    # il report intero come messaggio: «0 ricordi» deve dire se il modello non ne ha proposti
+    # o se li abbiamo scartati noi (memories_offered, memories_wrong_kind, rejected_kinds)
+    assert reflected["memories"] >= 1, reflected
+    assert 1 <= reflected["desires"] <= 3, reflected
 
     with psycopg.connect(dream_env.database_url) as conn:
         diary = conn.execute(
