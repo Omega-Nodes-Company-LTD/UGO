@@ -1,6 +1,6 @@
 # docs/finance — il costo reale per gosino
 
-**Stato (2026-12-01): `numbers.json` e `CFO.md` NON esistono.** Si generano solo da un database vero. L'istanza di casa è stata letta il 2026-12-01 ed è **vuota**: 0 righe di spesa, 0 messaggi, nessun sogno, e `OPENROUTER_API_KEY` non impostata (mai usata con un modello vero). I dati veri stanno nel deploy ospitato, che non ho raggiunto. Non si scrivono a mano e non si copiano le stime di PROGETTO §6: una stima non è un dato.
+**Stato (2026-12-01): `numbers.json` e `CFO.md` NON esistono.** Si generano solo da un database vero. L'istanza di casa è stata letta il 2026-12-01 ed è **vuota**: 0 righe di spesa, 0 messaggi, nessun sogno, e `OPENROUTER_API_KEY` non impostata (mai usata con un modello vero). **Il proprietario ha confermato (2026-12-01) che nemmeno il database di produzione contiene dati reali**: oggi non esiste nessuna spesa vera da misurare, in nessuna istanza. La misura può farsi solo dopo che UGO è stato usato con un modello vero (chiave OpenRouter impostata, conversazioni vere). Non si scrivono a mano e non si copiano le stime di PROGETTO §6: una stima non è un dato.
 
 ## Strada A: l'istanza vera non ha ancora questa CLI (la query di sola lettura)
 
