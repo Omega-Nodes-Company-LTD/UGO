@@ -1,8 +1,24 @@
 # docs/finance — il costo reale per gosino
 
-**Stato (2026-12-01): `numbers.json` e `CFO.md` NON esistono.** Si generano solo da un database vero, e nessuno ne ha ancora letto uno. Non si scrivono a mano e non si copiano le stime di PROGETTO §6: una stima non è un dato.
+**Stato (2026-12-01): `numbers.json` e `CFO.md` NON esistono.** Si generano solo da un database vero. L'istanza di casa è stata letta il 2026-12-01 ed è **vuota**: 0 righe di spesa, 0 messaggi, nessun sogno, e `OPENROUTER_API_KEY` non impostata (mai usata con un modello vero). I dati veri stanno nel deploy ospitato, che non ho raggiunto. Non si scrivono a mano e non si copiano le stime di PROGETTO §6: una stima non è un dato.
 
-## Come si producono (UGOMKT-7)
+## Strada A: l'istanza vera non ha ancora questa CLI (la query di sola lettura)
+
+Chi ha accesso al database dell'istanza vera esegue **una** query di sola lettura, `aggregati.sql`, con la connessione dell'owner. L'uscita è un solo JSON: mesi, modelli, costi e giorni, con **id anonimi** (`g1`, `a1`…); nessun nome, messaggio o contenuto.
+
+```bash
+PGOPTIONS='-c default_transaction_read_only=on' \
+  psql -U <owner> -d <database> -q -At -f docs/finance/aggregati.sql > aggregati.json
+pnpm --filter soul ugo cost-report --reale --aggregati aggregati.json > docs/finance/numbers.json
+pnpm --filter soul ugo cfo --numeri docs/finance/numbers.json > docs/finance/CFO.md
+```
+
+- In un contenitore Docker: `docker exec -i -e PGOPTIONS='-c default_transaction_read_only=on' <contenitore-db> psql -U <owner> -d <database> -q -At < docs/finance/aggregati.sql > aggregati.json`.
+- Quanti mesi: il numero in cima alla query (`6::int as mesi`, da 1 a 24). Il «giorno» è quello del database.
+- Il comando legge il file senza toccare nessun database. **Servono le stesse variabili d'ambiente dell'istanza** che ha prodotto gli aggregati (`OPENROUTER_CHAT_MODEL`, `OPENROUTER_TTS_MODEL`, `OPENROUTER_EMBED_MODEL`, `OPENROUTER_STT_MODEL`, `OPENROUTER_VISION_MODEL`, `UGO_DAILY_BUDGET_USD`): la categoria si ricava dal modello e il tetto di processo vale per le case senza un tetto proprio. Se non le imposti valgono i default, e un modello diverso finisce in «altro».
+- Provata su Postgres vero: la query e il codice che legge il database danno **gli stessi numeri**, e sotto `ugo_app` la query dichiara `connectionIsOwner: false` (il file esce «non misurato»).
+
+## Strada B: l'istanza ha già questa CLI
 
 Dalla radice del repo, con la connessione dell'**owner** del database (non `ugo_app`: senza `FORCE ROW LEVEL SECURITY` solo l'owner vede tutte le case):
 

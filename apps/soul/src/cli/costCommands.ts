@@ -12,7 +12,13 @@ import {
 import { parseEnv } from "@ugo/shared";
 import { z, ZodError } from "zod";
 import { CfoRefusal, parseNumbers, renderCfo } from "./cfo.js";
-import { buildNumbers, collectInstallation, NUMBERS_SCHEMA_VERSION } from "./costReport.js";
+import { AggregatesError, readAggregates, toInstallation } from "./aggregates.js";
+import {
+  buildNumbers,
+  collectInstallation,
+  NUMBERS_SCHEMA_VERSION,
+  type InstallationInput,
+} from "./costReport.js";
 
 /**
  * I due comandi di UGOMKT-7. Stanno qui e non in `cli.ts` (regola 10: oltre le 200 righe si estrae).
@@ -58,6 +64,39 @@ export async function runCostReport(
   const env = parseEnv(costEnvSchema);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: env.TZ }).format(new Date());
   const input = await collectInstallation(db, windowStart(today, months));
+  return emit(input, env, { today, months }, options.reale);
+}
+
+/**
+ * Lo stesso file, ma dagli aggregati di `docs/finance/aggregati.sql` invece che dal database: serve quando
+ * l'istanza vera non ha ancora questa CLI. Le variabili d'ambiente (modelli, tetto di processo) devono
+ * essere quelle dell'istanza che ha prodotto gli aggregati: la categoria si ricava dal modello.
+ */
+export async function runCostReportFromFile(path: string, options: { reale: boolean }): Promise<number> {
+  let aggregates;
+  try {
+    aggregates = await readAggregates(path);
+  } catch (error) {
+    if (error instanceof AggregatesError) {
+      console.error(`errore: ${error.message}`);
+      return 1;
+    }
+    throw error;
+  }
+  return emit(
+    toInstallation(aggregates),
+    parseEnv(costEnvSchema),
+    { today: aggregates.today, months: aggregates.months },
+    options.reale,
+  );
+}
+
+function emit(
+  input: InstallationInput,
+  env: z.infer<typeof costEnvSchema>,
+  when: { today: string; months: number },
+  reale: boolean,
+): number {
   const numbers = buildNumbers(input, {
     models: {
       chat: env.OPENROUTER_CHAT_MODEL,
@@ -66,11 +105,11 @@ export async function runCostReport(
       dictation: env.OPENROUTER_STT_MODEL,
       vision: env.OPENROUTER_VISION_MODEL,
     },
-    today,
-    months,
+    today: when.today,
+    months: when.months,
     defaultDailyCapUsd: env.UGO_DAILY_BUDGET_USD,
     capAlertDays: env.UGO_CAP_ALERT_DAYS,
-    attestedReal: options.reale,
+    attestedReal: reale,
     now: new Date(),
   });
   process.stdout.write(`${JSON.stringify(numbers, null, 2)}\n`);

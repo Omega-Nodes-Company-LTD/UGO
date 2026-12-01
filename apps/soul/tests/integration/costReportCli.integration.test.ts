@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { accounts, budgetLedger, createDbClient, type DbClient, runMigrations } from "@ugo/db";
 import { startPostgres } from "@ugo/factories";
@@ -7,9 +8,11 @@ import {
   DEFAULT_STT_MODEL,
   DEFAULT_TTS_MODEL,
   DEFAULT_VISION_MODEL,
+  windowStart,
 } from "@ugo/memory";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { aggregatesSchema, toInstallation } from "../../src/cli/aggregates.js";
 import { renderCfo } from "../../src/cli/cfo.js";
 import { buildNumbers, collectInstallation } from "../../src/cli/costReport.js";
 import { addGosino, createHouse, type TestHouse } from "./helpers/tenancy.js";
@@ -122,5 +125,55 @@ describe("collectInstallation + buildNumbers sul database vero", () => {
     expect(numbers.measured).toBe(false);
     expect(numbers.unmeasuredReasons.join(" ")).toContain("owner");
     expect(() => renderCfo(numbers)).toThrow();
+  });
+});
+
+describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera", () => {
+  // 24 mesi: i dati del test sono di ottobre e novembre 2026, e la finestra parte da «oggi»
+  const readQuery = async (): Promise<string> => {
+    const text = await readFile(new URL("../../../../docs/finance/aggregati.sql", import.meta.url), "utf8");
+    expect(text, "il numero di mesi della query è cambiato: aggiorna il test").toContain("6::int as mesi");
+    return text.replace("6::int as mesi", "24::int as mesi");
+  };
+
+  const run = async (db: DbClient): Promise<unknown> => {
+    const result = await db.execute(sql.raw(await readQuery()));
+    const rows = (Array.isArray(result) ? result : (result as { rows: unknown[] }).rows) as { aggregati: unknown }[];
+    return rows[0]?.aggregati;
+  };
+
+  it("dà gli stessi numeri del codice che legge il database: la query e la CLI non possono divergere", async () => {
+    const aggregates = aggregatesSchema.parse(await run(owner));
+    const fromQuery = buildNumbers(toInstallation(aggregates), {
+      ...options,
+      today: aggregates.today,
+      months: aggregates.months,
+    });
+    const fromCode = buildNumbers(await collectInstallation(owner, windowStart(aggregates.today, aggregates.months)), {
+      ...options,
+      today: aggregates.today,
+      months: aggregates.months,
+    });
+    expect(fromQuery.measured).toBe(true);
+    expect(fromQuery.perGosinoMonth).toEqual(fromCode.perGosinoMonth);
+    expect(fromQuery.monthly).toEqual(fromCode.monthly);
+    expect(fromQuery.categoryShare).toEqual(fromCode.categoryShare);
+    expect(fromQuery.dailyCap).toEqual(fromCode.dailyCap);
+    expect(fromQuery.gosinoMonths).toBe(fromCode.gosinoMonths);
+    expect(fromQuery.houses).toBe(fromCode.houses);
+  });
+
+  it("non lascia uscire nessun id vero: né di case, né di creature", async () => {
+    const text = JSON.stringify(await run(owner));
+    for (const id of [casaA.id, casaA.gosinoId, casaB.id, casaB.gosinoId]) expect(text).not.toContain(id);
+    expect(text).toMatch(/"g1"/);
+    expect(text).toMatch(/"a1"/);
+  });
+
+  it("sotto ugo_app dichiara di non essere l'owner, così il file esce «non misurato»", async () => {
+    const aggregates = aggregatesSchema.parse(await run(appDb));
+    expect(aggregates.connectionIsOwner).toBe(false);
+    expect(aggregates.rows).toHaveLength(0);
+    expect(buildNumbers(toInstallation(aggregates), { ...options, today: aggregates.today, months: aggregates.months }).measured).toBe(false);
   });
 });

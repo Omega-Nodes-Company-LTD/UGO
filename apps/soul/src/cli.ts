@@ -9,7 +9,7 @@ import { createAuditLog } from "./services/auditLog.js";
 import { createAccount, AccountSlugTakenError } from "./services/accountService.js";
 import { ForgetService, BeingNotFoundError } from "./services/privacy/forgetService.js";
 import { plainTextMemories } from "./services/privacy/plainTextMemories.js";
-import { runCfo, runCostReport } from "./cli/costCommands.js";
+import { runCfo, runCostReport, runCostReportFromFile } from "./cli/costCommands.js";
 
 /**
  * `ugo` operator CLI (PROGETTO §7): data-subject rights that must be
@@ -62,6 +62,11 @@ const USAGE = `uso:
                                dell'owner del database; --reale attesta che il
                                database è quello di un'istanza vera, senza cui il
                                file dice «non misurato» e il CFO non lo legge
+  ugo cost-report --reale --aggregati <file>
+                               lo stesso, ma dall'uscita di docs/finance/aggregati.sql
+                               (una query di sola lettura eseguita sull'istanza vera):
+                               non tocca nessun database. Servono le stesse variabili
+                               d'ambiente (modelli, tetto) dell'istanza che l'ha prodotta
   ugo cfo --numeri <file>      il riepilogo del CFO da numbers.json (Markdown su
                                stdout). Si rifiuta se i numeri non sono misurati
 
@@ -109,11 +114,16 @@ async function main(): Promise<number> {
       reale: { type: "boolean", default: false },
       mesi: { type: "string" },
       numeri: { type: "string" },
+      aggregati: { type: "string" },
     },
   });
   const command = positionals[0];
   // il CFO legge un file: niente ambiente, niente database
   if (command === "cfo") return runCfo(values.numeri);
+  // dagli aggregati di docs/finance/aggregati.sql: nessun database da raggiungere
+  if (command === "cost-report" && values.aggregati !== undefined) {
+    return runCostReportFromFile(values.aggregati, { reale: values.reale });
+  }
 
   let env;
   try {
