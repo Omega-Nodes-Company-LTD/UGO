@@ -1,8 +1,8 @@
 ---
 title: "Bozza di mandato: rappresentante nell'Unione (art. 27 GDPR)"
-description: "UGOMKT-11: bozza di mandato dalla società ugandese alla ditta Omega Nodes Italia, da far rivedere dal revisore legale prima di firmare. Non firmare finché non ha risposto sul conflitto di interessi."
-version: "0.1.0-bozza"
-last_updated: "2026-11-30"
+description: "UGOMKT-11: bozza v0.2 di mandato dalla società ugandese alla ditta Omega Nodes Italia, con una scheda dei dati da compilare. Da far rivedere dal revisore legale prima di firmare. Non firmabile finché restano segnaposto e finché il revisore non ha risposto sul conflitto di interessi."
+version: "0.2.0-bozza"
+last_updated: "2026-12-01"
 author: "Senior Principal Engineer & Privacy Officer"
 ---
 
@@ -14,19 +14,52 @@ da decisione del proprietario del 2026-11-30 (`NOTA_DECISIONE_BASE_GIURIDICA.md`
 **Non è un parere legale e non è pronta alla firma.** Chi la scrive non è un avvocato; ogni articolo è
 citato **a memoria** (`[NON VERIFICATO]`) e va confermato dal revisore.
 
-**Non firmare prima di aver avuto la risposta del revisore su due cose:**
+**Cosa cambia rispetto alla v0.1**
 
-1. **Il conflitto di interessi**: la stessa persona firma per il titolare (come amministratore) e per
-   il rappresentante (come titolare della ditta). Non so se le regole europee lo ammettono
-   `[NON VERIFICATO]`. Se no, il fallback è un servizio esterno e questa bozza si riscrive con un'altra
-   controparte, senza altre modifiche alla decisione.
-2. **Il rischio personale**: la ditta non ha personalità giuridica separata dalla persona. Cosa rischia
-   come rappresentante (azioni di controllo e di esecuzione al posto del titolare) lo deve dire il
-   revisore **prima** della firma, non dopo.
+- I segnaposto sono **codificati** (`[D1]`…`[D16]`) e raccolti in una scheda (sotto): si compila una
+  tabella, non si cerca nel testo.
+- Nuovo **art. 3.4**: il mandato copre anche i trattamenti delle **sessioni di prova** (domanda G3
+  del pacchetto), per i partecipanti nell'UE.
+- **Art. 5.2(a)**: ora indica la bozza di registro (art. 30) in appendice alla DPIA come punto di
+  partenza; prima non esisteva.
+- Nuovo **art. 13** sulla lingua dell'atto (`[D16]`).
+- Nessun'altra clausola è cambiata nella sostanza. Le clausole 6 e 7 restano fragili.
 
-**Segnaposto.** Tutto ciò che sta tra `[ ... ]` manca e **non lo invento**: ragione sociale e
-indirizzo della ditta, partita IVA, nome e dati della persona, dati di registrazione della società
-ugandese, compenso, giorni di preavviso. Il testo non è valido finché restano segnaposto.
+## Prima di firmare: cinque condizioni
+
+1. **Scheda dei dati compilata**: nessun `[D…]` residuo.
+2. **Il revisore ha risposto sul conflitto** (la stessa persona è amministratore del titolare e titolare
+   della ditta): domanda A1 del pacchetto. Se la risposta è no, il fallback è un servizio esterno e questa
+   bozza si riscrive con un'altra controparte.
+3. **Il revisore ha detto cosa rischia la persona** come rappresentante e come amministratore (A2).
+4. **I documenti dell'art. 5.2(a) esistono davvero**: registro (art. 30), informativa vigente, elenco di
+   fornitori e trasferimenti. Il registro è oggi solo una bozza.
+5. **L'informativa nomina il rappresentante** (testo in appendice) **solo dopo** la firma: prima direbbe
+   una cosa non vera.
+
+## Scheda dei dati da compilare
+
+Ogni riga: chi la dà, dove compare. **Non invento nessun valore**: le celle restano vuote finché non le
+compili.
+
+| Codice | Dato | Chi lo dà | Compare in | Valore |
+|---|---|---|---|---|
+| D1 | Ragione sociale della ditta (Omega Nodes Italia) | proprietario | Parti, firme, appendice | |
+| D2 | Nome e cognome del titolare della ditta | proprietario | Parti, art. 7.1, firme | |
+| D3 | Indirizzo completo in Italia (sede della ditta) | proprietario | Parti, art. 2.2, 12.1 | |
+| D4 | Partita IVA della ditta | proprietario | Parti | |
+| D5 | Email della ditta (per interessati e autorità) | proprietario | Parti, art. 12.1, appendice | |
+| D6 | Numero e registro di registrazione di OMEGA NODES COMPANY LIMITED | proprietario | Parti | |
+| D7 | Nome di chi firma per la società ugandese, e qualifica | proprietario | Parti, firme | |
+| D8 | Giorni lavorativi per inoltrare una richiesta al titolare | proprietario (con il revisore) | art. 4.2a | |
+| D9 | Giorni entro cui il titolare consegna i documenti del 5.2(a) | proprietario | art. 5.2a | |
+| D10 | Durata del mandato | proprietario | art. 8.1 | |
+| D11 | Giorni di preavviso di recesso | proprietario (con il revisore) | art. 8.2 | |
+| D12 | Compenso, oppure dichiarazione di gratuità | proprietario | art. 9.1 | |
+| D13 | Città del foro italiano per gli utenti UE | revisore (decisione 3 della nota) | art. 11.1 | |
+| D14 | Data di firma | firmatari | firme | |
+| D15 | Elenco dei Paesi UE dove stanno gli interessati (oggi: Italia) | proprietario | art. 2.2 | |
+| D16 | Lingua che fa fede (italiano, inglese, o entrambe con una prevalente) | revisore | art. 13 | |
 
 ---
 
@@ -36,14 +69,12 @@ ugandese, compenso, giorni di preavviso. Il testo non è valido finché restano 
 **tra**
 
 **OMEGA NODES COMPANY LIMITED**, con sede in Kawempe division, Kawempe 1, Kakungulu 1, Central,
-Kampala, Uganda, numero di registrazione `[ numero e registro ]`, in persona di `[ nome ]`, nella
-sua qualità di amministratore (di seguito, il **«Titolare»**);
+Kampala, Uganda, numero di registrazione `[D6]`, in persona di `[D7]` (di seguito, il **«Titolare»**);
 
 **e**
 
-**`[ ragione sociale ]` (Omega Nodes Italia)**, ditta individuale di `[ nome e cognome ]`, con sede
-in `[ indirizzo completo in Italia ]`, partita IVA `[ numero ]`, email `[ indirizzo ]`
-(di seguito, il **«Rappresentante»**).
+**`[D1]`** (Omega Nodes Italia), ditta individuale di `[D2]`, con sede in `[D3]`, partita IVA `[D4]`,
+email `[D5]` (di seguito, il **«Rappresentante»**).
 
 ### 1. Premessa
 
@@ -61,9 +92,9 @@ si ritiene applicabile l'esenzione dell'art. 27, par. 2 `[NON VERIFICATO]`.
 2.1 Il Titolare designa il Rappresentante, che accetta, come proprio rappresentante nell'Unione ai
 sensi dell'art. 27, par. 4, del Regolamento, per i trattamenti descritti all'art. 3.
 
-2.2 Il Rappresentante è stabilito in **Italia**, Stato membro in cui si trovano interessati i cui
-dati sono trattati nell'ambito del servizio `[NON VERIFICATO: verificare che sia lo Stato giusto per
-tutti gli interessati UE; i partecipanti alle sessioni di prova in Italia sono 3 su 5]`.
+2.2 Il Rappresentante è stabilito in **Italia**, `[D3]`, Stato membro in cui si trovano interessati i
+cui dati sono trattati nell'ambito del servizio. Gli Stati membri degli interessati sono: `[D15]`
+`[NON VERIFICATO: va verificato che il Rappresentante sia nello Stato giusto per tutti]`.
 
 ### 3. Ambito
 
@@ -77,6 +108,11 @@ gli utenti, e chi passa da casa degli utenti.
 3.3 L'ambito **non** comprende trattamenti di persone che si trovano fuori dall'Unione (per esempio
 in Uganda), che restano soggetti alla legge del luogo.
 
+3.4 `[NUOVO, DA CONFERMARE CON IL REVISORE: domanda G3]` L'ambito comprende i trattamenti effettuati
+nelle **sessioni di prova** del servizio con partecipanti che si trovano nell'Unione, e gli
+interessati di quelle sessioni. Il Rappresentante ne riceve l'elenco (senza nomi: codici) e le date,
+e può rispondere alle richieste degli interessati su quei trattamenti.
+
 ### 4. Compiti del Rappresentante
 
 4.1 Il Rappresentante è l'**interlocutore**, in aggiunta o in sostituzione del Titolare, delle autorità
@@ -87,7 +123,7 @@ del Regolamento.
 
 a) **riceve** le richieste degli interessati (accesso, rettifica, cancellazione, limitazione,
    portabilità, opposizione) e le comunicazioni delle autorità, e le **inoltra al Titolare entro
-   `[ n ]` giorni lavorativi**, tenendo traccia della data di ricezione;
+   `[D8]` giorni lavorativi**, tenendo traccia della data di ricezione;
 
 b) **coopera** con le autorità di controllo su loro richiesta, nei compiti dell'art. 27;
 
@@ -111,8 +147,10 @@ le azioni che possono essere promosse contro il Titolare (art. 27, par. 5) `[NON
 
 5.2 Il Titolare si obbliga a:
 
-a) fornire al Rappresentante, **entro `[ n ]` giorni** dal mandato e a ogni aggiornamento, il registro
-   dell'art. 30, l'informativa vigente e l'elenco dei fornitori e dei trasferimenti;
+a) fornire al Rappresentante, **entro `[D9]` giorni** dal mandato e a ogni aggiornamento, il registro
+   dell'art. 30, l'informativa vigente e l'elenco dei fornitori e dei trasferimenti. *Nota: il registro
+   è oggi solo una bozza (appendice di `DPIA_BOZZA_PRIMO_INCONTRO.md`); va adottato dal Titolare prima
+   di consegnarlo;*
 
 b) **rispondere** alle richieste inoltrate dal Rappresentante entro i termini di legge, in modo che
    il Rappresentante possa riferire alle autorità e agli interessati;
@@ -137,7 +175,7 @@ clausola può anche non servire a niente. Va riscritta o tolta sulla base del su
 ### 7. Indipendenza e conflitto di interessi
 
 7.1 Le parti dichiarano che la persona che firma per il Titolare e per il Rappresentante è la stessa
-(`[ nome ]`): amministratore del Titolare e titolare del Rappresentante.
+(`[D2]`): amministratore del Titolare e titolare del Rappresentante.
 
 7.2 `[DA DEFINIRE CON IL REVISORE]` Il Rappresentante svolge i compiti dell'art. 4 secondo le istruzioni
 documentate del mandato e **non** riceve dal Titolare istruzioni su come rispondere alle autorità o agli
@@ -150,17 +188,17 @@ o incompatibile con il ruolo, si passa a un servizio esterno.
 
 ### 8. Durata, recesso, cessazione
 
-8.1 Il mandato dura `[ durata ]` ed è rinnovabile.
+8.1 Il mandato dura `[D10]` ed è rinnovabile.
 
-8.2 Ciascuna parte può recedere con preavviso di `[ n ]` giorni. **Il Titolare non può restare senza
+8.2 Ciascuna parte può recedere con preavviso di `[D11]` giorni. **Il Titolare non può restare senza
 rappresentante nell'Unione**: alla cessazione, per qualunque causa, deve designarne uno nuovo prima
 che il mandato cessi, o **sospendere l'offerta del servizio a persone nell'Unione** fino alla nuova
 designazione `[NON VERIFICATO]`.
 
 ### 9. Compenso
 
-9.1 `[ compenso, o gratuito: se è gratuito, scriverlo ]`. **Un mandato gratuito tra due soggetti
-controllati dalla stessa persona non basta come prova di terzietà**: lo dica il revisore.
+9.1 `[D12]`. **Un mandato gratuito tra due soggetti controllati dalla stessa persona non basta come
+prova di terzietà**: lo dica il revisore.
 
 ### 10. Riservatezza
 
@@ -169,30 +207,35 @@ obblighi di legge e di cooperazione con le autorità.
 
 ### 11. Legge applicabile e foro
 
-11.1 `[ DA ALLINEARE alla decisione 3 della nota: legge italiana e foro di [ città ], salvo il foro
+11.1 `[ DA ALLINEARE alla decisione 3 della nota: legge italiana e foro di [D13], salvo il foro
 inderogabile degli interessati; legge ugandese per i rapporti che non riguardano l'Unione ]`. Qui il
 mandato è un contratto tra una società ugandese e una ditta italiana: la scelta va fatta con il
 revisore.
 
 ### 12. Comunicazioni
 
-12.1 Al Titolare: privacy@omeganodes.ai. Al Rappresentante: `[ email ]`, `[ indirizzo ]`.
+12.1 Al Titolare: privacy@omeganodes.ai. Al Rappresentante: `[D5]`, `[D3]`.
+
+### 13. Lingua
+
+13.1 `[D16]` `[NUOVO]` La società ugandese e il suo rappresentante firmano la stessa persona, ma
+un'autorità o un tribunale può chiedere l'atto in una lingua. Va deciso quale versione fa fede e se
+serve una traduzione.
 
 **Firme**
 
-Per il Titolare: `[ nome ]`, amministratore ........................ Data ...........
+Per il Titolare: `[D7]` ........................ Data `[D14]`
 
-Per il Rappresentante: `[ nome ]`, titolare della ditta ........................ Data ...........
+Per il Rappresentante: `[D2]`, titolare di `[D1]` ........................ Data `[D14]`
 
 ---
 
 ## Appendice. Testo proposto per l'informativa (non inserito)
 
 > **Rappresentante nell'Unione europea.** Poiché il titolare ha sede fuori dall'Unione, ha designato
-> come proprio rappresentante nell'Unione `[ ragione sociale ]`, `[ indirizzo in Italia ]`,
-> `[ email ]`. Puoi rivolgerti al rappresentante, in aggiunta o al posto del titolare, per esercitare
-> i tuoi diritti o per qualsiasi questione sul trattamento dei tuoi dati; anche le autorità di
-> controllo possono rivolgersi a lui.
+> come proprio rappresentante nell'Unione `[D1]`, `[D3]`, `[D5]`. Puoi rivolgerti al rappresentante, in
+> aggiunta o al posto del titolare, per esercitare i tuoi diritti o per qualsiasi questione sul
+> trattamento dei tuoi dati; anche le autorità di controllo possono rivolgersi a lui.
 
 **Non l'ho inserito** in `informativa-privacy.md`: senza mandato firmato la pagina direbbe una cosa
 che non è vera.

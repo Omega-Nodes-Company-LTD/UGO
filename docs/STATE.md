@@ -3469,7 +3469,7 @@ conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-
   strade, raccomandata: buttare l'istanza di prova intera; prova a secco da fare su un server di prova, **non eseguita**: mi mancano un server e i permessi).
   **Verifica del deploy ospitato NON fatta**: nell'elenco della PaaS di HQ non c'è un progetto UGO, quindi non so dove sia né a quale versione. Mancano i dati della
   ditta e della società ugandese per completare il mandato (v0.2). Ripreso il piano approvato; commit non ancora fatto.
-- **Bozza di mandato del rappresentante UE (2026-11-30)** — `docs/BOZZA_MANDATO_RAPPRESENTANTE_UE.md` v0.1.0-bozza: dalla società ugandese alla ditta Omega
+- **Bozza di mandato del rappresentante UE (2026-11-30)** — `docs/BOZZA_MANDATO_RAPPRESENTANTE_UE.md` **v0.2.0-bozza (2026-12-01)**, segnaposto codificati D1–D16 in una scheda da compilare, nuovo art. 3.4 (sessioni di prova, domanda G3), 5.2(a) che rimanda alla bozza di registro, nuovo art. 13 (lingua): dalla società ugandese alla ditta Omega
   Italia (art. 27), come da decisione del proprietario. **Non firmabile**: restano segnaposto (ragione sociale, indirizzo, partita IVA, dati di registrazione
   dell'Ltd, compenso, termini), e due domande al revisore PRIMA della firma: il **conflitto** (la stessa persona firma per titolare e rappresentante) e il
   **rischio personale** (ditta senza personalità separata). Le clausole su manleva (6) e indipendenza (7) sono marcate fragili. Non regola i trasferimenti
