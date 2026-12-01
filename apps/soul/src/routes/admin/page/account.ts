@@ -406,6 +406,27 @@ export const ACCOUNT_PAGES = `
   </div>
 
   <div class="block">
+    <h2>Quanto costa davvero un gosino</h2>
+    <p class="lede">Letto dal salvadanaio, non stimato: quello che il fornitore ha dichiarato di aver
+       incassato, mese per mese, per ogni creatura di questa casa. <b>Media</b> e <b>mediana</b> sono
+       sulle creature che hanno chiamato almeno una volta nel mese. Il sogno usa il modello della chat,
+       quindi nel registro si confonde con essa.</p>
+    <div class="row" style="align-items:center">
+      <div style="flex:0 1 10rem"><label for="costs-months">Quanti mesi</label>
+        <select id="costs-months" data-testid="costs-months">
+          <option value="3">tre</option>
+          <option value="6" selected>sei</option>
+          <option value="12">dodici</option>
+          <option value="24">ventiquattro</option>
+        </select></div>
+    </div>
+    <div id="costs-alert" data-testid="costs-alert"></div>
+    <div id="costs-table"></div>
+    <p class="lede" id="costs-note" data-testid="costs-note"></p>
+    <div id="costs-msg"></div>
+  </div>
+
+  <div class="block">
     <h2>Il metabolismo</h2>
     <p class="lede">Acceso, ogni gosino ha un <b>salvadanaio suo</b>: quello che gli dai meno
        quello che consuma parlando. A saldo vuoto ha fame e te lo dice, invece di continuare a

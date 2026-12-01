@@ -16,6 +16,23 @@ export {
 } from "./openRouterStt.js";
 export { pcm16ToWav, PCM_SAMPLE_RATE } from "./wav.js";
 export { readUsage, recordSpend, type RecordedSpend, type SpendRow } from "./ledger.js";
+export {
+  CATEGORY_ORDER,
+  capReports,
+  categoryOf,
+  mean,
+  median,
+  monthOf,
+  p90,
+  summariseMonths,
+  windowStart,
+  type CapReport,
+  type ConfiguredModels,
+  type CostCategory,
+  type DaySpend,
+  type MonthSummary,
+  type SpendByModel,
+} from "./costReport.js";
 export { textCompletionBody, type TextCompletionBody } from "./textRequest.js";
 export {
   DEFAULT_VISION_MODEL,
