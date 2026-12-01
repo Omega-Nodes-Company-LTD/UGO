@@ -14,7 +14,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { aggregatesSchema, toInstallation } from "../../src/cli/aggregates.js";
 import { renderCfo } from "../../src/cli/cfo.js";
-import { buildNumbers, collectInstallation } from "../../src/cli/costReport.js";
+import { collectInstallation } from "../../src/cli/collectInstallation.js";
+import { buildNumbers } from "../../src/cli/costReport.js";
 import { addGosino, createHouse, type TestHouse } from "./helpers/tenancy.js";
 
 /**

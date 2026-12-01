@@ -123,6 +123,21 @@ describe("runCfo", () => {
       expect(stderr).toContain("owner");
     });
 
+    it("avvisa se --mesi contraddice i mesi della query, e tace quando coincidono", async () => {
+      await writeFile(join(folder, "aggregati.json"), aggregates());
+      // la query copre 6 mesi: chiedere 12 non può cambiarli, e va detto
+      expect(await runCostReportFromFile("aggregati.json", { reale: true, mesi: "12" })).toBe(0);
+      expect(stderr).toContain("--mesi 12 ignorato");
+      expect(stderr).toContain("6 mesi");
+      expect(JSON.parse(stdout)).toMatchObject({ window: { months: 6 } });
+
+      stderr = "";
+      stdout = "";
+      await runCostReportFromFile("aggregati.json", { reale: true, mesi: "6" });
+      await runCostReportFromFile("aggregati.json", { reale: true });
+      expect(stderr).not.toContain("ignorato");
+    });
+
     it("un file che non c'è o che non è l'uscita della query esce con 1 senza scrivere un file di numeri", async () => {
       expect(await runCostReportFromFile("manca.json", { reale: true })).toBe(1);
       await writeFile(join(folder, "rotto.json"), JSON.stringify({ rows: "no" }));

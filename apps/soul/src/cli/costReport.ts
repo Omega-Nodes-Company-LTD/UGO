@@ -1,4 +1,3 @@
-import { accounts, budgetLedger, type DbClient } from "@ugo/db";
 import {
   capReports,
   mean,
@@ -11,7 +10,6 @@ import {
   type DaySpend,
   type SpendByModel,
 } from "@ugo/memory";
-import { gte, sql } from "drizzle-orm";
 import { z } from "zod";
 
 /**
@@ -171,52 +169,4 @@ export function buildNumbers(input: InstallationInput, options: BuildOptions): N
 
 function round6(value: number): number {
   return Math.round(value * 1e6) / 1e6;
-}
-
-/** Legge dal database dell'installazione intera. Richiede la connessione dell'owner per essere completo. */
-export async function collectInstallation(db: DbClient, from: string): Promise<InstallationInput> {
-  const month = sql<string>`substr(${budgetLedger.date}::text, 1, 7)`;
-  const grouped = await db
-    .select({
-      gosinoId: budgetLedger.gosinoId,
-      month,
-      model: budgetLedger.model,
-      costUsd: sql<string>`sum(${budgetLedger.costUsd})`,
-    })
-    .from(budgetLedger)
-    .where(gte(budgetLedger.date, from))
-    .groupBy(budgetLedger.gosinoId, month, budgetLedger.model);
-
-  const daily = await db
-    .select({
-      accountId: budgetLedger.accountId,
-      date: budgetLedger.date,
-      costUsd: sql<string>`sum(${budgetLedger.costUsd})`,
-    })
-    .from(budgetLedger)
-    .where(gte(budgetLedger.date, from))
-    .groupBy(budgetLedger.accountId, budgetLedger.date);
-
-  const houses = await db.select({ id: accounts.id, cap: accounts.dailyBudgetUsd }).from(accounts);
-
-  const who = await db.execute(sql`
-    select (current_user = (select tableowner from pg_tables where schemaname = 'public' and tablename = 'budget_ledger')
-            or coalesce((select rolsuper from pg_roles where rolname = current_user), false)) as owner`);
-  const rows = (who as unknown as { rows?: { owner: boolean }[] }).rows ?? (who as unknown as { owner: boolean }[]);
-
-  return {
-    rows: grouped.map((row) => ({
-      gosinoId: row.gosinoId,
-      month: row.month,
-      model: row.model,
-      costUsd: Number(row.costUsd),
-    })),
-    days: daily.map((row) => ({ accountId: row.accountId, date: row.date, costUsd: Number(row.costUsd) })),
-    caps: houses.map((house) => ({
-      accountId: house.id,
-      dailyBudgetUsd: house.cap === null ? null : Number(house.cap),
-    })),
-    houses: houses.length,
-    connectionIsOwner: rows[0]?.owner === true,
-  };
 }

@@ -13,12 +13,8 @@ import { parseEnv } from "@ugo/shared";
 import { z, ZodError } from "zod";
 import { CfoRefusal, parseNumbers, renderCfo } from "./cfo.js";
 import { AggregatesError, readAggregates, toInstallation } from "./aggregates.js";
-import {
-  buildNumbers,
-  collectInstallation,
-  NUMBERS_SCHEMA_VERSION,
-  type InstallationInput,
-} from "./costReport.js";
+import { collectInstallation } from "./collectInstallation.js";
+import { buildNumbers, NUMBERS_SCHEMA_VERSION, type InstallationInput } from "./costReport.js";
 
 /**
  * I due comandi di UGOMKT-7. Stanno qui e non in `cli.ts` (regola 10: oltre le 200 righe si estrae).
@@ -72,7 +68,10 @@ export async function runCostReport(
  * l'istanza vera non ha ancora questa CLI. Le variabili d'ambiente (modelli, tetto di processo) devono
  * essere quelle dell'istanza che ha prodotto gli aggregati: la categoria si ricava dal modello.
  */
-export async function runCostReportFromFile(path: string, options: { reale: boolean }): Promise<number> {
+export async function runCostReportFromFile(
+  path: string,
+  options: { reale: boolean; mesi?: string | undefined },
+): Promise<number> {
   let aggregates;
   try {
     aggregates = await readAggregates(path);
@@ -82,6 +81,14 @@ export async function runCostReportFromFile(path: string, options: { reale: bool
       return 1;
     }
     throw error;
+  }
+  // i mesi li ha fissati la query (in cima ad aggregati.sql): un --mesi diverso non può cambiarli, e
+  // tacere farebbe credere a chi lancia di aver chiesto una finestra che il file non ha
+  if (options.mesi !== undefined && options.mesi !== String(aggregates.months)) {
+    console.error(
+      `avviso: --mesi ${options.mesi} ignorato: gli aggregati coprono ${String(aggregates.months)} mesi ` +
+        "(il numero sta in cima a docs/finance/aggregati.sql: cambialo lì e riesegui la query).",
+    );
   }
   return emit(
     toInstallation(aggregates),

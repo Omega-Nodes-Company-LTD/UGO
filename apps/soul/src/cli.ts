@@ -122,7 +122,7 @@ async function main(): Promise<number> {
   if (command === "cfo") return runCfo(values.numeri);
   // dagli aggregati di docs/finance/aggregati.sql: nessun database da raggiungere
   if (command === "cost-report" && values.aggregati !== undefined) {
-    return runCostReportFromFile(values.aggregati, { reale: values.reale });
+    return runCostReportFromFile(values.aggregati, { reale: values.reale, mesi: values.mesi });
   }
 
   let env;
