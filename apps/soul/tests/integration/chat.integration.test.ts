@@ -135,7 +135,16 @@ describe("POST /v1/chat — the minimal soul (Fase 1 DoD)", () => {
     expect(followUp.statusCode).toBe(200);
     // «quando passa?» has no subject: only the previous session's turns
     // (block 5, decrypted) and the memory make «martedì» the answer
-    expect(followUp.json<{ reply: string }>().reply.toLowerCase()).toContain("marted");
+    // Questa asserzione è caduta più volte in CI senza nessuna modifica al codice, e il messaggio non
+    // diceva perché: dipende da cosa risponde il modello a una domanda senza soggetto. Ora il messaggio
+    // porta le tre cose che separano le ipotesi: se il ricordo è stato ripescato nel secondo turno
+    // (`memoriesUsed`), cosa ha risposto il modello, e cosa aveva risposto al primo turno.
+    const followUpBody = followUp.json<{ reply: string; memoriesUsed: string[] }>();
+    expect(
+      followUpBody.reply.toLowerCase(),
+      `ricordi usati nel secondo turno: ${JSON.stringify(followUpBody.memoriesUsed)} · ` +
+        `risposta del modello: «${followUpBody.reply}» · prima risposta: «${body.reply}»`,
+    ).toContain("marted");
     await second.close();
   });
 
