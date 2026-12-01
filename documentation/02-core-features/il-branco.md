@@ -1,8 +1,8 @@
 ---
 title: "Il branco: più gosini, e le cucciolate"
 description: "Come una casa arriva ad avere più gosini: chi può farli nascere, la cucciolata da due genitori, e il pedigree che dice da chi discendono."
-version: "0.42.0"
-last_updated: "2026-08-18"
+version: "0.43.0"
+last_updated: "2026-12-01"
 author: "ThinkPink Studio"
 ---
 
@@ -257,6 +257,27 @@ finito il budget della casa. Basta dargli qualcosa e torna a parlare.
 
 Il metabolismo **stringe soltanto**: il tetto giornaliero della casa resta il limite di
 tutti, e una pancia piena non permette a nessuno di spendere di più.
+
+### Quanto costa davvero un gosino
+
+Nella pagina **I conti**, sotto la spesa degli ultimi giorni, c'è **«Quanto costa davvero un
+gosino»**: per ogni mese, quanto ha speso ciascuna creatura della casa, letto dal salvadanaio e
+non stimato. Vedi la **media**, la **mediana** (la creatura di mezzo), il 90° percentile e la più
+cara, e dove va la spesa: chat, voce, embedding, dettatura, visione.
+
+Se la media e la mediana sono lontane, una creatura spende molto più delle altre. Con una creatura
+sola coincidono, e il pannello lo dice: non c'è ancora un gosino «tipico» da leggere.
+
+Due cose da sapere:
+
+- Il **sogno** della notte usa lo stesso modello della chat, quindi nel conto sta sotto «chat».
+- Un gosino entra nel conto di un mese solo se ha parlato almeno una volta: chi dorme non abbassa
+  la media.
+
+**Se una casa rischia di restare senza parole**, il riquadro lo scrive in rosso: succede quando
+tocca il **tetto giornaliero** per almeno tre giorni in un mese (la soglia si cambia con
+`UGO_CAP_ALERT_DAYS`). «Toccare il tetto» vuol dire che quel giorno UGO ha risposto «oggi ho finito
+le parole». Il pannello non manda email né notifiche: l'avviso si vede quando lo apri.
 
 ## Regalarlo, o passarlo a qualcuno: la dote
 
