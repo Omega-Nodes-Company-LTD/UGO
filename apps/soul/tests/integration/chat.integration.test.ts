@@ -130,10 +130,13 @@ describe("POST /v1/chat — the minimal soul (Fase 1 DoD)", () => {
     const followUp = await second.inject({
       method: "POST",
       url: "/v1/chat",
-      payload: { channel: "home", text: "e quando passa di solito?" },
+      // «e quando passa di solito?» era ambigua — che giorno o a che ora? — e il modello la leggeva come
+      // un'ora e rispondeva con un orario che nel ricordo non c'è («primo pomeriggio, verso le due e
+      // mezza»): il test cadeva per la formulazione, non per la memoria. «che giorno» ha una sola lettura
+      payload: { channel: "home", text: "e che giorno passa di solito?" },
     });
     expect(followUp.statusCode).toBe(200);
-    // «quando passa?» has no subject: only the previous session's turns
+    // «che giorno passa?» has no subject: only the previous session's turns
     // (block 5, decrypted) and the memory make «martedì» the answer
     // Questa asserzione è caduta più volte in CI senza nessuna modifica al codice, e il messaggio non
     // diceva perché: dipende da cosa risponde il modello a una domanda senza soggetto. Ora il messaggio
