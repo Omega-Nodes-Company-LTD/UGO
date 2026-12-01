@@ -52,6 +52,15 @@ Dopo il «giorno dopo» (non prima: serve per verificare che la creatura citi):
 
 3. Esportare **solo il rapporto** della sessione (`docs/uat/primo-incontro/P<n>.md`, senza il contenuto
    della conversazione oltre alla citazione acconsentita).
+3b. **Prima di cancellare qualunque cosa**, eseguire `docs/finance/aggregati.sql` sul database
+   dell'istanza con la connessione dell'owner (UGOMKT-7, ramo della PR #126) e conservare il JSON in
+   `docs/finance/`. **È l'unica occasione:** UGO non è mai stato usato con un modello vero in nessuna
+   istanza (il proprietario ha confermato che nemmeno la produzione ha dati reali), quindi la spesa
+   di queste sessioni è la prima misura reale del costo per gosino, e sparisce con l'istanza al passo 4.
+   L'uscita ha **id anonimi** e solo mesi, modelli, costi e giorni: nessun nome, messaggio o contenuto.
+   Se il file di un partecipante è l'unico in una finestra, i suoi giorni di spesa restano
+   riconoscibili da chi sa quando ha fatto la sessione: **se questo conti come dato personale è
+   `[NON VERIFICATO]`** e va chiesto al revisore insieme alla frase del consenso (G2).
 4. Fermare i container. **Cancellare il volume del database**, **svuotare e cancellare il bucket**
    (audio e foto), **cancellare i backup** dell'istanza.
 5. Controllare che non resti **niente** sull'host: volumi, immagini con dati, file temporanei, log
@@ -78,7 +87,7 @@ Su un **server di prova**, non sulla tua istanza di casa:
 1. Creare un'istanza di prova con la procedura A, passo 1.
 2. Farci una sessione finta: una persona di prova **parla** con la creatura, accende la camera, un volto
    ignoto passa, la creatura saluta e scrive un desiderio.
-3. **Eseguire i passi 3-6.**
+3. **Eseguire i passi 3-6, compreso il 3b** (l'esportazione degli aggregati si prova a secco come il resto: il JSON deve uscire e non contenere nessun id vero).
 4. **Verificare che non resti nulla di leggibile.** Sul database: dalla copia prima della cancellazione,
    elencare le tabelle con `gosino_id` o `account_id` (`information_schema.columns`) e contare le righe
    per gli id della casa di prova (scritto nel test, non rieseguito qui). Sul bucket: l'elenco deve essere
