@@ -77,10 +77,10 @@ describe("una casa che non ha mai avuto una configurazione", () => {
     });
   });
 
-  it("prezzo e margine non sono configurati, e la risposta lo dice senza una cifra", async () => {
+  it("il pannello non calcola il margine: la risposta rimanda al CFO, senza una cifra", async () => {
     const { pricing } = await view(b);
     expect(pricing.configured).toBe(false);
-    expect(pricing.note).toContain("in attesa di configurazione commerciale");
+    expect(pricing.note).toContain("ugo cfo");
     expect(JSON.stringify(await view(b))).not.toMatch(/margin(e|Usd|Eur)"?\s*:\s*[\d-]/);
   });
 });

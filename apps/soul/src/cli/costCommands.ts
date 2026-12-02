@@ -15,11 +15,12 @@ import { CfoRefusal, parseNumbers, renderCfo } from "./cfo.js";
 import { AggregatesError, readAggregates, toInstallation } from "./aggregates.js";
 import { collectInstallation } from "./collectInstallation.js";
 import { buildNumbers, NUMBERS_SCHEMA_VERSION, type InstallationInput } from "./costReport.js";
+import { PricingError, readPricing, type Pricing } from "./pricing.js";
 
 /**
  * I due comandi di UGOMKT-7. Stanno qui e non in `cli.ts` (regola 10: oltre le 200 righe si estrae).
  *
- *   ugo cost-report --reale [--mesi 6] > docs/finance/numbers.json
+ *   ugo cost-report --reale [--mesi 6] [--prezzi docs/finance/pricing.json] > docs/finance/numbers.json
  *   ugo cfo --numeri docs/finance/numbers.json > docs/finance/CFO.md
  *
  * stdout è per i dati, stderr per quel che serve a chi guarda: come `export`.
@@ -50,7 +51,7 @@ function parseMonths(raw: string | undefined): number | undefined {
 
 export async function runCostReport(
   db: DbClient,
-  options: { reale: boolean; mesi: string | undefined },
+  options: { reale: boolean; mesi: string | undefined; prezzi?: string | undefined },
 ): Promise<number> {
   const months = parseMonths(options.mesi);
   if (months === undefined) {
@@ -59,8 +60,23 @@ export async function runCostReport(
   }
   const env = parseEnv(costEnvSchema);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: env.TZ }).format(new Date());
+  const pricing = await loadPricing(options.prezzi, today);
+  if (pricing === "errore") return 1;
   const input = await collectInstallation(db, windowStart(today, months));
-  return emit(input, env, { today, months }, options.reale);
+  return emit(input, env, { today, months }, options.reale, pricing);
+}
+
+/** Il prezzo e il cambio (ADR-134). Un file invalido ferma tutto: mai un «nessun prezzo» che nasconda un refuso. */
+async function loadPricing(path: string | undefined, today: string): Promise<Pricing | undefined | "errore"> {
+  try {
+    return await readPricing(path, today);
+  } catch (error) {
+    if (error instanceof PricingError) {
+      console.error(`errore: ${error.message}`);
+      return "errore";
+    }
+    throw error;
+  }
 }
 
 /**
@@ -70,7 +86,7 @@ export async function runCostReport(
  */
 export async function runCostReportFromFile(
   path: string,
-  options: { reale: boolean; mesi?: string | undefined },
+  options: { reale: boolean; mesi?: string | undefined; prezzi?: string | undefined },
 ): Promise<number> {
   let aggregates;
   try {
@@ -90,11 +106,14 @@ export async function runCostReportFromFile(
         "(il numero sta in cima a docs/finance/aggregati.sql: cambialo lì e riesegui la query).",
     );
   }
+  const pricing = await loadPricing(options.prezzi, aggregates.today);
+  if (pricing === "errore") return 1;
   return emit(
     toInstallation(aggregates),
     parseEnv(costEnvSchema),
     { today: aggregates.today, months: aggregates.months },
     options.reale,
+    pricing,
   );
 }
 
@@ -103,6 +122,7 @@ function emit(
   env: z.infer<typeof costEnvSchema>,
   when: { today: string; months: number },
   reale: boolean,
+  pricing: Pricing | undefined,
 ): number {
   const numbers = buildNumbers(input, {
     models: {
@@ -118,6 +138,7 @@ function emit(
     capAlertDays: env.UGO_CAP_ALERT_DAYS,
     attestedReal: reale,
     now: new Date(),
+    pricing,
   });
   process.stdout.write(`${JSON.stringify(numbers, null, 2)}\n`);
   if (numbers.measured) {

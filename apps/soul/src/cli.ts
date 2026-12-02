@@ -67,6 +67,9 @@ const USAGE = `uso:
                                (una query di sola lettura eseguita sull'istanza vera):
                                non tocca nessun database. Servono le stesse variabili
                                d'ambiente (modelli, tetto) dell'istanza che l'ha prodotta
+  --prezzi <file>              (cost-report) prezzo e cambio per il margine; se manca
+                               si usa docs/finance/pricing.json, se esiste. Un file
+                               presente ma non valido ferma il comando
   ugo cfo --numeri <file>      il riepilogo del CFO da numbers.json (Markdown su
                                stdout). Si rifiuta se i numeri non sono misurati
 
@@ -115,6 +118,7 @@ async function main(): Promise<number> {
       mesi: { type: "string" },
       numeri: { type: "string" },
       aggregati: { type: "string" },
+      prezzi: { type: "string" },
     },
   });
   const command = positionals[0];
@@ -122,7 +126,7 @@ async function main(): Promise<number> {
   if (command === "cfo") return runCfo(values.numeri);
   // dagli aggregati di docs/finance/aggregati.sql: nessun database da raggiungere
   if (command === "cost-report" && values.aggregati !== undefined) {
-    return runCostReportFromFile(values.aggregati, { reale: values.reale, mesi: values.mesi });
+    return runCostReportFromFile(values.aggregati, { reale: values.reale, mesi: values.mesi, prezzi: values.prezzi });
   }
 
   let env;
@@ -137,7 +141,7 @@ async function main(): Promise<number> {
 
   try {
     if (command === "cost-report") {
-      return await runCostReport(db, { reale: values.reale, mesi: values.mesi });
+      return await runCostReport(db, { reale: values.reale, mesi: values.mesi, prezzi: values.prezzi });
     }
     if (command === "forget") {
       if (values.being === undefined) {

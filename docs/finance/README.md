@@ -35,7 +35,20 @@ pnpm --filter soul ugo cfo --numeri docs/finance/numbers.json > docs/finance/CFO
 ## Cosa dice e cosa no
 
 - Dice: media, mediana, 90° percentile e massimo del costo per **gosino-mese**; quota per categoria (chat, voce, embedding, dettatura, visione, altro); quanto del tetto giornaliero × 30 usa una casa; quante case toccano il tetto troppo spesso.
-- **Non dice** il margine: servono `pricing.monthlyPriceEur` e `pricing.eurPerUsd`, che oggi **non sono configurati** (margine in attesa di configurazione commerciale). Quando qualcuno li decide, si scrivono nel file e il CFO li usa. Nessun ricavo o redditività è calcolato.
+- Il **margine** si calcola solo se in `docs/finance/pricing.json` ci sono **sia** il prezzo mensile (IVA esclusa) **sia** il cambio con la sua data (ADR-134). Oggi il file ha tutti i valori `null`: **prezzo e cambio non sono ancora decisi** e il CFO scrive «non calcolato». Il margine è prezzo netto meno il costo variabile dei modelli: non include server, backup, banda, persone né commissioni di pagamento, quindi sovrastima la redditività. Nessun ricavo o redditività è calcolato.
 - Conta le case per **stato di abbonamento** (`none`, `trial`, `active`, `suspended`, `cancelled`), quante hanno un **budget mensile**, quante l'hanno esaurito o lo esauriscono a questo ritmo (una **stima**, non una garanzia), e quanti avvisi sono spenti o ristretti agli abbonamenti attivi. Lo stato dell'abbonamento è una **configurazione amministrativa, non la prova di un pagamento**. I campi (`subscriptions`, `budgets`, `warning`) sono opzionali: un `numbers.json` scritto prima si legge ancora. Nessuna etichetta di piano esce nel file (è testo libero).
 - Il **sogno** usa il modello della chat: nel registro è indistinguibile, e sta sotto «chat».
 - Un gosino-mese è un gosino con almeno una chiamata nel mese. Sotto 3 gosino-mesi il CFO scrive «campione insufficiente».
+
+## Prezzo e cambio: `pricing.json`
+
+```json
+{ "schema": 1, "monthlyPriceEur": null, "vatBasis": "excluded", "eurPerUsd": null, "eurPerUsdDate": null }
+```
+
+- `monthlyPriceEur`: euro al mese per gosino, **IVA esclusa** (`vatBasis` è sempre `"excluded"`).
+- `eurPerUsd`: quanti euro per 1 dollaro, un **tasso fisso**; `eurPerUsdDate` (`AAAA-MM-GG`) è il giorno in cui l'hai fissato ed è obbligatorio se il tasso c'è. Il CFO mostra la data e quanti giorni sono passati: il margine dipende da quel tasso.
+- `null` = non deciso. Con uno solo dei due il margine non si calcola e il CFO dice quale manca.
+- Un file **non valido** (valori ≤ 0, cambio senza data, data nel futuro o inesistente, chiavi sconosciute) ferma `ugo cost-report`: non scrive un `numbers.json` «senza prezzo» che nasconda un refuso.
+- Uso: `ugo cost-report --reale [--prezzi docs/finance/pricing.json] > docs/finance/numbers.json` (il file di default si usa da solo se esiste; vale anche con `--aggregati`). Cambiare prezzo o cambio è un commit su questo file.
+- **Anche con prezzo e cambio il margine non esce finché `numbers.json` non è misurato**: il CFO rifiuta i numeri non misurati.

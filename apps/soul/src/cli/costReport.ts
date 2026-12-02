@@ -12,6 +12,7 @@ import {
 } from "@ugo/memory";
 import { z } from "zod";
 import { budgetFields, buildBudgetSection, type HouseConfig } from "./budgetSection.js";
+import type { Pricing } from "./pricing.js";
 
 /**
  * `numbers.json`: il costo variabile REALE per gosino, dell'installazione intera (UGOMKT-7).
@@ -61,7 +62,13 @@ export const numbersSchema = z.object({
     housesOverAlertThreshold: z.number().int(),
   }),
   /** vuoto finché qualcuno non dà un prezzo: il CFO non inventa un margine */
-  pricing: z.object({ monthlyPriceEur: z.number().nullable(), eurPerUsd: z.number().nullable() }),
+  pricing: z.object({
+    monthlyPriceEur: z.number().nullable(),
+    eurPerUsd: z.number().nullable(),
+    /** opzionali: un numbers.json scritto prima di ADR-134 si legge ancora */
+    eurPerUsdDate: z.string().nullable().optional(),
+    vatBasis: z.literal("excluded").optional(),
+  }),
 });
 
 export type Numbers = z.infer<typeof numbersSchema>;
@@ -91,6 +98,8 @@ export interface BuildOptions {
   /** chi lancia attesta che il database è quello di un'istanza vera */
   attestedReal: boolean;
   now: Date;
+  /** da `docs/finance/pricing.json`; assente = nessuna configurazione commerciale */
+  pricing?: Pricing | undefined;
 }
 
 const CATEGORIES: CostCategory[] = ["chat", "voice", "embeddings", "dictation", "vision", "other"];
@@ -167,7 +176,15 @@ export function buildNumbers(input: InstallationInput, options: BuildOptions): N
       capAlertDays: options.capAlertDays,
       housesOverAlertThreshold: over,
     },
-    pricing: { monthlyPriceEur: null, eurPerUsd: null },
+    pricing:
+      options.pricing === undefined
+        ? { monthlyPriceEur: null, eurPerUsd: null }
+        : {
+            monthlyPriceEur: options.pricing.monthlyPriceEur,
+            eurPerUsd: options.pricing.eurPerUsd,
+            eurPerUsdDate: options.pricing.eurPerUsdDate,
+            vatBasis: options.pricing.vatBasis,
+          },
     ...(input.houseConfigs !== undefined &&
       buildBudgetSection(input.houseConfigs, input.days, options.today, options.capAlertDays)),
   };

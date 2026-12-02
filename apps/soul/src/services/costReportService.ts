@@ -57,7 +57,8 @@ export interface CostReport {
   pricing: { configured: false; note: string };
 }
 
-export const PRICING_NOTE = "margine in attesa di configurazione commerciale: prezzo e cambio non sono configurati";
+export const PRICING_NOTE =
+  "non si calcola in questo pannello, ma con `ugo cfo` da docs/finance/pricing.json (prezzo IVA esclusa, cambio fisso)";
 
 export async function readCostReport(
   db: DbClient,

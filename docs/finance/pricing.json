@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "monthlyPriceEur": null,
+  "vatBasis": "excluded",
+  "eurPerUsd": null,
+  "eurPerUsdDate": null,
+  "note": "Da compilare dal proprietario: prezzo mensile per gosino IVA ESCLUSA in euro, cambio (quanti euro per 1 dollaro) e la data in cui lo hai fissato. Finche' sono null il CFO non calcola nessun margine. Vedi docs/finance/README.md e ADR-134."
+}

@@ -288,8 +288,9 @@ vuol dire nessun avviso di esaurimento.
 Gli avvisi valgono, di default, **per tutte le case**; puoi spegnerli o limitarli agli abbonamenti
 attivi, e scegliere la soglia in giorni (di default 3). Lo **stato dell'abbonamento** (nessuno, prova,
 attivo, sospeso, annullato) lo imposta chi amministra l'installazione: è un'annotazione, **non la
-prova che un pagamento sia arrivato** (UGO non incassa niente). Il margine non si calcola finché non
-sono decisi prezzo e cambio: il pannello lo dice, senza inventare una cifra.
+prova che un pagamento sia arrivato** (UGO non incassa niente). Il pannello **non calcola il margine**: lo calcola
+il CFO (`ugo cfo`) dal prezzo (IVA esclusa) e dal cambio scritti in `docs/finance/pricing.json`, e finché quei valori
+non sono decisi non c'è nessuna cifra.
 
 ## Regalarlo, o passarlo a qualcuno: la dote
 
