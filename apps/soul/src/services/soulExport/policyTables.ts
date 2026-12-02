@@ -16,6 +16,10 @@ const economics: Why = {
   category: "hosted-economics",
   reason: "riguarda i conti con l'installazione ospitante: sul tuo computer il tetto di spesa lo scegli tu",
 };
+const commercial: Why = {
+  category: "installation-commercial",
+  reason: "è la configurazione commerciale dell'installazione ospitante (abbonamento, budget del mese, avvisi, listino, cambio): sul tuo computer la decidi tu",
+};
 const peer: Why = {
   category: "peer-exchange",
   reason: "serve l'altra casa per avere senso: cartoline e legami fra case restano dove sono",
@@ -45,7 +49,15 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
       },
       daily_budget_usd: economics,
       metabolism: economics,
+      // UGOMKT-7, ADR-133/135: ciò che l'operatore ha deciso su QUESTA casa non viaggia con il gosino
+      subscription_status: commercial,
+      subscription_plan: commercial,
+      monthly_budget_usd: commercial,
+      warning_enabled: commercial,
+      warning_scope: commercial,
+      warning_days: commercial,
     },
+    keeps: ["id", "slug", "name", "kind", "timezone", "locale", "initiative", "photo_retention_hours", "created_at", "closed_at"],
   },
   act_efficacy: {},
   adoptions: { omit: economics },
@@ -55,7 +67,10 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
       reason: "è il registro di sicurezza dell'installazione ospitante, non la storia del gosino",
     },
   },
-  beings: { drop: { embedding: vector } },
+  beings: {
+    drop: { embedding: vector },
+    keeps: ["id", "account_id", "display_name", "species", "kind", "arrival_at", "is_minor", "no_vision", "no_audio", "is_owner", "aliases", "notes", "created_at"],
+  },
   births: { publicBytes: ["signature", "parent_public_key"] },
   bonds: {},
   budget_ledger: { omit: economics },
@@ -84,6 +99,10 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   games: { encrypted: ["secret"] },
   gosini: {
     publicBytes: ["signing_public_key"],
+    keeps: [
+      "id", "account_id", "name", "location_label", "parent_gosino_id", "generation", "origin", "signing_public_key",
+      "peer_encounters", "born_at", "mortal_from", "life_jitter_days", "death_notice_at", "retired_at",
+    ],
     drop: {
       signing_private_key: {
         category: "identity-keys",
@@ -108,6 +127,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   house_chunks: {
     encrypted: ["text"],
     drop: { embedding: vector },
+    keeps: ["id", "account_id", "document_id", "ref", "text", "created_at"],
     embed: { vector: "embedding", from: "text", required: true },
   },
   house_documents: { encrypted: ["filename"], mediaColumn: "s3_key" },
@@ -118,6 +138,10 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
     encrypted: ["text"],
     writtenPlain: ["text"], // ADR-091: memories are stored in the clear
     drop: { embedding: vector, search_vector: vector },
+    keeps: [
+      "id", "gosino_id", "kind", "text", "importance", "last_accessed", "source_refs", "valid_from", "invalidated_at",
+      "invalidated_reason", "superseded_by", "created_at",
+    ],
     embed: { vector: "embedding", from: "text", required: false },
   },
   memory_beings: {},
@@ -141,6 +165,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   transcript_segments: {
     encrypted: ["text"],
     drop: { embedding: vector },
+    keeps: ["id", "meeting_id", "account_id", "speaker", "being_id", "t0", "t1", "text"],
     embed: { vector: "embedding", from: "text", required: false },
   },
   unknown_prints: { omit: biometrics },
