@@ -122,6 +122,8 @@ async function openPage(page) {
     await section(loadAccountsPage, "account-msg");
   } else if (page === "conti") {
     await section(loadStats, "stats-msg");
+    // UGOMKT-7: quanto costa davvero ogni gosino, dal registro
+    await section(loadCosts, "costs-msg");
     // ADR-072: l'interruttore della fame vive coi conti, che è dove si guarda
     await section(loadMetabolism, "meta-msg");
   } else if (page === "riunioni") {

@@ -442,6 +442,27 @@
       "when": 1794234686367,
       "tag": "0062_il-gosino-al-telefono",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796190746571,
+      "tag": "0063_l-abbonamento-e-il-budget-del-mese",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796202253178,
+      "tag": "0064_il-listino-e-il-cambio",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796215354448,
+      "tag": "0065_le-ricevute",
+      "breakpoints": true
     }
   ]
 }
