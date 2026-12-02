@@ -85,10 +85,11 @@ export function registerSubscriptionRoute(
       },
     );
     if (accountId === undefined) return reply;
+    // senza `accountId`: fuori dalla transazione della casa, sotto `ugo_app` la riga attribuita a una casa viene scartata
+    // in silenzio dal WITH CHECK. La casa è `resourceId`.
     await deps.audit?.record({
       verb: "account_subscription_set",
       outcome: "ok",
-      accountId,
       actor: tenant,
       resourceType: "account",
       resourceId: accountId,

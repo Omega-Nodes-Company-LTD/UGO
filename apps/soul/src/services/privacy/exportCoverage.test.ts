@@ -34,6 +34,7 @@ const NOT_PERSONAL: Readonly<Record<string, string>> = {
   login_links: "credenziali: hash di link di accesso a uso singolo (ADR-127)",
   // UGOMKT-7, ADR-135: il listino e il cambio sono dell'INSTALLAZIONE (nessun account_id), non dati della famiglia
   subscription_plans: "listino dell'installazione ospitante: prezzi decisi dall'operatore, non dati della famiglia",
+  subscription_receipts: "ricevute registrate dall'operatore: contabilità dell'installazione ospitante su quella casa, non dati della famiglia",
   exchange_rates: "cambio dell'installazione ospitante: un dato pubblico scelto dall'operatore, non dati della famiglia",
 };
 

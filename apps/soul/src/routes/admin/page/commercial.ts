@@ -37,5 +37,25 @@ export const COMMERCIAL_BLOCK = `
         <button id="rate-save" class="ghost" data-testid="rate-save">Salva il cambio</button>
         <button id="rate-refresh" class="ghost" data-testid="rate-refresh">Aggiorna dalla BCE</button>
       </div>
+      <h3>Ricevute di questa casa</h3>
+      <p class="lede">Quello che <b>registri</b> come ricevuto: &egrave; l'<b>incassato</b>, ma <b>nessuna banca lo
+         verifica</b> e UGO non incassa niente. Importo <b>IVA esclusa</b>, per il <b>mese che i soldi coprono</b>.
+         Un errore si corregge con uno <b>storno</b>, non si cancella. Nel documento va solo un <b>numero</b> (lettere,
+         cifre, / _ -): <b>niente nomi, IBAN o dati di carta</b>.</p>
+      <div id="receipts-list" data-testid="receipts-list"></div>
+      <div class="row">
+        <div><label for="receipt-month">Mese coperto</label>
+          <input id="receipt-month" type="month" data-testid="receipt-month" /></div>
+        <div><label for="receipt-kind">Tipo</label>
+          <select id="receipt-kind" data-testid="receipt-kind">
+            <option value="receipt">ricevuta</option><option value="reversal">storno</option></select></div>
+        <div><label for="receipt-amount">Importo (&euro;, IVA esclusa)</label>
+          <input id="receipt-amount" type="number" step="0.01" min="0.01" data-testid="receipt-amount" /></div>
+        <div><label for="receipt-date">Ricevuta il</label>
+          <input id="receipt-date" type="date" data-testid="receipt-date" /></div>
+        <div><label for="receipt-ref">N. documento (facoltativo)</label>
+          <input id="receipt-ref" type="text" maxlength="40" data-testid="receipt-ref" /></div>
+        <button id="receipt-save" class="ghost" data-testid="receipt-save">Registra</button>
+      </div>
       <div id="commercial-msg"></div>
     </div>`;

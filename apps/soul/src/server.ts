@@ -10,6 +10,7 @@ import { allowedOrigins, redactToken, securityHeaders } from "./services/webSecu
 import { registerCapabilitiesRoute, type Capability } from "./routes/capabilities.js";
 import { registerAccountRoutes } from "./routes/accounts.js";
 import { registerCommercialRoutes } from "./routes/commercial.js";
+import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerSubscriptionRoute } from "./routes/subscription.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
 import { registerAdminRoutes } from "./routes/admin/index.js";
@@ -434,6 +435,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     });
     // UGOMKT-7: lo stato dell'abbonamento, solo dall'operatore
     registerSubscriptionRoute(app, { db: options.db, guard, audit });
+    // ADR-136: le ricevute registrate dall'operatore, per casa
+    registerReceiptRoutes(app, { db: options.db, guard, audit, timezone: stats?.timezone ?? "Europe/Rome" });
     // ADR-135: il listino dei piani e il cambio, solo dall'operatore
     registerCommercialRoutes(app, {
       db: options.db,

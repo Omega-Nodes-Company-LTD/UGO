@@ -254,6 +254,9 @@ describe("GET /v1/costs: il margine di una casa, solo per l'operatore", () => {
   });
 
   it("ultimo mese completo e mese in corso (provvisorio): ricavo atteso − costo, con il cambio dell'operatore", async () => {
+    // ADR-136: ogni giorno usa il tasso in vigore quel giorno; i test di sopra hanno lasciato altri tassi, e qui serve
+    // una storia nota: un solo tasso (0,5), che vale per tutti i giorni (i precedenti usano il primo disponibile)
+    await owner.delete(exchangeRates);
     await op("PUT", "/v1/exchange-rate", { eurPerUsd: 0.5, date: today });
     const { commercial } = await view(a);
     expect(commercial?.plan).toEqual({ code: "base", label: "Base", monthlyPriceEur: 30, active: true });
@@ -269,9 +272,13 @@ describe("GET /v1/costs: il margine di una casa, solo per l'operatore", () => {
       marginEur: 25,
       marginPct: 83.3,
     });
-    // 4 $ × 0,5 = 2 €; 30 − 2 = 28 € (93,3%): il mese in corso è provvisorio
-    expect(commercial?.currentMonth).toMatchObject({ month: monthOf(today), provisional: true, costEur: 2, marginEur: 28, marginPct: 93.3 });
-    expect(commercial?.basis).toContain("non incassato");
+    // 4 $ × 0,5 = 2 €. Il mese in corso è PROPORZIONATO: il prezzo vale i giorni trascorsi, non l'intero (ADR-136)
+    const elapsed = Number(today.slice(8, 10));
+    const monthDays = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
+    expect(commercial?.currentMonth).toMatchObject({ month: monthOf(today), provisional: true, prorated: true, costEur: 2 });
+    expect(commercial?.currentMonth.expectedRevenueEur).toBeCloseTo((30 * elapsed) / monthDays, 6);
+    expect(commercial?.currentMonth.marginEur).toBeCloseTo((30 * elapsed) / monthDays - 2, 6);
+    expect(commercial?.basis).toContain("registrato dall'operatore, non verificato da una banca");
     expect(commercial?.basis).toContain("sovrastima");
   });
 

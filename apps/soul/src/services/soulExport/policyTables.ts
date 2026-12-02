@@ -162,6 +162,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   rooms: {},
   rss_feeds: {},
   subscription_plans: { omit: commercial, installationLevel: true },
+  subscription_receipts: { omit: commercial },
   tickets: { omit: business },
   trait_sets: {},
   transcript_segments: {

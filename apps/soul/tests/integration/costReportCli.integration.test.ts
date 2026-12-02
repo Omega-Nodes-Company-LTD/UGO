@@ -7,6 +7,7 @@ import {
   exchangeRates,
   runMigrations,
   subscriptionPlans,
+  subscriptionReceipts,
   type DbClient,
 } from "@ugo/db";
 import { startPostgres } from "@ugo/factories";
@@ -207,25 +208,44 @@ describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera",
     const label = "Piano di Mario Rossi, via Garibaldi 5";
     await owner.insert(subscriptionPlans).values({ code, label, monthlyPriceEur: "30.00" });
     await owner.update(accounts).set({ subscriptionStatus: "active", subscriptionPlan: code }).where(eq(accounts.id, casaA.id));
-    await owner.insert(exchangeRates).values({ eurPerUsd: "0.500000", rateDate: "2026-11-30", source: "manual" });
+    // due tassi: il cambio si converte giorno per giorno (ADR-136)
+    await owner.insert(exchangeRates).values([
+      { eurPerUsd: "0.400000", rateDate: "2026-10-31", source: "ecb" },
+      { eurPerUsd: "0.500000", rateDate: "2026-11-30", source: "manual" },
+    ]);
+    // ADR-136: una ricevuta e uno storno registrati dall'operatore per novembre, con un riferimento che NON deve uscire
+    await owner.insert(subscriptionReceipts).values([
+      { accountId: casaA.id, periodMonth: "2026-11", kind: "receipt", amountEur: "30.00", receivedOn: "2026-11-20", documentRef: "FATT-RISERVATA-99" },
+      { accountId: casaA.id, periodMonth: "2026-11", kind: "reversal", amountEur: "10.00", receivedOn: "2026-11-25", documentRef: "STORNO-RISERVATO-7" },
+    ]);
 
     const raw = await run(owner);
     const text = JSON.stringify(raw);
     expect(text).not.toContain(code);
     expect(text).not.toContain("Rossi");
+    expect(text).not.toContain("RISERVAT");
+    expect(text).not.toContain("2026-11-20"); // nemmeno il giorno esatto della ricevuta: solo il totale del mese
     for (const id of [casaA.id, casaB.id]) expect(text).not.toContain(id);
 
     const aggregates = aggregatesSchema.parse(raw);
-    expect(aggregates.rate).toEqual({ eurPerUsd: 0.5, rateDate: "2026-11-30", source: "manual" });
+    expect(aggregates.rates).toEqual([
+      { eurPerUsd: 0.4, rateDate: "2026-10-31", source: "ecb" },
+      { eurPerUsd: 0.5, rateDate: "2026-11-30", source: "manual" },
+    ]);
+    expect(aggregates.receipts).toEqual([
+      { accountId: expect.stringMatching(/^a\d+$/) as string, periodMonth: "2026-11", kind: "receipt", amountEur: 30 },
+      { accountId: expect.stringMatching(/^a\d+$/) as string, periodMonth: "2026-11", kind: "reversal", amountEur: 10 },
+    ]);
     expect(aggregates.houseConfigs?.filter((entry) => entry.planPriceEur === 30)).toHaveLength(1);
 
     const shared = { today: aggregates.today, months: aggregates.months };
     const fromQuery = buildNumbers(toInstallation(aggregates), { ...options, ...shared });
     const fromCode = buildNumbers(await collectInstallation(owner, windowStart(aggregates.today, aggregates.months)), { ...options, ...shared });
     expect(fromQuery.commercial).toEqual(fromCode.commercial);
-    // la casa A ha speso 0,40 $ a novembre (il mese completo che precede «oggi» del test): 0,20 €, ricavo atteso 30 €
-    expect(fromQuery.commercial).toMatchObject({ computed: true, month: "2026-11", housesActive: 1, expectedRevenueEur: 30, costEur: 0.2 });
-    expect(renderCfo(fromQuery)).toContain("atteso, non incassato");
+    // la casa A ha speso 0,40 $ il 2 novembre (il mese completo che precede «oggi» del test), convertiti con il tasso in
+    // vigore quel giorno (quello del 31 ottobre): ricavo atteso 30 €, incassato 30 − 10 = 20 € (ricevuta meno storno)
+    expect(fromQuery.commercial).toMatchObject({ computed: true, month: "2026-11", housesActive: 1, expectedRevenueEur: 30, collectedEur: 20 });
+    expect(renderCfo(fromQuery)).toContain("non è verificato da una banca o da un fornitore");
   });
 
   it("sotto ugo_app dichiara di non essere l'owner, così il file esce «non misurato»", async () => {

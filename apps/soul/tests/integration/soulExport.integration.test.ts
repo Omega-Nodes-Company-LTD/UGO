@@ -28,6 +28,7 @@ import {
   rooms,
   runMigrations,
   subscriptionPlans,
+  subscriptionReceipts,
   transcriptSegments,
   unknownPrints,
 } from "@ugo/db";
@@ -468,5 +469,23 @@ describe("la configurazione commerciale della casa non lascia l'installazione", 
         expect.objectContaining({ table: "accounts", column, category: "installation-commercial", count: 1 }),
       );
     }
+  });
+
+  it("le ricevute registrate dall'operatore su una casa non escono: la tabella è omessa, e nemmeno il riferimento compare", async () => {
+    await db.insert(subscriptionReceipts).values({
+      accountId: houseA.accountId,
+      periodMonth: "2026-11",
+      amountEur: "77.77",
+      receivedOn: "2026-11-20",
+      documentRef: "RIF-NON-ESCE-1",
+    });
+    const { manifest, tables } = await readArchive(await exportBytes(houseA.accountId, [houseA.gosinoId]));
+    expect(tables).not.toHaveProperty("subscription_receipts");
+    const everything = JSON.stringify(tables);
+    expect(everything).not.toContain("RIF-NON-ESCE-1");
+    expect(everything).not.toContain("77.77");
+    expect(manifest.omissions).toContainEqual(
+      expect.objectContaining({ table: "subscription_receipts", category: "installation-commercial", count: 1 }),
+    );
   });
 });

@@ -28,6 +28,7 @@ interface Pure {
   renderMargin: (report: unknown) => string;
   renderPlans: (plans: unknown[]) => string;
   renderRate: (latest: unknown) => string;
+  renderReceipts: (receipts: unknown[]) => string;
   planOptions: (plans: unknown[], current: string | null) => string;
 }
 
@@ -43,7 +44,7 @@ function load(): Pure {
     loadCosts: () => undefined,
   });
   return new Script(
-    `${escapeSource ?? ""}\n${COMMERCIAL_JS}\n; ({ renderMargin, renderPlans, renderRate, planOptions })`,
+    `${escapeSource ?? ""}\n${COMMERCIAL_JS}\n; ({ renderMargin, renderPlans, renderRate, renderReceipts, planOptions })`,
   ).runInContext(context) as Pure;
 }
 
@@ -55,6 +56,11 @@ const month = (overrides: Record<string, unknown> = {}) => ({
   costEur: 5,
   planPriceEur: 30,
   expectedRevenueEur: 30,
+  collectedEur: 30,
+  gapEur: 0,
+  activeUnpaid: false,
+  prorated: false,
+  conversion: { ratesUsed: 1, maxStaleDays: 4, daysBeforeFirstRate: 0 },
   marginEur: 25,
   marginPct: 83.3,
   ...overrides,
@@ -83,7 +89,7 @@ describe("renderMargin", () => {
     expect(html).toContain("margine € 25.00");
     expect(html).toContain("(83.3%)");
     expect(html).toContain("Mese in corso 2026-12");
-    expect(html).toContain("provvisorio: la spesa è parziale");
+    expect(html).toContain("in corso: il prezzo è proporzionato ai giorni trascorsi, nessuna estrapolazione");
     expect(html).toContain("ricavo atteso non incassato");
   });
 
@@ -136,6 +142,73 @@ describe("renderMargin", () => {
     expect(renderMargin({ commercial: commercial({ plan: { code: "vecchio", label: "Vecchio", monthlyPriceEur: 10, active: false } }) })).toContain(
       "piano disattivato",
     );
+  });
+});
+
+describe("renderMargin: incassato, divario, abbonamento attivo senza incasso, cambio giorno per giorno", () => {
+  const { renderMargin } = load();
+
+  it("mostra l'incassato REGISTRATO (non verificato) e che il cambio è convertito giorno per giorno, con l'età del tasso più vecchio", () => {
+    const html = renderMargin({ commercial: commercial() });
+    expect(html).toContain("Incassato, registrato dall'operatore (non verificato)");
+    expect(html).toContain("€ 30.00");
+    expect(html).toContain("convertito giorno per giorno; il tasso più vecchio usato aveva 4 giorni");
+  });
+
+  it("dice quanto manca all'atteso, o di quanto lo supera", () => {
+    expect(renderMargin({ commercial: commercial({ lastCompleteMonth: month({ collectedEur: 10, gapEur: 20 }) }) })).toContain("manca € 20.00");
+    expect(renderMargin({ commercial: commercial({ lastCompleteMonth: month({ collectedEur: 45, gapEur: -15 }) }) })).toContain("€ 15.00 più dell");
+  });
+
+  it("segnala in rosso un abbonamento attivo senza nessun incasso registrato", () => {
+    const html = renderMargin({ commercial: commercial({ lastCompleteMonth: month({ collectedEur: 0, gapEur: 30, activeUnpaid: true }) }) });
+    expect(html).toContain("Abbonamento attivo e nessun incasso registrato per questo mese");
+    expect(renderMargin({ commercial: commercial() })).not.toContain("nessun incasso registrato per questo mese");
+  });
+
+  it("i giorni di spesa prima del primo tasso salvato si dichiarano, non si nascondono", () => {
+    const html = renderMargin({
+      commercial: commercial({ lastCompleteMonth: month({ conversion: { ratesUsed: 1, maxStaleDays: 0, daysBeforeFirstRate: 3 } }) }),
+    });
+    expect(html).toContain("3 giorni di spesa precedono il primo tasso salvato");
+  });
+
+  it("senza cambio non c'è conversione da raccontare: solo il motivo", () => {
+    const html = renderMargin({
+      commercial: commercial({
+        rate: null,
+        lastCompleteMonth: month({ state: "no_rate", costEur: null, marginEur: null, marginPct: null }),
+        currentMonth: month({ month: "2026-12", provisional: true, state: "no_rate", costEur: null, marginEur: null, marginPct: null }),
+      }),
+    });
+    expect(html).not.toContain("convertito giorno per giorno");
+    expect(html).toContain("manca il cambio");
+  });
+});
+
+describe("le ricevute", () => {
+  const { renderReceipts } = load();
+
+  it("senza ricevute lo dice", () => {
+    expect(renderReceipts([])).toContain("Nessuna ricevuta registrata");
+  });
+
+  it("un elenco con ricevute e storni (l'importo dello storno è negativo), e il riferimento passa da escape", () => {
+    const html = renderReceipts([
+      { id: "1", periodMonth: "2026-11", kind: "receipt", amountEur: 30, receivedOn: "2026-11-20", documentRef: "FATT-1" },
+      { id: "2", periodMonth: "2026-11", kind: "reversal", amountEur: 10, receivedOn: "2026-11-25", documentRef: "<b>x</b>" },
+    ]);
+    expect(html).toContain("ricevuta");
+    expect(html).toContain("storno");
+    expect(html).toContain("− € 10.00");
+    expect(html).not.toContain("<b>x</b>");
+    expect(html).toContain("&lt;b&gt;x");
+  });
+
+  it("il modulo avverte che nessuna banca verifica e che non vanno inseriti nomi, IBAN o dati di carta", () => {
+    expect(ADMIN_PAGE).toContain("nessuna banca lo");
+    expect(ADMIN_PAGE).toContain("niente nomi, IBAN o dati di carta");
+    expect(COMMERCIAL_JS).toContain('forWho("/v1/receipts")');
   });
 });
 

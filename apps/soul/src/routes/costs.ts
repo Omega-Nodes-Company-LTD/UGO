@@ -2,7 +2,7 @@ import type { DbClient } from "@ugo/db";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { monthOf, previousMonth, type ConfiguredModels } from "@ugo/memory";
-import { buildCommercial, readMonthCosts, readPlanAndRate } from "../services/commercialView.js";
+import { buildCommercial, readCommercialInputs, readDailyCosts } from "../services/commercialView.js";
 import { readCostReport } from "../services/costReportService.js";
 import { isInstallationOperator } from "../services/tenantAuth.js";
 import type { PreHandler } from "./guard.js";
@@ -49,18 +49,22 @@ export function registerCostRoutes(app: FastifyInstance, deps: CostsDeps): void 
         capAlertDays: deps.capAlertDays,
         today,
       }),
-      costs: operator ? await readMonthCosts(db, accountId, [previousMonth(monthOf(today)), monthOf(today)]) : undefined,
+      costs: operator ? await readDailyCosts(db, accountId, [previousMonth(monthOf(today)), monthOf(today)]) : undefined,
+      accountId,
     }));
     // `undefined` = la risposta problem è già partita (scope)
     if (found === undefined) return reply;
-    const { report, costs } = found;
+    const { report, costs, accountId } = found;
     const body = { ...report, subscription: { ...report.subscription, canEdit: operator } };
     if (costs === undefined) return reply.send(body);
-    // il listino e il cambio sono dell'installazione: si leggono nel contesto operatore, fuori dalla casa
-    const { plan, rate } = await readPlanAndRate(deps.db, report.subscription.plan);
+    // il listino, il cambio e le ricevute sono dell'operatore: si leggono nel contesto operatore, fuori dalla casa
+    const inputs = await readCommercialInputs(deps.db, accountId, report.subscription.plan, [
+      previousMonth(monthOf(today)),
+      monthOf(today),
+    ]);
     return reply.send({
       ...body,
-      commercial: buildCommercial({ status: report.subscription.status, plan, rate, costs, today }),
+      commercial: buildCommercial({ status: report.subscription.status, inputs, costs, today }),
     });
   });
 }

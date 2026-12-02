@@ -12,7 +12,7 @@ import {
 } from "@ugo/memory";
 import { z } from "zod";
 import { budgetFields, buildBudgetSection, type HouseConfig } from "./budgetSection.js";
-import { buildCommercialSection, commercialFields, type RateInput } from "./commercialSection.js";
+import { buildCommercialSection, commercialFields, type RateInput, type ReceiptRow } from "./commercialSection.js";
 
 /**
  * `numbers.json`: il costo variabile REALE per gosino, dell'installazione intera (UGOMKT-7).
@@ -82,8 +82,10 @@ export interface InstallationInput {
   connectionIsOwner: boolean;
   /** abbonamento, budget del mese e avvisi di ogni casa; assente in un file di aggregati vecchio */
   houseConfigs?: HouseConfig[] | undefined;
-  /** l'ultimo cambio euro/dollaro dell'installazione (ADR-135); `null` = nessuno impostato */
-  rate?: RateInput | null | undefined;
+  /** la storia dei tassi euro/dollaro (ADR-135): serve a convertire ogni giorno con il tasso in vigore quel giorno */
+  rates?: RateInput[] | undefined;
+  /** ricevute registrate dall'operatore, per casa e mese, già anonimizzate (ADR-136): mai il riferimento del documento */
+  receipts?: ReceiptRow[] | undefined;
 }
 
 export interface BuildOptions {
@@ -175,7 +177,14 @@ export function buildNumbers(input: InstallationInput, options: BuildOptions): N
     ...(input.houseConfigs !== undefined &&
       buildBudgetSection(input.houseConfigs, input.days, options.today, options.capAlertDays)),
     ...(input.houseConfigs !== undefined && {
-      commercial: buildCommercialSection(input.houseConfigs, input.days, options.today, options.months, input.rate ?? null),
+      commercial: buildCommercialSection(
+        input.houseConfigs,
+        input.days,
+        options.today,
+        options.months,
+        input.rates ?? [],
+        input.receipts ?? [],
+      ),
     }),
   };
 }

@@ -96,4 +96,11 @@ export interface MonthMargin {
   costEur: number | null;
   marginEur: number | null;
   marginPct: number | null;
+  /** ADR-136: ricevute − storni registrati dall'operatore, e il resto */
+  collectedEur: number;
+  collectedMarginEur: number | null;
+  gapEur: number | null;
+  activeUnpaid: boolean;
+  prorated: boolean;
+  conversion: { ratesUsed: number; maxStaleDays: number; daysBeforeFirstRate: number };
 }
