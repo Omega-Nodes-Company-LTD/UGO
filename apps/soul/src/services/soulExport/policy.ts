@@ -65,6 +65,12 @@ export interface TablePolicy {
   accountColumns?: readonly string[];
   /** columns that stay behind inside an exported table */
   drop?: Readonly<Record<string, Why>>;
+  /**
+   * The columns that DO travel, written down. Required wherever `drop` exists: the real columns of the table must be
+   * exactly `keeps` ∪ `drop`, so a column added later fails CI until somebody decides which side it is on (the
+   * commercial columns of `accounts` shipped for exactly this reason: nothing checked columns, only tables).
+   */
+  keeps?: readonly string[];
   /** text columns that hold ciphertext: written to the archive decrypted */
   encrypted?: readonly string[];
   /**
