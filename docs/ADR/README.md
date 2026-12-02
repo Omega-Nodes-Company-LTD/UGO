@@ -138,3 +138,4 @@ Questa directory accoglie le **nuove** decisioni, a partire da **ADR-012**.
 | [130](./130-il-guscio-ios-carica-il-muso-dal-soul.md) | Il guscio iOS carica il muso dal soul | Accettata |
 | [131](./131-tutto-su-openrouter.md) | Tutto su OpenRouter: Ollama non esiste più | Accettata |
 | [132](./132-a-casa-tua.md) | «A casa tua»: l'anima si porta via e vive sul computer di chi la possiede | Accettata (decisioni 1–3); voci 4–7 proposte |
+| [133](./133-abbonamento-e-budget-del-mese.md) | L'abbonamento è una configurazione, e il budget del mese avvisa soltanto | Accettata |

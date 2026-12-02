@@ -2,7 +2,7 @@
 title: "Il branco: più gosini, e le cucciolate"
 description: "Come una casa arriva ad avere più gosini: chi può farli nascere, la cucciolata da due genitori, e il pedigree che dice da chi discendono."
 version: "0.43.0"
-last_updated: "2026-12-01"
+last_updated: "2026-12-02"
 author: "ThinkPink Studio"
 ---
 
@@ -278,6 +278,18 @@ Due cose da sapere:
 tocca il **tetto giornaliero** per almeno tre giorni in un mese (la soglia si cambia con
 `UGO_CAP_ALERT_DAYS`). «Toccare il tetto» vuol dire che quel giorno UGO ha risposto «oggi ho finito
 le parole». Il pannello non manda email né notifiche: l'avviso si vede quando lo apri.
+
+**Il budget del mese e l'abbonamento.** Nello stesso riquadro puoi dare alla casa un **budget
+mensile**: ti dice quanto hai speso, quanto resta e, a questo ritmo, **in quanti giorni finirebbe**.
+È una **stima, non una garanzia**, e il budget mensile **avvisa soltanto**: non ferma niente (a
+fermare UGO è solo il tetto giornaliero). Se non c'è spesa non c'è nessuna stima, e un budget vuoto
+vuol dire nessun avviso di esaurimento.
+
+Gli avvisi valgono, di default, **per tutte le case**; puoi spegnerli o limitarli agli abbonamenti
+attivi, e scegliere la soglia in giorni (di default 3). Lo **stato dell'abbonamento** (nessuno, prova,
+attivo, sospeso, annullato) lo imposta chi amministra l'installazione: è un'annotazione, **non la
+prova che un pagamento sia arrivato** (UGO non incassa niente). Il margine non si calcola finché non
+sono decisi prezzo e cambio: il pannello lo dice, senza inventare una cifra.
 
 ## Regalarlo, o passarlo a qualcuno: la dote
 

@@ -11,6 +11,7 @@ import {
   type SpendByModel,
 } from "@ugo/memory";
 import { z } from "zod";
+import { budgetFields, buildBudgetSection, type HouseConfig } from "./budgetSection.js";
 
 /**
  * `numbers.json`: il costo variabile REALE per gosino, dell'installazione intera (UGOMKT-7).
@@ -33,6 +34,7 @@ export const MIN_GOSINO_MONTHS = 3;
 const stats = z.object({ meanUsd: z.number(), medianUsd: z.number(), p90Usd: z.number(), maxUsd: z.number() });
 
 export const numbersSchema = z.object({
+  ...budgetFields,
   schema: z.literal(NUMBERS_SCHEMA_VERSION),
   generatedAt: z.string(),
   source: z.literal("budget_ledger"),
@@ -76,6 +78,8 @@ export interface InstallationInput {
   houses: number;
   /** la connessione vede tutte le case? */
   connectionIsOwner: boolean;
+  /** abbonamento, budget del mese e avvisi di ogni casa; assente in un file di aggregati vecchio */
+  houseConfigs?: HouseConfig[] | undefined;
 }
 
 export interface BuildOptions {
@@ -164,6 +168,8 @@ export function buildNumbers(input: InstallationInput, options: BuildOptions): N
       housesOverAlertThreshold: over,
     },
     pricing: { monthlyPriceEur: null, eurPerUsd: null },
+    ...(input.houseConfigs !== undefined &&
+      buildBudgetSection(input.houseConfigs, input.days, options.today, options.capAlertDays)),
   };
 }
 

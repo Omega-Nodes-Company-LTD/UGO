@@ -35,6 +35,7 @@ pnpm --filter soul ugo cfo --numeri docs/finance/numbers.json > docs/finance/CFO
 ## Cosa dice e cosa no
 
 - Dice: media, mediana, 90° percentile e massimo del costo per **gosino-mese**; quota per categoria (chat, voce, embedding, dettatura, visione, altro); quanto del tetto giornaliero × 30 usa una casa; quante case toccano il tetto troppo spesso.
-- **Non dice** il margine: servono `pricing.monthlyPriceEur` e `pricing.eurPerUsd`, che oggi non esistono. Quando qualcuno li decide, si scrivono nel file e il CFO li usa.
+- **Non dice** il margine: servono `pricing.monthlyPriceEur` e `pricing.eurPerUsd`, che oggi **non sono configurati** (margine in attesa di configurazione commerciale). Quando qualcuno li decide, si scrivono nel file e il CFO li usa. Nessun ricavo o redditività è calcolato.
+- Conta le case per **stato di abbonamento** (`none`, `trial`, `active`, `suspended`, `cancelled`), quante hanno un **budget mensile**, quante l'hanno esaurito o lo esauriscono a questo ritmo (una **stima**, non una garanzia), e quanti avvisi sono spenti o ristretti agli abbonamenti attivi. Lo stato dell'abbonamento è una **configurazione amministrativa, non la prova di un pagamento**. I campi (`subscriptions`, `budgets`, `warning`) sono opzionali: un `numbers.json` scritto prima si legge ancora. Nessuna etichetta di piano esce nel file (è testo libero).
 - Il **sogno** usa il modello della chat: nel registro è indistinguibile, e sta sotto «chat».
 - Un gosino-mese è un gosino con almeno una chiamata nel mese. Sotto 3 gosino-mesi il CFO scrive «campione insufficiente».

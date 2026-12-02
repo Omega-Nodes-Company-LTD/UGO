@@ -42,6 +42,8 @@ export const AUDIT_VERBS = [
   "dream_failed",
   /** una famiglia nuova sotto lo stesso server (`ugo casa nuova`) */
   "account_created",
+  /** UGOMKT-7: l'operatore ha cambiato lo stato di abbonamento di una casa (configurazione, non un pagamento) */
+  "account_subscription_set",
   /** un token emesso: nel giornale il suo id, mai il segreto */
   "token_issued",
   /** ADR-100: una chiave di casa bruciata dal pannello, non da psql */

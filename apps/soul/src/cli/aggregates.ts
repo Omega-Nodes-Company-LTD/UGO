@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { z, ZodError } from "zod";
+import { houseConfigSchema } from "./budgetSection.js";
 import type { InstallationInput } from "./costReport.js";
 
 /**
@@ -28,6 +29,8 @@ export const aggregatesSchema = z.object({
   days: z.array(z.object({ accountId: z.string().min(1), date: day, costUsd: z.number().nonnegative() })),
   caps: z.array(z.object({ accountId: z.string().min(1), dailyBudgetUsd: z.number().nonnegative().nullable() })),
   houses: z.number().int().nonnegative(),
+  /** opzionale: un file prodotto prima di questa aggiunta si legge ancora */
+  houseConfigs: z.array(houseConfigSchema).optional(),
   connectionIsOwner: z.boolean(),
 });
 
@@ -43,6 +46,7 @@ export function toInstallation(aggregates: Aggregates): InstallationInput {
     days: aggregates.days,
     caps: aggregates.caps,
     houses: aggregates.houses,
+    houseConfigs: aggregates.houseConfigs,
     connectionIsOwner: aggregates.connectionIsOwner,
   };
 }

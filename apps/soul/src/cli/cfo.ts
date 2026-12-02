@@ -93,6 +93,31 @@ export function renderCfo(numbers: Numbers): string {
   );
   out.push("");
 
+  if (numbers.subscriptions !== undefined && numbers.budgets !== undefined && numbers.warning !== undefined) {
+    out.push("## Budget mensili, abbonamenti e avvisi");
+    out.push("");
+    const { subscriptions: subs, budgets, warning } = numbers;
+    out.push(
+      `Abbonamenti (una **configurazione amministrativa**, non la prova di un pagamento: nessun pagamento è implementato): ` +
+        Object.entries(subs)
+          .map(([status, count]) => `${status} ${n(count)}`)
+          .join(", ") +
+        ".",
+    );
+    out.push("");
+    out.push(
+      `${n(budgets.housesWithMonthlyBudget)} case su ${n(numbers.houses)} hanno un budget mensile configurato (avvisa soltanto: il tetto giornaliero è l'unico che ferma le chiamate). ` +
+        `Nel mese in corso ${n(budgets.housesExhausted)} l'hanno esaurito e ${n(budgets.housesProjected)} lo esauriscono, a questo ritmo, entro la loro soglia ` +
+        `(una **stima**, non una garanzia); per ${n(budgets.housesAlerting)} l'avviso vale.`,
+    );
+    out.push("");
+    out.push(
+      `Avvisi: soglia di default ${n(warning.defaultDays)} giorni; ${n(warning.housesDisabled)} case li hanno spenti, ` +
+        `${n(warning.housesRestrictedToActive)} li limitano agli abbonamenti attivi (di default valgono per tutte).`,
+    );
+    out.push("");
+  }
+
   out.push("## Proiezione (lineare, non una previsione)");
   out.push("");
   out.push("| gosini | al mese, media | al mese, 90° percentile |");
@@ -107,8 +132,8 @@ export function renderCfo(numbers: Numbers): string {
   const { monthlyPriceEur, eurPerUsd } = numbers.pricing;
   if (monthlyPriceEur === null || eurPerUsd === null) {
     out.push(
-      "**Non calcolato**: mancano `pricing.monthlyPriceEur` e `pricing.eurPerUsd` in `numbers.json`. " +
-        "Nessuno dei due esiste oggi nel progetto, e non li invento.",
+      "**Non calcolato**, in attesa di configurazione commerciale: mancano `pricing.monthlyPriceEur` e `pricing.eurPerUsd` in `numbers.json`. " +
+        "Nessuno dei due è configurato, e non li invento: nessun margine, ricavo o redditività è calcolato. Il costo operativo reale qui sopra resta valido.",
     );
   } else {
     const costEur = per.meanUsd * eurPerUsd;

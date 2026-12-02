@@ -34,7 +34,17 @@ export async function collectInstallation(db: DbClient, from: string): Promise<I
     .where(gte(budgetLedger.date, from))
     .groupBy(budgetLedger.accountId, budgetLedger.date);
 
-  const houses = await db.select({ id: accounts.id, cap: accounts.dailyBudgetUsd }).from(accounts);
+  const houses = await db
+    .select({
+      id: accounts.id,
+      cap: accounts.dailyBudgetUsd,
+      subscriptionStatus: accounts.subscriptionStatus,
+      monthly: accounts.monthlyBudgetUsd,
+      warningEnabled: accounts.warningEnabled,
+      warningScope: accounts.warningScope,
+      warningDays: accounts.warningDays,
+    })
+    .from(accounts);
 
   const who = await db.execute(sql`
     select (current_user = (select tableowner from pg_tables where schemaname = 'public' and tablename = 'budget_ledger')
@@ -54,6 +64,14 @@ export async function collectInstallation(db: DbClient, from: string): Promise<I
       dailyBudgetUsd: house.cap === null ? null : Number(house.cap),
     })),
     houses: houses.length,
+    houseConfigs: houses.map((house) => ({
+      accountId: house.id,
+      subscriptionStatus: house.subscriptionStatus,
+      monthlyBudgetUsd: house.monthly === null ? null : Number(house.monthly),
+      warningEnabled: house.warningEnabled,
+      warningScope: house.warningScope,
+      warningDays: house.warningDays,
+    })),
     connectionIsOwner: rows[0]?.owner === true,
   };
 }

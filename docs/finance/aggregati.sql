@@ -59,6 +59,20 @@ select json_build_object(
        order by ak.k)
      from accounts a join ak on ak.id = a.id),
     '[]'::json),
+  -- abbonamento (una configurazione, non un pagamento), budget del mese e avvisi di ogni casa.
+  -- Niente id veri e niente etichetta del piano (è testo libero): solo stato, numeri e scelte.
+  'houseConfigs', coalesce(
+    (select json_agg(
+       json_build_object(
+         'accountId', ak.k,
+         'subscriptionStatus', a.subscription_status,
+         'monthlyBudgetUsd', a.monthly_budget_usd::float8,
+         'warningEnabled', a.warning_enabled,
+         'warningScope', a.warning_scope,
+         'warningDays', a.warning_days)
+       order by ak.k)
+     from accounts a join ak on ak.id = a.id),
+    '[]'::json),
   'houses', (select count(*) from accounts),
   'connectionIsOwner', (
     current_user = (select tableowner from pg_tables where schemaname = 'public' and tablename = 'budget_ledger')

@@ -30,6 +30,7 @@ interface View {
   alert: string;
   table: string;
   note: string;
+  status: string;
 }
 
 function loadRender(): (report: unknown) => View {
@@ -119,5 +120,95 @@ describe("renderCosts — il riquadro dei costi reali", () => {
   it("una creatura senza nome non lascia un buco", () => {
     const view = render(report({ months: [month({ perGosino: [{ gosinoId: "g1", name: "", totalUsd: 1 }] })] }));
     expect(view.table).toContain("una creatura");
+  });
+});
+
+describe("renderCosts — abbonamento, budget del mese e avviso", () => {
+  const render = loadRender();
+  const full = (overrides: Record<string, unknown> = {}) =>
+    report({
+      subscription: { status: "none", plan: null, canEdit: false },
+      budget: {
+        state: "healthy",
+        monthlyBudgetUsd: 10,
+        spentUsd: 2,
+        remainingUsd: 8,
+        projectedDaysLeft: 40,
+        basedOnDays: 10,
+        alert: false,
+      },
+      warning: { enabled: true, scope: "all_installations", days: 3, applies: true },
+      pricing: { configured: false, note: "margine in attesa di configurazione commerciale" },
+      ...overrides,
+    });
+
+  it("un resoconto del vecchio formato (senza i campi nuovi) si legge ancora, senza stato", () => {
+    expect(render(report()).status).toBe("");
+  });
+
+  it("budget sano: dice residuo e stima, e che la stima non è una garanzia", () => {
+    const { status } = render(full());
+    expect(status).toContain("Budget del mese");
+    expect(status).toContain("residuo $8.00");
+    expect(status).toContain("circa 40 giorni");
+    expect(status).toContain("non una garanzia");
+    expect(status).not.toContain('class="err"');
+  });
+
+  it("esaurimento previsto: in rosso, con la soglia", () => {
+    const { status } = render(
+      full({ budget: { state: "projected", monthlyBudgetUsd: 10, spentUsd: 9, remainingUsd: 1, projectedDaysLeft: 1.1, basedOnDays: 10, alert: true } }),
+    );
+    expect(status).toContain('class="err"');
+    expect(status).toContain("Rischia di finire entro 3 giorni");
+  });
+
+  it("budget sforato: il residuo negativo si legge come sforamento, e il mensile non ferma niente", () => {
+    const { status } = render(
+      full({ budget: { state: "exhausted", monthlyBudgetUsd: 10, spentUsd: 12.5, remainingUsd: -2.5, projectedDaysLeft: null, basedOnDays: 0, alert: true } }),
+    );
+    expect(status).toContain("sforato di $2.50");
+    expect(status).toContain("non ferma le chiamate");
+  });
+
+  it("senza budget mensile non c'è nessun avviso di esaurimento, e lo dice", () => {
+    const { status } = render(full({ budget: { state: "none", monthlyBudgetUsd: null, spentUsd: 0, remainingUsd: null, projectedDaysLeft: null, basedOnDays: 0, alert: false } }));
+    expect(status).toContain("Nessun budget mensile impostato");
+    expect(status).not.toContain("Budget del mese");
+  });
+
+  it("zero spesa: nessuna stima inventata", () => {
+    const { status } = render(full({ budget: { state: "healthy", monthlyBudgetUsd: 10, spentUsd: 0, remainingUsd: 10, projectedDaysLeft: null, basedOnDays: 0, alert: false } }));
+    expect(status).toContain("Nessuna spesa su cui stimare");
+  });
+
+  it("ambito, soglia e il motivo per cui gli avvisi non valgono qui", () => {
+    const off = render(full({ warning: { enabled: false, scope: "all_installations", days: 3, applies: false } })).status;
+    expect(off).toContain("Avvisi spenti");
+    expect(off).toContain("Per questa casa non valgono");
+    const restricted = render(full({ warning: { enabled: true, scope: "active_subscriptions", days: 5, applies: false } })).status;
+    expect(restricted).toContain("solo agli abbonamenti attivi");
+    expect(restricted).toContain("soglia 5 giorni");
+    expect(restricted).toContain("l'abbonamento non è attivo");
+  });
+
+  it("l'abbonamento è dichiarato una configurazione, non un pagamento, e il margine non ha una cifra", () => {
+    const { status } = render(full({ subscription: { status: "active", plan: "base", canEdit: false } }));
+    expect(status).toContain("attivo");
+    expect(status).toContain("non la prova di un pagamento");
+    expect(status).toContain("Margine: margine in attesa di configurazione commerciale");
+    expect(status).not.toMatch(/margine[^<]*\d/i);
+  });
+
+  it("il piano lo scrive una persona: non entra nel markup come markup", () => {
+    const { status } = render(full({ subscription: { status: "trial", plan: "<img src=x onerror=alert(1)>", canEdit: false } }));
+    expect(status).not.toContain("<img");
+    expect(status).toContain("&lt;img");
+  });
+
+  it("anche senza spesa nel periodo lo stato del mese si vede", () => {
+    const view = render(full({ months: [] }));
+    expect(view.table).toContain("Nessuna spesa registrata");
+    expect(view.status).toContain("Budget del mese");
   });
 });

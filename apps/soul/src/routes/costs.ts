@@ -47,6 +47,10 @@ export function registerCostRoutes(app: FastifyInstance, deps: CostsDeps): void 
     );
     // `undefined` = la risposta problem è già partita (scope)
     if (report === undefined) return reply;
-    return reply.send(report);
+    // solo l'operatore dell'installazione cambia lo stato dell'abbonamento: il pannello mostra il
+    // selettore solo a lui (il server lo rifiuta comunque agli altri, con un 403)
+    const tenant = request.tenant ?? null;
+    const canEdit = tenant !== null && tenant.role === "operator" && tenant.accountId === null;
+    return reply.send({ ...report, subscription: { ...report.subscription, canEdit } });
   });
 }

@@ -171,6 +171,30 @@ describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera",
     expect(text).toMatch(/"a1"/);
   });
 
+  it("abbonamenti, budget e avvisi escono anonimi e danno gli stessi conteggi del codice (UGOMKT-7)", async () => {
+    const label = "Piano di Mario Rossi, via Garibaldi 5";
+    await owner
+      .update(accounts)
+      .set({ subscriptionStatus: "active", subscriptionPlan: label, monthlyBudgetUsd: "12.0000", warningScope: "active_subscriptions", warningDays: 5 })
+      .where(eq(accounts.id, casaA.id));
+    const raw = await run(owner);
+    const text = JSON.stringify(raw);
+    // l'etichetta del piano è testo libero: potrebbe identificare qualcuno, quindi NON esce
+    expect(text).not.toContain("Rossi");
+    for (const id of [casaA.id, casaB.id]) expect(text).not.toContain(id);
+
+    const aggregates = aggregatesSchema.parse(raw);
+    const shared = { today: aggregates.today, months: aggregates.months };
+    const fromQuery = buildNumbers(toInstallation(aggregates), { ...options, ...shared });
+    const fromCode = buildNumbers(await collectInstallation(owner, windowStart(aggregates.today, aggregates.months)), { ...options, ...shared });
+    expect(fromQuery.subscriptions).toEqual(fromCode.subscriptions);
+    expect(fromQuery.budgets).toEqual(fromCode.budgets);
+    expect(fromQuery.warning).toEqual(fromCode.warning);
+    expect(fromQuery.subscriptions?.active).toBe(1);
+    expect(fromQuery.budgets?.housesWithMonthlyBudget).toBe(1);
+    expect(fromQuery.warning?.housesRestrictedToActive).toBe(1);
+  });
+
   it("sotto ugo_app dichiara di non essere l'owner, così il file esce «non misurato»", async () => {
     const aggregates = aggregatesSchema.parse(await run(appDb));
     expect(aggregates.connectionIsOwner).toBe(false);

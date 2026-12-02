@@ -420,10 +420,44 @@ export const ACCOUNT_PAGES = `
           <option value="24">ventiquattro</option>
         </select></div>
     </div>
+    <div id="costs-status" data-testid="costs-status"></div>
     <div id="costs-alert" data-testid="costs-alert"></div>
     <div id="costs-table"></div>
     <p class="lede" id="costs-note" data-testid="costs-note"></p>
     <div id="costs-msg"></div>
+    <h3>Budget del mese e avvisi</h3>
+    <p class="lede">Il budget mensile <b>avvisa soltanto</b>: non ferma niente (il tetto giornaliero
+       resta l'unico che ferma le chiamate). Lasciato vuoto non c'&egrave; nessun avviso di esaurimento.
+       La soglia lasciata vuota torna al valore del server.</p>
+    <div class="row">
+      <div><label for="costs-monthly">Budget mensile ($)</label>
+        <input id="costs-monthly" type="number" step="0.01" min="0" placeholder="nessuno" data-testid="costs-monthly" /></div>
+      <div><label for="costs-warn-enabled">Avvisi</label>
+        <select id="costs-warn-enabled" data-testid="costs-warn-enabled">
+          <option value="on">accesi</option><option value="off">spenti</option></select></div>
+      <div><label for="costs-warn-scope">Valgono</label>
+        <select id="costs-warn-scope" data-testid="costs-warn-scope">
+          <option value="all_installations">per tutte le installazioni</option>
+          <option value="active_subscriptions">solo per gli abbonamenti attivi</option></select></div>
+      <div><label for="costs-warn-days">Soglia (giorni)</label>
+        <input id="costs-warn-days" type="number" min="1" max="31" step="1" data-testid="costs-warn-days" /></div>
+      <button id="costs-settings-save" class="ghost" data-testid="costs-settings-save">Salva</button>
+    </div>
+    <div id="costs-sub-box" hidden data-testid="costs-sub-box">
+      <p class="lede">Solo l'operatore dell'installazione cambia lo stato dell'abbonamento. &Egrave; una
+         configurazione: nessun pagamento &egrave; collegato, e &laquo;attivo&raquo; non vuol dire &laquo;pagato&raquo;.</p>
+      <div class="row">
+        <div><label for="costs-sub-status">Abbonamento</label>
+          <select id="costs-sub-status" data-testid="costs-sub-status">
+            <option value="none">nessuno</option><option value="trial">prova</option>
+            <option value="active">attivo</option><option value="suspended">sospeso</option>
+            <option value="cancelled">annullato</option></select></div>
+        <div><label for="costs-sub-plan">Piano (etichetta libera)</label>
+          <input id="costs-sub-plan" type="text" maxlength="60" data-testid="costs-sub-plan" /></div>
+        <button id="costs-sub-save" class="ghost" data-testid="costs-sub-save">Salva lo stato</button>
+      </div>
+    </div>
+    <div id="costs-settings-msg"></div>
   </div>
 
   <div class="block">

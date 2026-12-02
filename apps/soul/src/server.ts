@@ -9,6 +9,7 @@ import { allowedOrigins, redactToken, securityHeaders } from "./services/webSecu
 
 import { registerCapabilitiesRoute, type Capability } from "./routes/capabilities.js";
 import { registerAccountRoutes } from "./routes/accounts.js";
+import { registerSubscriptionRoute } from "./routes/subscription.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
 import { registerAdminRoutes } from "./routes/admin/index.js";
 import { registerArchiveRoutes } from "./routes/archive.js";
@@ -425,6 +426,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       audit,
       ...(options.createHouse !== undefined && { createHouse: options.createHouse }),
     });
+    // UGOMKT-7: lo stato dell'abbonamento, solo dall'operatore
+    registerSubscriptionRoute(app, { db: options.db, guard, audit });
     // cosa è acceso e cosa no: il pannello lo mostra invece di far cercare
     // un guasto dove c'è solo una variabile non impostata
     if (options.capabilities !== undefined) {

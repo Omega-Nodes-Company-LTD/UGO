@@ -33,6 +33,19 @@ export {
   type MonthSummary,
   type SpendByModel,
 } from "./costReport.js";
+export {
+  SUBSCRIPTION_STATUSES,
+  WARNING_SCOPES,
+  asSubscriptionStatus,
+  budgetStatus,
+  resolveWarning,
+  warningApplies,
+  type BudgetState,
+  type BudgetStatus,
+  type SubscriptionStatus,
+  type WarningConfig,
+  type WarningScope,
+} from "./budgetWarning.js";
 export { textCompletionBody, type TextCompletionBody } from "./textRequest.js";
 export {
   DEFAULT_VISION_MODEL,
