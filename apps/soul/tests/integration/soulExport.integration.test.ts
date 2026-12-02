@@ -27,6 +27,8 @@ import {
   relations,
   rooms,
   runMigrations,
+  subscriptionPlans,
+  subscriptionReceipts,
   transcriptSegments,
   unknownPrints,
 } from "@ugo/db";
@@ -438,6 +440,8 @@ describe("la configurazione commerciale della casa non lascia l'installazione", 
   };
 
   it("né i nomi delle colonne né i valori compaiono in nessuna tabella dell'archivio; il rapporto le elenca come omesse", async () => {
+    // ADR-135: il piano è una chiave del listino, quindi prima esiste
+    await db.insert(subscriptionPlans).values({ code: "piano-segreto-xyz", label: "Piano segreto", monthlyPriceEur: "42.42" });
     await db
       .update(accounts)
       .set({
@@ -458,12 +462,30 @@ describe("la configurazione commerciale della casa non lascia l'installazione", 
       expect(row, `accounts.${column} must not be in the archive`).not.toHaveProperty(column);
     }
     const everything = JSON.stringify(tables);
-    for (const value of ["piano-segreto-xyz", "4242.4242", "7.7777"]) expect(everything).not.toContain(value);
+    for (const value of ["piano-segreto-xyz", "Piano segreto", "4242.4242", "7.7777"]) expect(everything).not.toContain(value);
 
     for (const column of Object.keys(COMMERCIAL)) {
       expect(manifest.omissions).toContainEqual(
         expect.objectContaining({ table: "accounts", column, category: "installation-commercial", count: 1 }),
       );
     }
+  });
+
+  it("le ricevute registrate dall'operatore su una casa non escono: la tabella è omessa, e nemmeno il riferimento compare", async () => {
+    await db.insert(subscriptionReceipts).values({
+      accountId: houseA.accountId,
+      periodMonth: "2026-11",
+      amountEur: "77.77",
+      receivedOn: "2026-11-20",
+      documentRef: "RIF-NON-ESCE-1",
+    });
+    const { manifest, tables } = await readArchive(await exportBytes(houseA.accountId, [houseA.gosinoId]));
+    expect(tables).not.toHaveProperty("subscription_receipts");
+    const everything = JSON.stringify(tables);
+    expect(everything).not.toContain("RIF-NON-ESCE-1");
+    expect(everything).not.toContain("77.77");
+    expect(manifest.omissions).toContainEqual(
+      expect.objectContaining({ table: "subscription_receipts", category: "installation-commercial", count: 1 }),
+    );
   });
 });

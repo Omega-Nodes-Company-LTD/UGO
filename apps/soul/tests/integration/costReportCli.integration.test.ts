@@ -1,6 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import { accounts, budgetLedger, createDbClient, type DbClient, runMigrations } from "@ugo/db";
+import {
+  accounts,
+  budgetLedger,
+  createDbClient,
+  exchangeRates,
+  runMigrations,
+  subscriptionPlans,
+  subscriptionReceipts,
+  type DbClient,
+} from "@ugo/db";
 import { startPostgres } from "@ugo/factories";
 import {
   DEFAULT_CHAT_MODEL,
@@ -172,15 +181,14 @@ describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera",
   });
 
   it("abbonamenti, budget e avvisi escono anonimi e danno gli stessi conteggi del codice (UGOMKT-7)", async () => {
-    const label = "Piano di Mario Rossi, via Garibaldi 5";
+    // il piano non è più testo libero (ADR-135: è una chiave del listino) e la sua privacy è provata dal test sul
+    // listino qui sotto; qui restano stato, budget e avvisi
     await owner
       .update(accounts)
-      .set({ subscriptionStatus: "active", subscriptionPlan: label, monthlyBudgetUsd: "12.0000", warningScope: "active_subscriptions", warningDays: 5 })
+      .set({ subscriptionStatus: "active", monthlyBudgetUsd: "12.0000", warningScope: "active_subscriptions", warningDays: 5 })
       .where(eq(accounts.id, casaA.id));
     const raw = await run(owner);
     const text = JSON.stringify(raw);
-    // l'etichetta del piano è testo libero: potrebbe identificare qualcuno, quindi NON esce
-    expect(text).not.toContain("Rossi");
     for (const id of [casaA.id, casaB.id]) expect(text).not.toContain(id);
 
     const aggregates = aggregatesSchema.parse(raw);
@@ -193,6 +201,51 @@ describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera",
     expect(fromQuery.subscriptions?.active).toBe(1);
     expect(fromQuery.budgets?.housesWithMonthlyBudget).toBe(1);
     expect(fromQuery.warning?.housesRestrictedToActive).toBe(1);
+  });
+
+  it("piano e cambio (ADR-135): escono solo il PREZZO e il tasso, senza codice né etichetta, e danno gli stessi numeri del codice", async () => {
+    const code = "piano-riservato-xyz";
+    const label = "Piano di Mario Rossi, via Garibaldi 5";
+    await owner.insert(subscriptionPlans).values({ code, label, monthlyPriceEur: "30.00" });
+    await owner.update(accounts).set({ subscriptionStatus: "active", subscriptionPlan: code }).where(eq(accounts.id, casaA.id));
+    // due tassi: il cambio si converte giorno per giorno (ADR-136)
+    await owner.insert(exchangeRates).values([
+      { eurPerUsd: "0.400000", rateDate: "2026-10-31", source: "ecb" },
+      { eurPerUsd: "0.500000", rateDate: "2026-11-30", source: "manual" },
+    ]);
+    // ADR-136: una ricevuta e uno storno registrati dall'operatore per novembre, con un riferimento che NON deve uscire
+    await owner.insert(subscriptionReceipts).values([
+      { accountId: casaA.id, periodMonth: "2026-11", kind: "receipt", amountEur: "30.00", receivedOn: "2026-11-20", documentRef: "FATT-RISERVATA-99" },
+      { accountId: casaA.id, periodMonth: "2026-11", kind: "reversal", amountEur: "10.00", receivedOn: "2026-11-25", documentRef: "STORNO-RISERVATO-7" },
+    ]);
+
+    const raw = await run(owner);
+    const text = JSON.stringify(raw);
+    expect(text).not.toContain(code);
+    expect(text).not.toContain("Rossi");
+    expect(text).not.toContain("RISERVAT");
+    expect(text).not.toContain("2026-11-20"); // nemmeno il giorno esatto della ricevuta: solo il totale del mese
+    for (const id of [casaA.id, casaB.id]) expect(text).not.toContain(id);
+
+    const aggregates = aggregatesSchema.parse(raw);
+    expect(aggregates.rates).toEqual([
+      { eurPerUsd: 0.4, rateDate: "2026-10-31", source: "ecb" },
+      { eurPerUsd: 0.5, rateDate: "2026-11-30", source: "manual" },
+    ]);
+    expect(aggregates.receipts).toEqual([
+      { accountId: expect.stringMatching(/^a\d+$/) as string, periodMonth: "2026-11", kind: "receipt", amountEur: 30 },
+      { accountId: expect.stringMatching(/^a\d+$/) as string, periodMonth: "2026-11", kind: "reversal", amountEur: 10 },
+    ]);
+    expect(aggregates.houseConfigs?.filter((entry) => entry.planPriceEur === 30)).toHaveLength(1);
+
+    const shared = { today: aggregates.today, months: aggregates.months };
+    const fromQuery = buildNumbers(toInstallation(aggregates), { ...options, ...shared });
+    const fromCode = buildNumbers(await collectInstallation(owner, windowStart(aggregates.today, aggregates.months)), { ...options, ...shared });
+    expect(fromQuery.commercial).toEqual(fromCode.commercial);
+    // la casa A ha speso 0,40 $ il 2 novembre (il mese completo che precede «oggi» del test), convertiti con il tasso in
+    // vigore quel giorno (quello del 31 ottobre): ricavo atteso 30 €, incassato 30 − 10 = 20 € (ricevuta meno storno)
+    expect(fromQuery.commercial).toMatchObject({ computed: true, month: "2026-11", housesActive: 1, expectedRevenueEur: 30, collectedEur: 20 });
+    expect(renderCfo(fromQuery)).toContain("non è verificato da una banca o da un fornitore");
   });
 
   it("sotto ugo_app dichiara di non essere l'owner, così il file esce «non misurato»", async () => {

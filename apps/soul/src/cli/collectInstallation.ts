@@ -1,5 +1,5 @@
-import { accounts, budgetLedger, type DbClient } from "@ugo/db";
-import { gte, sql } from "drizzle-orm";
+import { accounts, budgetLedger, exchangeRates, subscriptionPlans, subscriptionReceipts, type DbClient } from "@ugo/db";
+import { asc, gte, sql } from "drizzle-orm";
 import type { InstallationInput } from "./costReport.js";
 
 /**
@@ -43,8 +43,24 @@ export async function collectInstallation(db: DbClient, from: string): Promise<I
       warningEnabled: accounts.warningEnabled,
       warningScope: accounts.warningScope,
       warningDays: accounts.warningDays,
+      planPrice: subscriptionPlans.monthlyPriceEur,
     })
-    .from(accounts);
+    .from(accounts)
+    .leftJoin(subscriptionPlans, sql`${subscriptionPlans.code} = ${accounts.subscriptionPlan}`);
+  // ADR-135: la storia dei tassi (si converte ogni giorno con quello in vigore). Come per le spese, un ruolo che non
+  // è l'owner non la vede (RLS): il file dice «non misurato» e non lo spaccia per l'installazione intera
+  const rates = await db.select().from(exchangeRates).orderBy(asc(exchangeRates.rateDate), asc(exchangeRates.fetchedAt));
+  // ADR-136: le ricevute registrate dall'operatore, per casa, mese e tipo. MAI il riferimento del documento
+  const receipts = await db
+    .select({
+      accountId: subscriptionReceipts.accountId,
+      periodMonth: subscriptionReceipts.periodMonth,
+      kind: subscriptionReceipts.kind,
+      amount: sql<string>`sum(${subscriptionReceipts.amountEur})`,
+    })
+    .from(subscriptionReceipts)
+    .where(gte(subscriptionReceipts.periodMonth, from.slice(0, 7)))
+    .groupBy(subscriptionReceipts.accountId, subscriptionReceipts.periodMonth, subscriptionReceipts.kind);
 
   const who = await db.execute(sql`
     select (current_user = (select tableowner from pg_tables where schemaname = 'public' and tablename = 'budget_ledger')
@@ -71,7 +87,14 @@ export async function collectInstallation(db: DbClient, from: string): Promise<I
       warningEnabled: house.warningEnabled,
       warningScope: house.warningScope,
       warningDays: house.warningDays,
+      planPriceEur: house.planPrice === null ? null : Number(house.planPrice),
     })),
+    rates: rates.map((rate) => ({ eurPerUsd: Number(rate.eurPerUsd), rateDate: rate.rateDate, source: rate.source })),
+    receipts: receipts.flatMap((row) =>
+      row.accountId === null
+        ? []
+        : [{ accountId: row.accountId, periodMonth: row.periodMonth, kind: row.kind === "reversal" ? ("reversal" as const) : ("receipt" as const), amountEur: Number(row.amount) }],
+    ),
     connectionIsOwner: rows[0]?.owner === true,
   };
 }

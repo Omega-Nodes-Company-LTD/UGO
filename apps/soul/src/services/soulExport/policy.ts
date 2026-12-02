@@ -52,6 +52,12 @@ export interface TablePolicy {
   /** the whole table stays behind */
   omit?: Why;
   /**
+   * The table belongs to the INSTALLATION, not to a house or a creature (no `account_id`): the price list and
+   * the exchange rate (ADR-135). No row of it can ever be "this house's", so the scope is empty, and it must be
+   * `omit`ted: exporting it "whole" would hand a house the installation's commercial data.
+   */
+  installationLevel?: boolean;
+  /**
    * Columns that tie a row to a house when the table has no plain
    * `account_id` (e.g. `from_account_id` / `to_account_id` on ties and
    * parcels). A row belongs to the house if ANY of them matches.

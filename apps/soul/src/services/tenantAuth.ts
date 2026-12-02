@@ -146,6 +146,15 @@ export function canAdminister(context: TenantContext): boolean {
 }
 
 /**
+ * L'operatore dell'INSTALLAZIONE (UGOMKT-7, ADR-133/135): un token `operator` **senza casa**. È chi amministra il
+ * server, non un membro di una famiglia: solo lui cambia lo stato dell'abbonamento, il listino e il cambio, e
+ * solo lui vede il margine. Un token di casa — anche `owner` — non lo è.
+ */
+export function isInstallationOperator(context: TenantContext | null | undefined): context is TenantContext {
+  return context?.role === "operator" && context.accountId === null;
+}
+
+/**
  * The only house there is, when there is only one.
  *
  * ADR-019 §107 promises that no existing deployment breaks: those run on the

@@ -57,8 +57,7 @@ export interface CostReport {
   pricing: { configured: false; note: string };
 }
 
-export const PRICING_NOTE =
-  "non si calcola in questo pannello, ma con `ugo cfo` da docs/finance/pricing.json (prezzo IVA esclusa, cambio fisso)";
+export const PRICING_NOTE = "lo vede solo l'operatore dell'installazione (ADR-135)";
 
 export async function readCostReport(
   db: DbClient,

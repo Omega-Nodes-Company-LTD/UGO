@@ -25,6 +25,8 @@ export const houseConfigSchema = z.object({
   warningEnabled: z.boolean().nullable(),
   warningScope: z.string().nullable(),
   warningDays: z.number().int().nullable(),
+  /** ADR-135: il prezzo mensile (IVA esclusa) del piano della casa; mai il codice né l'etichetta del piano */
+  planPriceEur: z.number().positive().nullable().optional(),
 });
 export type HouseConfig = z.infer<typeof houseConfigSchema>;
 

@@ -46,6 +46,18 @@ export {
   type WarningConfig,
   type WarningScope,
 } from "./budgetWarning.js";
+export {
+  convertDaily,
+  daysInMonth,
+  houseMargin,
+  installationMargin,
+  previousMonth,
+  type DailyConversion,
+  type HouseMargin,
+  type InstallationMargin,
+  type MarginState,
+  type RatePoint,
+} from "./margin.js";
 export { textCompletionBody, type TextCompletionBody } from "./textRequest.js";
 export {
   DEFAULT_VISION_MODEL,

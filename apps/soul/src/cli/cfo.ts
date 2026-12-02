@@ -1,3 +1,4 @@
+import { renderCommercial } from "./cfoCommercial.js";
 import { MIN_GOSINO_MONTHS, numbersSchema, type Numbers } from "./costReport.js";
 
 /**
@@ -28,15 +29,6 @@ const LABEL: Record<string, string> = {
   vision: "visione",
   other: "altro (modelli non più in uso)",
 };
-
-/** Il cambio è un tasso fisso: si dice quando è stato fissato, senza decidere da solo quando è «vecchio». */
-function rateSentence(date: string | null | undefined, generatedAt: string): string {
-  if (date === null || date === undefined) {
-    return "Il cambio è un tasso fisso, ma `numbers.json` non dice quando è stato fissato: il margine dipende da quel tasso.";
-  }
-  const days = Math.floor((Date.parse(generatedAt.slice(0, 10)) - Date.parse(date)) / 86_400_000);
-  return `Il cambio è un tasso fisso fissato il ${date} (${n(Math.max(days, 0))} giorni prima di questo report): il margine dipende da quel tasso.`;
-}
 
 export function parseNumbers(raw: string): Numbers {
   return numbersSchema.parse(JSON.parse(raw));
@@ -127,6 +119,8 @@ export function renderCfo(numbers: Numbers): string {
     out.push("");
   }
 
+  if (numbers.commercial !== undefined) renderCommercial(out, numbers.commercial, numbers.generatedAt);
+
   out.push("## Proiezione (lineare, non una previsione)");
   out.push("");
   out.push("| gosini | al mese, media | al mese, 90° percentile |");
@@ -138,17 +132,18 @@ export function renderCfo(numbers: Numbers): string {
 
   out.push("## Margine");
   out.push("");
-  const { monthlyPriceEur, eurPerUsd, eurPerUsdDate } = numbers.pricing;
-  if (monthlyPriceEur === null && eurPerUsd === null) {
+  const { monthlyPriceEur, eurPerUsd } = numbers.pricing;
+  if (numbers.commercial !== undefined && monthlyPriceEur === null && eurPerUsd === null) {
+    // un file scritto dopo ADR-135: il prezzo è per CASA e viene dal listino, non da un valore per gosino
     out.push(
-      "**Non calcolato**, in attesa di configurazione commerciale: mancano `pricing.monthlyPriceEur` e `pricing.eurPerUsd` in `numbers.json` " +
-        "(si impostano in `docs/finance/pricing.json`). " +
-        "Nessuno dei due è configurato, e non li invento: nessun margine, ricavo o redditività è calcolato. Il costo operativo reale qui sopra resta valido.",
+      "**Non calcolato** per gosino: dal listino (ADR-135) il prezzo è **per casa**, e ricavo atteso e redditività sono nella " +
+        "sezione «Ricavo atteso e redditività», in attesa di configurazione commerciale se piani e cambio non ci sono. " +
+        "Il costo operativo reale qui sopra resta valido.",
     );
   } else if (monthlyPriceEur === null || eurPerUsd === null) {
-    const missing = monthlyPriceEur === null ? "il prezzo mensile (`pricing.monthlyPriceEur`)" : "il cambio (`pricing.eurPerUsd`)";
     out.push(
-      `**Non calcolato**: manca ${missing} in \`docs/finance/pricing.json\`. Il margine ha bisogno di entrambi e non ne invento uno.`,
+      "**Non calcolato**, in attesa di configurazione commerciale: mancano `pricing.monthlyPriceEur` e `pricing.eurPerUsd` in `numbers.json`. " +
+        "Nessuno dei due è configurato, e non li invento: nessun margine, ricavo o redditività è calcolato. Il costo operativo reale qui sopra resta valido.",
     );
   } else {
     const costEur = per.meanUsd * eurPerUsd;
@@ -157,24 +152,6 @@ export function renderCfo(numbers: Numbers): string {
       `Prezzo ${monthlyPriceEur.toFixed(2)} € al mese, cambio ${n(eurPerUsd)}: costo medio ${costEur.toFixed(4)} €, ` +
         `margine ${(monthlyPriceEur - costEur).toFixed(2)} € (${pct((monthlyPriceEur - costEur) / monthlyPriceEur)}); ` +
         `sul 90° percentile ${(monthlyPriceEur - p90Eur).toFixed(2)} € (${pct((monthlyPriceEur - p90Eur) / monthlyPriceEur)}).`,
-    );
-    out.push("");
-    out.push(`Il prezzo è **IVA esclusa**. ${rateSentence(eurPerUsdDate, numbers.generatedAt)}`);
-    if (monthlyPriceEur - costEur < 0) {
-      out.push("");
-      out.push("> **Margine negativo**: al costo medio, ogni gosino costa più di quanto il prezzo incassa.");
-    } else if (monthlyPriceEur - p90Eur < 0) {
-      out.push("");
-      out.push("> Il margine è positivo sul costo medio ma **negativo sul 90° percentile**: i gosini più cari costano più del prezzo.");
-    }
-    if (!numbers.sufficient) {
-      out.push("");
-      out.push("> Il campione è insufficiente: questo margine è un'indicazione, non una base per fissare un prezzo.");
-    }
-    out.push("");
-    out.push(
-      "Il margine è il prezzo netto meno il **costo variabile dei modelli**: non include server, backup, banda, persone né commissioni di pagamento, " +
-        "quindi **sovrastima** la redditività reale.",
     );
   }
   out.push("");

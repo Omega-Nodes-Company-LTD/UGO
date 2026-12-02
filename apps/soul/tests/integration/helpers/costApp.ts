@@ -16,9 +16,10 @@ export const OPERATOR = "operator-token";
 export const DEFAULT_ALERT_DAYS = 3;
 export const TZ = "Europe/Rome";
 
-export function buildCostApp(db: DbClient): FastifyInstance {
+export function buildCostApp(db: DbClient, extra: { exchangeRateFetcher?: typeof fetch } = {}): FastifyInstance {
   return buildServer({
     db,
+    ...extra,
     mqtt: { url: "mqtt://127.0.0.1:1" },
     logger: false,
     features: {
@@ -75,4 +76,31 @@ export interface CostsView {
   };
   warning: { enabled: boolean; scope: string; days: number; applies: boolean };
   pricing: { configured: boolean; note: string };
+  /** ADR-135: c'è SOLO per l'operatore */
+  commercial?: {
+    plan: { code: string; label: string; monthlyPriceEur: number; active: boolean } | null;
+    rate: { eurPerUsd: number; rateDate: string; source: string; ageDays: number } | null;
+    lastCompleteMonth: MonthMargin;
+    currentMonth: MonthMargin;
+    basis: string;
+  };
+}
+
+export interface MonthMargin {
+  month: string;
+  costUsd: number;
+  provisional: boolean;
+  state: string;
+  planPriceEur: number | null;
+  expectedRevenueEur: number;
+  costEur: number | null;
+  marginEur: number | null;
+  marginPct: number | null;
+  /** ADR-136: ricevute − storni registrati dall'operatore, e il resto */
+  collectedEur: number;
+  collectedMarginEur: number | null;
+  gapEur: number | null;
+  activeUnpaid: boolean;
+  prorated: boolean;
+  conversion: { ratesUsed: number; maxStaleDays: number; daysBeforeFirstRate: number };
 }

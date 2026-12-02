@@ -69,9 +69,41 @@ select json_build_object(
          'monthlyBudgetUsd', a.monthly_budget_usd::float8,
          'warningEnabled', a.warning_enabled,
          'warningScope', a.warning_scope,
-         'warningDays', a.warning_days)
+         'warningDays', a.warning_days,
+         -- ADR-135: solo il PREZZO del piano (IVA esclusa), mai il suo codice né l'etichetta
+         'planPriceEur', pl.monthly_price_eur::float8)
        order by ak.k)
-     from accounts a join ak on ak.id = a.id),
+     from accounts a
+     join ak on ak.id = a.id
+     left join subscription_plans pl on pl.code = a.subscription_plan),
+    '[]'::json),
+  -- ADR-135: la storia dei tassi euro/dollaro (serve a convertire ogni giorno con il tasso in vigore quel giorno)
+  'rates', coalesce(
+    (select json_agg(
+       json_build_object(
+         'eurPerUsd', r.eur_per_usd::float8,
+         'rateDate', to_char(r.rate_date, 'YYYY-MM-DD'),
+         'source', r.source)
+       order by r.rate_date, r.fetched_at)
+     from exchange_rates r),
+    '[]'::json),
+  -- ADR-136: le ricevute REGISTRATE dall'operatore, per casa anonima, mese e tipo. MAI il riferimento del documento,
+  -- MAI il giorno esatto: solo il totale del mese.
+  'receipts', coalesce(
+    (select json_agg(
+       json_build_object(
+         'accountId', ak.k,
+         'periodMonth', q.period_month,
+         'kind', q.kind,
+         'amountEur', q.total)
+       order by ak.k, q.period_month, q.kind)
+     from (
+       select account_id, period_month, kind, sum(amount_eur)::float8 as total
+       from subscription_receipts, win
+       where period_month >= to_char(win.from_date, 'YYYY-MM') and account_id is not null
+       group by 1, 2, 3
+     ) q
+     join ak on ak.id = q.account_id),
     '[]'::json),
   'houses', (select count(*) from accounts),
   'connectionIsOwner', (

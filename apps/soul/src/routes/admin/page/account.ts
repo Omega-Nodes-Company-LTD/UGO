@@ -9,6 +9,8 @@
 import { ALBUM_WARNING } from "../../album.js";
 import { TIE_WARNING } from "../../ties.js";
 
+import { COMMERCIAL_BLOCK } from "./commercial.js";
+
 export const ACCOUNT_PAGES = `
 <section class="page" data-page="sommario">
   <div class="page-head">
@@ -452,11 +454,12 @@ export const ACCOUNT_PAGES = `
             <option value="none">nessuno</option><option value="trial">prova</option>
             <option value="active">attivo</option><option value="suspended">sospeso</option>
             <option value="cancelled">annullato</option></select></div>
-        <div><label for="costs-sub-plan">Piano (etichetta libera)</label>
-          <input id="costs-sub-plan" type="text" maxlength="60" data-testid="costs-sub-plan" /></div>
+        <div><label for="costs-sub-plan">Piano (dal listino)</label>
+          <select id="costs-sub-plan" data-testid="costs-sub-plan"><option value="">nessuno</option></select></div>
         <button id="costs-sub-save" class="ghost" data-testid="costs-sub-save">Salva lo stato</button>
       </div>
     </div>
+    ${COMMERCIAL_BLOCK}
     <div id="costs-settings-msg"></div>
   </div>
 

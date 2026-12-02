@@ -89,6 +89,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   desires: {},
   diary_entries: { encrypted: ["text"] },
   events: {},
+  exchange_rates: { omit: commercial, installationLevel: true },
   feed_items: {
     omit: {
       category: "refetchable",
@@ -160,6 +161,8 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   relations: {},
   rooms: {},
   rss_feeds: {},
+  subscription_plans: { omit: commercial, installationLevel: true },
+  subscription_receipts: { omit: commercial },
   tickets: { omit: business },
   trait_sets: {},
   transcript_segments: {
