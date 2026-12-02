@@ -442,6 +442,13 @@
       "when": 1794234686367,
       "tag": "0062_il-gosino-al-telefono",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796190746571,
+      "tag": "0063_l-abbonamento-e-il-budget-del-mese",
+      "breakpoints": true
     }
   ]
 }

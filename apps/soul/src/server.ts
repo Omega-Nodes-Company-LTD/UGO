@@ -9,6 +9,7 @@ import { allowedOrigins, redactToken, securityHeaders } from "./services/webSecu
 
 import { registerCapabilitiesRoute, type Capability } from "./routes/capabilities.js";
 import { registerAccountRoutes } from "./routes/accounts.js";
+import { registerSubscriptionRoute } from "./routes/subscription.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
 import { registerAdminRoutes } from "./routes/admin/index.js";
 import { registerArchiveRoutes } from "./routes/archive.js";
@@ -18,6 +19,7 @@ import { registerKeysRoutes } from "./routes/keys.js";
 import { registerPackRoutes } from "./routes/pack/index.js";
 import { registerDataSummaryRoute, registerPrivacyRoutes } from "./routes/privacy.js";
 import { registerSoulExportRoutes, type SoulExportRun } from "./routes/soulExport.js";
+import { registerCostRoutes } from "./routes/costs.js";
 import { registerStatsRoute } from "./routes/stats.js";
 import { registerDebugChatRoute } from "./routes/debugChat.js";
 import { registerFaceStatic } from "./routes/faceStatic.js";
@@ -71,7 +73,7 @@ import { CustomerChatService, type HouseClock } from "./services/reception/custo
 import type { CustomerQuota } from "./services/reception/customerQuota.js";
 import { CustomerRewardService } from "./services/reception/customerReward.js";
 import type { GithubLiveService } from "./services/reception/githubLiveService.js";
-import type { ChatLlm, EmbeddingsClient, LocalTtsClient } from "@ugo/memory";
+import type { ChatLlm, ConfiguredModels, EmbeddingsClient, LocalTtsClient } from "@ugo/memory";
 import { registerV1Routes, type V1Deps } from "./routes/v1.js";
 import { PropService } from "./services/propService.js";
 import { SceneHub } from "./services/sceneHub.js";
@@ -162,7 +164,12 @@ export interface ServerOptions extends HealthDeps {
     };
     /** ADR-132: l'anima in un archivio .ugosoul. Assente = le rotte non esistono. */
     soulExport?: SoulExportRun;
-    stats?: { dailyBudgetUsd: number; timezone: string };
+    stats?: {
+      dailyBudgetUsd: number;
+      timezone: string;
+      /** UGOMKT-7: i modelli che dividono la spesa per categoria e la soglia dell'avviso. Assente = niente `/v1/costs` */
+      costs?: { models: ConfiguredModels; capAlertDays: number };
+    };
     /** the pack surface (ADR-014); the Umwelt map comes from configuration */
     speciesMap?: SpeciesMap;
     /** ADR-031: a way to ask all of them at once. Local models only. */
@@ -419,6 +426,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       audit,
       ...(options.createHouse !== undefined && { createHouse: options.createHouse }),
     });
+    // UGOMKT-7: lo stato dell'abbonamento, solo dall'operatore
+    registerSubscriptionRoute(app, { db: options.db, guard, audit });
     // cosa è acceso e cosa no: il pannello lo mostra invece di far cercare
     // un guasto dove c'è solo una variabile non impostata
     if (options.capabilities !== undefined) {
@@ -682,12 +691,23 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       registerCouncilRoutes(app, { db: options.db, guard, ...council });
     }
     if (stats !== undefined) {
+      const { costs, ...statsDeps } = stats;
       registerStatsRoute(app, {
         db: options.db,
-        ...stats,
+        ...statsDeps,
         guard,
         ...(registry !== undefined && { registry }),
       });
+      if (costs !== undefined) {
+        registerCostRoutes(app, {
+          db: options.db,
+          guard,
+          models: costs.models,
+          capAlertDays: costs.capAlertDays,
+          dailyBudgetUsd: stats.dailyBudgetUsd,
+          timezone: stats.timezone,
+        });
+      }
     }
     if (customers !== undefined) {
       registerCustomersRoutes(app, {

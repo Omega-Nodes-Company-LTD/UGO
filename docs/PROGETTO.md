@@ -253,7 +253,7 @@ Il job è idempotente e ripartibile: ogni step marca il proprio stato; un crash 
 ## 6. Costi e budget guard
 
 - Tariffe: quelle del listino OpenRouter per il modello in uso, lette a runtime (`packages/memory/src/pricing.ts`); la cache di prefisso riduce l'input ripetuto.
-- Uso atteso: la stima originale (~1–3 €/mese con Haiku) **non vale più** col modello attuale e va rimisurata dal `budget_ledger`. Trascrizioni d'archivio: 0 € (faster-whisper su CPU). **Sogno, embedding, visione e dettatura costano** (ADR-131): embedding e dettatura si segnano sul ledger ma non fermano il tetto giornaliero.
+- Uso atteso: la stima originale (~1–3 €/mese con Haiku) **non vale più** col modello attuale e va rimisurata dal `budget_ledger` (UGOMKT-7: il pannello `/admin` e `ugo cost-report` leggono ora il costo reale per gosino; **la misura su un'istanza vera non è ancora stata fatta**, vedi `docs/finance/README.md`; abbonamento, budget mensile e avvisi: ADR-133; prezzo e cambio si configurano in `docs/finance/pricing.json`, ADR-134, e **oggi sono ancora da decidere**). Trascrizioni d'archivio: 0 € (faster-whisper su CPU). **Sogno, embedding, visione e dettatura costano** (ADR-131): embedding e dettatura si segnano sul ledger ma non fermano il tetto giornaliero.
 - **Guard obbligatoria**: `UGO_DAILY_BUDGET_USD` (default 0.50). Superata la soglia: degradazione dichiarata (risposte template + "oggi ho finito le parole, torno domani") e alert nei log. Il conteggio vive in `budget_ledger` — il **salvadanaio**: un porcetto che sorveglia il proprio salvadanaio è di una coerenza impeccabile — mai stimato client-side.
 
 ## 7. Sicurezza, privacy, conformità (postura GDPR/NIS2 — vedi ADR-010)

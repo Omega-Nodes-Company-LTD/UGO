@@ -169,6 +169,7 @@ vengono **aperti**: l'archivio non dipende dalle chiavi dell'installazione ospit
 | `identity-keys` | chiave privata di firma e segreto di rotazione | **decisione aperta** (ADR-132, voce 8); la chiave *pubblica* viaggia |
 | `authorizations` | fondare capostipiti, allevare cucciolate | non viaggiano mai (regole 13/14, ADR-081) |
 | `hosted-economics` | budget, registro dei costi, vetrina, adozioni, alimentazione | riguardano i conti dell'ospitante |
+| `installation-commercial` | abbonamento, piano, budget del mese e avvisi della casa (e, dove esistono, listino e cambio dell'installazione) | è la configurazione commerciale dell'ospitante (ADR-133/135): sul tuo computer la decidi tu |
 | `hosted-binding` | il telefono collegato | lega al server ospitante |
 | `media-bytes` | i file di foto, audio e documenti | la riga viaggia, i byte non (ancora) |
 | `peer-exchange` | cartoline e legami fra case | serve l'altra casa |

@@ -1,4 +1,5 @@
 import { accounts, withMarket, type DbClient } from "@ugo/db";
+import { WARNING_SCOPES } from "@ugo/memory";
 import { asc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -71,7 +72,15 @@ const houseSettingsSchema = z
     timezone: z.string().min(1).max(60).optional(),
     locale: z.string().min(2).max(20).optional(),
     dailyBudgetUsd: z.number().min(0).max(1000).optional(),
+    // UGOMKT-7: il budget del mese e gli avvisi. `null` = «non deciso qui», torna il default.
+    // Lo stato dell'abbonamento NON è qui, e `.strict()` fa sì che mandarlo sia un 400: è
+    // dell'operatore (`PUT /v1/account/subscription`), non di chi amministra la casa.
+    monthlyBudgetUsd: z.number().min(0).max(100_000).nullable().optional(),
+    warningEnabled: z.boolean().nullable().optional(),
+    warningScope: z.enum(WARNING_SCOPES).nullable().optional(),
+    warningDays: z.number().int().min(1).max(31).nullable().optional(),
   })
+  .strict()
   .refine((value) => Object.keys(value).length > 0, "niente da cambiare");
 
 
@@ -208,7 +217,7 @@ export function registerAccountRoutes(
     }
   });
 
-  /** `PATCH /v1/account` — nome, natura, fuso, lingua, tetto di spesa. */
+  /** `PATCH /v1/account` — nome, natura, fuso, lingua, tetto di spesa, budget del mese e avvisi. */
   app.patch("/v1/account", { preHandler: deps.guard }, async (request, reply) => {
     const parsed = houseSettingsSchema.safeParse(request.body);
     if (!parsed.success) {
@@ -219,7 +228,7 @@ export function registerAccountRoutes(
         detail: z.prettifyError(parsed.error),
       });
     }
-    const { dailyBudgetUsd, ...rest } = parsed.data;
+    const { dailyBudgetUsd, monthlyBudgetUsd, ...rest } = parsed.data;
     const done = await inAccount(
       deps.db,
       request,
@@ -231,6 +240,9 @@ export function registerAccountRoutes(
           .set({
             ...rest,
             ...(dailyBudgetUsd !== undefined && { dailyBudgetUsd: dailyBudgetUsd.toFixed(4) }),
+            ...(monthlyBudgetUsd !== undefined && {
+              monthlyBudgetUsd: monthlyBudgetUsd === null ? null : monthlyBudgetUsd.toFixed(4),
+            }),
           })
           .where(eq(accounts.id, accountId)),
     );
@@ -268,6 +280,13 @@ export function registerAccountRoutes(
         timezone: accounts.timezone,
         locale: accounts.locale,
         dailyBudgetUsd: accounts.dailyBudgetUsd,
+        // UGOMKT-7: lo stato dell'abbonamento è configurazione, non prova di pagamento
+        subscriptionStatus: accounts.subscriptionStatus,
+        subscriptionPlan: accounts.subscriptionPlan,
+        monthlyBudgetUsd: accounts.monthlyBudgetUsd,
+        warningEnabled: accounts.warningEnabled,
+        warningScope: accounts.warningScope,
+        warningDays: accounts.warningDays,
         // ADR-081: cosa può fare questa casa. Il pannello deve **non offrire**
         // le porte che risponderebbero 403: un pulsante che rifiuta sempre è
         // peggio di un pulsante che non c'è
