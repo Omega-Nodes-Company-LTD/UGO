@@ -23,6 +23,8 @@ export type OmissionCategory =
   | "identity-keys"
   /** breeding / founder rights: given from the command line, never carried (ADR-081) */
   | "authorizations"
+  /** the hosting installation's commercial configuration: subscription, monthly budget, warnings, price list, exchange rate (ADR-133/135) */
+  | "installation-commercial"
   /** money and sales on the hosting side: budgets, ledger, listings, adoptions */
   | "hosted-economics"
   /** ties to the hosting installation: a device id, a bucket object */
@@ -49,6 +51,12 @@ export interface Why {
 export interface TablePolicy {
   /** the whole table stays behind */
   omit?: Why;
+  /**
+   * The table belongs to the INSTALLATION, not to a house or a creature (no `account_id`): the price list and
+   * the exchange rate (ADR-135). No row of it can ever be "this house's", so the scope is empty, and it must be
+   * `omit`ted: exporting it "whole" would hand a house the installation's commercial data.
+   */
+  installationLevel?: boolean;
   /**
    * Columns that tie a row to a house when the table has no plain
    * `account_id` (e.g. `from_account_id` / `to_account_id` on ties and

@@ -24,7 +24,7 @@ let b: TestHouse;
 let ownerA: string;
 let ownerB: string;
 
-const call = (method: "GET" | "PUT" | "PATCH", url: string, token: string, payload?: unknown) =>
+const call = (method: "GET" | "PUT" | "PATCH" | "POST", url: string, token: string, payload?: unknown) =>
   app.inject({
     method,
     url,
@@ -77,16 +77,20 @@ describe("una casa che non ha mai avuto una configurazione", () => {
     });
   });
 
-  it("il pannello non calcola il margine: la risposta rimanda al CFO, senza una cifra", async () => {
+  it("a chi non è operatore il margine non arriva: la risposta lo dice, senza una cifra", async () => {
     const { pricing } = await view(b);
     expect(pricing.configured).toBe(false);
-    expect(pricing.note).toContain("ugo cfo");
+    expect(pricing.note).toContain("operatore");
     expect(JSON.stringify(await view(b))).not.toMatch(/margin(e|Usd|Eur)"?\s*:\s*[\d-]/);
   });
 });
 
 describe("PUT /v1/account/subscription — solo l'operatore", () => {
   it("accetta tutti e cinque gli stati, con un piano libero, e li rilegge", async () => {
+    // ADR-135: il piano si sceglie dal listino, quindi prima si crea (i prezzi sono di PROVA)
+    for (const status of SUBSCRIPTION_STATUSES) {
+      await call("PUT", `/v1/plans/piano-${status}`, OPERATOR, { label: `Piano ${status}`, monthlyPriceEur: 10 });
+    }
     for (const status of SUBSCRIPTION_STATUSES) {
       const response = await call("PUT", `/v1/account/subscription?account=${a.id}`, OPERATOR, {
         status,
@@ -140,6 +144,7 @@ describe("PUT /v1/account/subscription — solo l'operatore", () => {
   });
 
   it("isolamento: cambiare una casa non cambia l'altra, né compare nel suo resoconto", async () => {
+    await call("PUT", "/v1/plans/solo-a", OPERATOR, { label: "Solo A", monthlyPriceEur: 10 });
     await call("PUT", `/v1/account/subscription?account=${a.id}`, OPERATOR, { status: "active", plan: "solo-a" });
     expect((await rowOf(b))?.subscriptionPlan).not.toBe("solo-a");
     expect(JSON.stringify(await view(b))).not.toContain("solo-a");

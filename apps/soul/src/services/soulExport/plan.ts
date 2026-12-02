@@ -68,6 +68,10 @@ export async function planExport(tx: DbClient, scope: ExportScope): Promise<Expo
     const policy = TABLES[table];
     if (policy === undefined) throw new UnclassifiedError(`table ${table}`);
     const names = new Set(columns.map((c) => c.column_name));
+    // una tabella dell'installazione che non fosse omessa uscirebbe «intera»: non si accetta
+    if (policy.installationLevel === true && policy.omit === undefined) {
+      throw new UnclassifiedError(`table ${table} (installation-level tables must be omitted)`);
+    }
     const where = scopeFor(table, names, scope, policy);
     if (where === undefined) throw new UnclassifiedError(`table ${table} (no account or creature column)`);
 

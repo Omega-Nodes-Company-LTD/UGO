@@ -116,6 +116,9 @@ async function loadCosts() {
   // forWho porta ?account=: senza, un operatore con più case riceve 400 «Which house?»
   const report = await call(forWho("/v1/costs?months=" + encodeURIComponent($("costs-months").value)), {});
   const view = renderCosts(report);
+  // ADR-135: il listino, il cambio e il margine, solo per l'operatore (il piano dell'abbonamento è una tendina
+  // dei piani del listino: va riempita PRIMA di scegliere il valore)
+  await loadCommercial(report);
   fillCostSettings(report);
   $("costs-status").innerHTML = view.status;
   $("costs-alert").innerHTML = view.alert;

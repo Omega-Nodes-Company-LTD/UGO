@@ -1,8 +1,10 @@
 import type { DbClient } from "@ugo/db";
-import type { ConfiguredModels } from "@ugo/memory";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { monthOf, previousMonth, type ConfiguredModels } from "@ugo/memory";
+import { buildCommercial, readMonthCosts, readPlanAndRate } from "../services/commercialView.js";
 import { readCostReport } from "../services/costReportService.js";
+import { isInstallationOperator } from "../services/tenantAuth.js";
 import type { PreHandler } from "./guard.js";
 import { inAccount } from "./scope.js";
 
@@ -36,21 +38,29 @@ export function registerCostRoutes(app: FastifyInstance, deps: CostsDeps): void 
     }
     // il giorno della casa (ADR-050): il registro scrive le date nel suo fuso
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: deps.timezone }).format(new Date());
-    const report = await inAccount(deps.db, request, reply, { requireAdmin: true }, (db, accountId) =>
-      readCostReport(db, accountId, {
+    // solo l'operatore dell'installazione cambia lo stato dell'abbonamento e VEDE il margine (ADR-135): il
+    // proprietario di una casa vede il suo costo, mai prezzi né margini, e il campo non esiste per lui
+    const operator = isInstallationOperator(request.tenant);
+    const found = await inAccount(deps.db, request, reply, { requireAdmin: true }, async (db, accountId) => ({
+      report: await readCostReport(db, accountId, {
         months: parsed.data.months,
         models: deps.models,
         defaultDailyCapUsd: deps.dailyBudgetUsd,
         capAlertDays: deps.capAlertDays,
         today,
       }),
-    );
+      costs: operator ? await readMonthCosts(db, accountId, [previousMonth(monthOf(today)), monthOf(today)]) : undefined,
+    }));
     // `undefined` = la risposta problem è già partita (scope)
-    if (report === undefined) return reply;
-    // solo l'operatore dell'installazione cambia lo stato dell'abbonamento: il pannello mostra il
-    // selettore solo a lui (il server lo rifiuta comunque agli altri, con un 403)
-    const tenant = request.tenant ?? null;
-    const canEdit = tenant !== null && tenant.role === "operator" && tenant.accountId === null;
-    return reply.send({ ...report, subscription: { ...report.subscription, canEdit } });
+    if (found === undefined) return reply;
+    const { report, costs } = found;
+    const body = { ...report, subscription: { ...report.subscription, canEdit: operator } };
+    if (costs === undefined) return reply.send(body);
+    // il listino e il cambio sono dell'installazione: si leggono nel contesto operatore, fuori dalla casa
+    const { plan, rate } = await readPlanAndRate(deps.db, report.subscription.plan);
+    return reply.send({
+      ...body,
+      commercial: buildCommercial({ status: report.subscription.status, plan, rate, costs, today }),
+    });
   });
 }

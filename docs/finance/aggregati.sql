@@ -69,10 +69,22 @@ select json_build_object(
          'monthlyBudgetUsd', a.monthly_budget_usd::float8,
          'warningEnabled', a.warning_enabled,
          'warningScope', a.warning_scope,
-         'warningDays', a.warning_days)
+         'warningDays', a.warning_days,
+         -- ADR-135: solo il PREZZO del piano (IVA esclusa), mai il suo codice né l'etichetta
+         'planPriceEur', pl.monthly_price_eur::float8)
        order by ak.k)
-     from accounts a join ak on ak.id = a.id),
+     from accounts a
+     join ak on ak.id = a.id
+     left join subscription_plans pl on pl.code = a.subscription_plan),
     '[]'::json),
+  -- ADR-135: l'ultimo cambio euro/dollaro (null se nessuno è impostato)
+  'rate', (select json_build_object(
+             'eurPerUsd', r.eur_per_usd::float8,
+             'rateDate', to_char(r.rate_date, 'YYYY-MM-DD'),
+             'source', r.source)
+           from exchange_rates r
+           order by r.rate_date desc, r.fetched_at desc
+           limit 1),
   'houses', (select count(*) from accounts),
   'connectionIsOwner', (
     current_user = (select tableowner from pg_tables where schemaname = 'public' and tablename = 'budget_ledger')

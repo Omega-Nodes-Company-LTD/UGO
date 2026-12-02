@@ -288,9 +288,7 @@ vuol dire nessun avviso di esaurimento.
 Gli avvisi valgono, di default, **per tutte le case**; puoi spegnerli o limitarli agli abbonamenti
 attivi, e scegliere la soglia in giorni (di default 3). Lo **stato dell'abbonamento** (nessuno, prova,
 attivo, sospeso, annullato) lo imposta chi amministra l'installazione: è un'annotazione, **non la
-prova che un pagamento sia arrivato** (UGO non incassa niente). Il pannello **non calcola il margine**: lo calcola
-il CFO (`ugo cfo`) dal prezzo (IVA esclusa) e dal cambio scritti in `docs/finance/pricing.json`, e finché quei valori
-non sono decisi non c'è nessuna cifra.
+prova che un pagamento sia arrivato** (UGO non incassa niente). Chi amministra l'installazione (l'**operatore**) vede anche il **margine** di ogni casa: sceglie il piano da un **listino** (prezzo al mese per casa, IVA esclusa), indica il **cambio** euro/dollaro (a mano, o chiedendolo alla BCE) e legge, per l'ultimo mese completo e per il mese in corso (provvisorio), ricavo atteso meno costo. Il ricavo è **atteso, non incassato**, il costo è solo quello dei modelli, e finché non ci sono un piano e un cambio non c'è nessuna cifra. Il proprietario di una casa non vede prezzi né margini.
 
 ## Regalarlo, o passarlo a qualcuno: la dote
 

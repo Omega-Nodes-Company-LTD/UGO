@@ -35,20 +35,18 @@ pnpm --filter soul ugo cfo --numeri docs/finance/numbers.json > docs/finance/CFO
 ## Cosa dice e cosa no
 
 - Dice: media, mediana, 90° percentile e massimo del costo per **gosino-mese**; quota per categoria (chat, voce, embedding, dettatura, visione, altro); quanto del tetto giornaliero × 30 usa una casa; quante case toccano il tetto troppo spesso.
-- Il **margine** si calcola solo se in `docs/finance/pricing.json` ci sono **sia** il prezzo mensile (IVA esclusa) **sia** il cambio con la sua data (ADR-134). Oggi il file ha tutti i valori `null`: **prezzo e cambio non sono ancora decisi** e il CFO scrive «non calcolato». Il margine è prezzo netto meno il costo variabile dei modelli: non include server, backup, banda, persone né commissioni di pagamento, quindi sovrastima la redditività. Nessun ricavo o redditività è calcolato.
+- Il **ricavo atteso e la redditività** si calcolano **per casa** dal listino nel database (ADR-135), non da un file: prezzo del piano (IVA esclusa), stato dell'abbonamento e cambio. Il ricavo è **atteso, non incassato** (nessun pagamento esiste); il costo è il solo costo variabile dei modelli, quindi la redditività è **sovrastimata**. Senza piano o senza cambio il CFO scrive «non calcolato» e perché.
 - Conta le case per **stato di abbonamento** (`none`, `trial`, `active`, `suspended`, `cancelled`), quante hanno un **budget mensile**, quante l'hanno esaurito o lo esauriscono a questo ritmo (una **stima**, non una garanzia), e quanti avvisi sono spenti o ristretti agli abbonamenti attivi. Lo stato dell'abbonamento è una **configurazione amministrativa, non la prova di un pagamento**. I campi (`subscriptions`, `budgets`, `warning`) sono opzionali: un `numbers.json` scritto prima si legge ancora. Nessuna etichetta di piano esce nel file (è testo libero).
 - Il **sogno** usa il modello della chat: nel registro è indistinguibile, e sta sotto «chat».
 - Un gosino-mese è un gosino con almeno una chiamata nel mese. Sotto 3 gosino-mesi il CFO scrive «campione insufficiente».
 
-## Prezzo e cambio: `pricing.json`
+## Listino, cambio e margine: nel database (ADR-135)
 
-```json
-{ "schema": 1, "monthlyPriceEur": null, "vatBasis": "excluded", "eurPerUsd": null, "eurPerUsdDate": null }
-```
+Prezzi e cambio **non stanno più in un file** (ADR-134 è superata): vivono nel database, dove il server li legge per
+mostrare il margine di una casa, e li gestisce **solo l'operatore** dal pannello (pagina **I conti**).
 
-- `monthlyPriceEur`: euro al mese per gosino, **IVA esclusa** (`vatBasis` è sempre `"excluded"`).
-- `eurPerUsd`: quanti euro per 1 dollaro, un **tasso fisso**; `eurPerUsdDate` (`AAAA-MM-GG`) è il giorno in cui l'hai fissato ed è obbligatorio se il tasso c'è. Il CFO mostra la data e quanti giorni sono passati: il margine dipende da quel tasso.
-- `null` = non deciso. Con uno solo dei due il margine non si calcola e il CFO dice quale manca.
-- Un file **non valido** (valori ≤ 0, cambio senza data, data nel futuro o inesistente, chiavi sconosciute) ferma `ugo cost-report`: non scrive un `numbers.json` «senza prezzo» che nasconda un refuso.
-- Uso: `ugo cost-report --reale [--prezzi docs/finance/pricing.json] > docs/finance/numbers.json` (il file di default si usa da solo se esiste; vale anche con `--aggregati`). Cambiare prezzo o cambio è un commit su questo file.
-- **Anche con prezzo e cambio il margine non esce finché `numbers.json` non è misurato**: il CFO rifiuta i numeri non misurati.
+- **Listino** (`subscription_plans`): codice, nome, prezzo mensile **per casa, IVA esclusa**, attivo o no. Un piano non si cancella: si disattiva. Parte **vuoto**: nessun prezzo è precreato, li decide l'operatore.
+- **Cambio** (`exchange_rates`): euro per 1 dollaro, con il giorno a cui si riferisce e la fonte. Si scrive **a mano** oppure si chiede alla **BCE** (pulsante «Aggiorna dalla BCE»: una GET pubblica senza chiave e senza dati di casa, solo quando l'operatore la chiede). È il tasso di **riferimento**, non un prezzo di mercato. Si aggiunge e non si riscrive: la storia resta.
+- **Margine di una casa** (pannello, solo operatore): ultimo mese completo e mese in corso **provvisorio**, con il piano, il cambio e la sua età. Il proprietario di una casa **non** lo vede.
+- **`numbers.json`**: sezione opzionale `commercial` (ricavo atteso, costo variabile, redditività, case in perdita, margine per casa come minimo / mediana / massimo, cambio). `aggregati.sql` esce con il **prezzo** del piano di ogni casa e l'ultimo cambio, **mai** il codice né il nome del piano.
+- **Anche con piani e cambio il margine non esce finché `numbers.json` non è misurato**: il CFO rifiuta i numeri non misurati.

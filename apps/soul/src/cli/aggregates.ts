@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { z, ZodError } from "zod";
 import { houseConfigSchema } from "./budgetSection.js";
+import { rateSchema } from "./commercialSection.js";
 import type { InstallationInput } from "./costReport.js";
 
 /**
@@ -31,6 +32,8 @@ export const aggregatesSchema = z.object({
   houses: z.number().int().nonnegative(),
   /** opzionale: un file prodotto prima di questa aggiunta si legge ancora */
   houseConfigs: z.array(houseConfigSchema).optional(),
+  /** opzionale: l'ultimo cambio euro/dollaro (ADR-135); `null` = nessuno */
+  rate: rateSchema.nullable().optional(),
   connectionIsOwner: z.boolean(),
 });
 
@@ -47,6 +50,7 @@ export function toInstallation(aggregates: Aggregates): InstallationInput {
     caps: aggregates.caps,
     houses: aggregates.houses,
     houseConfigs: aggregates.houseConfigs,
+    rate: aggregates.rate,
     connectionIsOwner: aggregates.connectionIsOwner,
   };
 }

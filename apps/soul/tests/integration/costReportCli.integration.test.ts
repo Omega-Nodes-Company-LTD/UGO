@@ -1,6 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import { accounts, budgetLedger, createDbClient, type DbClient, runMigrations } from "@ugo/db";
+import {
+  accounts,
+  budgetLedger,
+  createDbClient,
+  exchangeRates,
+  runMigrations,
+  subscriptionPlans,
+  type DbClient,
+} from "@ugo/db";
 import { startPostgres } from "@ugo/factories";
 import {
   DEFAULT_CHAT_MODEL,
@@ -172,15 +180,14 @@ describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera",
   });
 
   it("abbonamenti, budget e avvisi escono anonimi e danno gli stessi conteggi del codice (UGOMKT-7)", async () => {
-    const label = "Piano di Mario Rossi, via Garibaldi 5";
+    // il piano non è più testo libero (ADR-135: è una chiave del listino) e la sua privacy è provata dal test sul
+    // listino qui sotto; qui restano stato, budget e avvisi
     await owner
       .update(accounts)
-      .set({ subscriptionStatus: "active", subscriptionPlan: label, monthlyBudgetUsd: "12.0000", warningScope: "active_subscriptions", warningDays: 5 })
+      .set({ subscriptionStatus: "active", monthlyBudgetUsd: "12.0000", warningScope: "active_subscriptions", warningDays: 5 })
       .where(eq(accounts.id, casaA.id));
     const raw = await run(owner);
     const text = JSON.stringify(raw);
-    // l'etichetta del piano è testo libero: potrebbe identificare qualcuno, quindi NON esce
-    expect(text).not.toContain("Rossi");
     for (const id of [casaA.id, casaB.id]) expect(text).not.toContain(id);
 
     const aggregates = aggregatesSchema.parse(raw);
@@ -193,6 +200,32 @@ describe("docs/finance/aggregati.sql — la query da portare sull'istanza vera",
     expect(fromQuery.subscriptions?.active).toBe(1);
     expect(fromQuery.budgets?.housesWithMonthlyBudget).toBe(1);
     expect(fromQuery.warning?.housesRestrictedToActive).toBe(1);
+  });
+
+  it("piano e cambio (ADR-135): escono solo il PREZZO e il tasso, senza codice né etichetta, e danno gli stessi numeri del codice", async () => {
+    const code = "piano-riservato-xyz";
+    const label = "Piano di Mario Rossi, via Garibaldi 5";
+    await owner.insert(subscriptionPlans).values({ code, label, monthlyPriceEur: "30.00" });
+    await owner.update(accounts).set({ subscriptionStatus: "active", subscriptionPlan: code }).where(eq(accounts.id, casaA.id));
+    await owner.insert(exchangeRates).values({ eurPerUsd: "0.500000", rateDate: "2026-11-30", source: "manual" });
+
+    const raw = await run(owner);
+    const text = JSON.stringify(raw);
+    expect(text).not.toContain(code);
+    expect(text).not.toContain("Rossi");
+    for (const id of [casaA.id, casaB.id]) expect(text).not.toContain(id);
+
+    const aggregates = aggregatesSchema.parse(raw);
+    expect(aggregates.rate).toEqual({ eurPerUsd: 0.5, rateDate: "2026-11-30", source: "manual" });
+    expect(aggregates.houseConfigs?.filter((entry) => entry.planPriceEur === 30)).toHaveLength(1);
+
+    const shared = { today: aggregates.today, months: aggregates.months };
+    const fromQuery = buildNumbers(toInstallation(aggregates), { ...options, ...shared });
+    const fromCode = buildNumbers(await collectInstallation(owner, windowStart(aggregates.today, aggregates.months)), { ...options, ...shared });
+    expect(fromQuery.commercial).toEqual(fromCode.commercial);
+    // la casa A ha speso 0,40 $ a novembre (il mese completo che precede «oggi» del test): 0,20 €, ricavo atteso 30 €
+    expect(fromQuery.commercial).toMatchObject({ computed: true, month: "2026-11", housesActive: 1, expectedRevenueEur: 30, costEur: 0.2 });
+    expect(renderCfo(fromQuery)).toContain("atteso, non incassato");
   });
 
   it("sotto ugo_app dichiara di non essere l'owner, così il file esce «non misurato»", async () => {

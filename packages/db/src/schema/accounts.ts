@@ -9,6 +9,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { subscriptionPlans } from "./commercial.js";
 import { bytea } from "./types.js";
 
 /**
@@ -115,8 +116,11 @@ export const accounts = pgTable(
    * indipendente dal budget. `none` per default: ogni installazione esistente resta com'era.
    */
   subscriptionStatus: text("subscription_status").notNull().default("none"),
-  /** identificativo libero del piano, senza una gestione dei piani dietro */
-  subscriptionPlan: text("subscription_plan"),
+  /** ADR-135: il piano è una chiave del listino (`subscription_plans`), non più testo libero */
+  subscriptionPlan: text("subscription_plan").references(() => subscriptionPlans.code, {
+    onUpdate: "cascade",
+    onDelete: "restrict",
+  }),
   /**
    * UGOMKT-7: budget MENSILE della casa, in dollari. `null` = nessun budget mensile = nessun
    * avviso di esaurimento. **Solo avvisa, non ferma niente**: l'unico tetto che blocca le

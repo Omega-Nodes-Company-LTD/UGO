@@ -16,6 +16,10 @@ const economics: Why = {
   category: "hosted-economics",
   reason: "riguarda i conti con l'installazione ospitante: sul tuo computer il tetto di spesa lo scegli tu",
 };
+const commercial: Why = {
+  category: "installation-commercial",
+  reason: "è la configurazione commerciale dell'installazione ospitante (abbonamento, budget del mese, avvisi, listino, cambio): sul tuo computer la decidi tu",
+};
 const peer: Why = {
   category: "peer-exchange",
   reason: "serve l'altra casa per avere senso: cartoline e legami fra case restano dove sono",
@@ -45,6 +49,13 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
       },
       daily_budget_usd: economics,
       metabolism: economics,
+      // UGOMKT-7, ADR-133/135: ciò che l'operatore ha deciso su QUESTA casa non viaggia con il gosino
+      subscription_status: commercial,
+      subscription_plan: commercial,
+      monthly_budget_usd: commercial,
+      warning_enabled: commercial,
+      warning_scope: commercial,
+      warning_days: commercial,
     },
   },
   act_efficacy: {},
@@ -74,6 +85,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   desires: {},
   diary_entries: { encrypted: ["text"] },
   events: {},
+  exchange_rates: { omit: commercial, installationLevel: true },
   feed_items: {
     omit: {
       category: "refetchable",
@@ -136,6 +148,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
   relations: {},
   rooms: {},
   rss_feeds: {},
+  subscription_plans: { omit: commercial, installationLevel: true },
   tickets: { omit: business },
   trait_sets: {},
   transcript_segments: {

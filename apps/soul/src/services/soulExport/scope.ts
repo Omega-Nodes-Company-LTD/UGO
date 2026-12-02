@@ -40,6 +40,8 @@ export function scopeFor(
     const ties = policy.accountColumns.map((column) => sql`t.${sql.identifier(column)} = ${scope.accountId}::uuid`);
     return sql`(${sql.join(ties, sql` or `)})`;
   }
+  // le tabelle dell'installazione (il listino, il cambio: ADR-135) non hanno nessuna riga «di questa casa»
+  if (policy.installationLevel === true) return sql`false`;
   if (table === "accounts") return sql`t.id = ${scope.accountId}::uuid`;
   if (table === "gosini") return sql`t.account_id = ${scope.accountId}::uuid and t.id in (${ids})`;
   if (table === "births") {
