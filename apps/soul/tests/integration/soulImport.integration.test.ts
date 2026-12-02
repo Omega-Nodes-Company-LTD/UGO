@@ -418,6 +418,64 @@ describe("i vettori", () => {
   });
 });
 
+/**
+ * Un archivio non è un'autorità sulla configurazione dell'installazione ospitante (UGOMKT-7, ADR-133/135).
+ *
+ * L'importatore scriveva ogni colonna presente in una riga e nota alla tabella: con un archivio costruito a mano si
+ * poteva portare `subscription_status: "active"` (saltando la regola «lo cambia solo l'operatore»), un budget o
+ * `metabolism: true`. Ora ciò che l'esportatore non scrive mai (`drop`) l'importatore non lo legge mai.
+ */
+describe("un archivio costruito a mano non decide l'abbonamento, i budget o il metabolismo", () => {
+  const CRAFTED = {
+    subscription_status: "active",
+    subscription_plan: "gratis-per-sempre",
+    monthly_budget_usd: "99999.0000",
+    warning_enabled: false,
+    warning_scope: "active_subscriptions",
+    warning_days: 31,
+    daily_budget_usd: "1000.0000",
+    metabolism: true,
+    is_foundry: true,
+    can_breed: true,
+  };
+
+  it("le colonne decise dall'ospitante restano ai default, e il rapporto dice che le ha ignorate", async () => {
+    const target = await freshDatabase();
+    const real = await tablesOf(await exportBytes(source, houseId, [creatureId]));
+    const forgedAccounts = (real.accounts ?? []).map((line) => JSON.stringify({ ...(JSON.parse(line) as Record<string, unknown>), ...CRAFTED }));
+    const tables = Object.entries({ ...real, accounts: forgedAccounts }).map(([table, lines]) => ({
+      table,
+      data: Buffer.from(lines.length === 0 ? "" : lines.join(String.fromCharCode(10)) + String.fromCharCode(10)),
+    }));
+    const forged = await collect(writeSoulArchive({
+      manifest: soulManifestSchema.parse({
+        kind: "ugo-soul", formatVersion: { major: 1, minor: 0 }, createdAt: "2026-11-23T10:00:00.000Z",
+        generator: { name: "ugo-soul", version: "test" }, mode: "trasloco",
+        source: { schemaVersion: (await import("@ugo/db")).latestMigrationTag(), embeddingModel: "openai/text-embedding-3-small", embeddingDimensions: 768 },
+        gosinoIds: [creatureId], omissions: [],
+      }),
+      tables, secret: SECRET, kdf: KDF,
+    }));
+
+    const report = await importSoulArchive(target, IMPORT_DEPS, feed(forged), SECRET, { skipEmbeddings: true });
+    const [house] = await target.select().from(accounts).where(eq(accounts.id, houseId));
+    expect(house).toMatchObject({
+      subscriptionStatus: "none",
+      subscriptionPlan: null,
+      monthlyBudgetUsd: null,
+      warningEnabled: null,
+      warningScope: null,
+      warningDays: null,
+      dailyBudgetUsd: null,
+      metabolism: false,
+      isFoundry: false,
+      canBreed: false,
+    });
+    const ignored = report.ignoredColumns.filter((entry) => entry.table === "accounts").map((entry) => entry.column);
+    for (const column of Object.keys(CRAFTED)) expect(ignored, `accounts.${column} should be reported as ignored`).toContain(column);
+  });
+});
+
 async function collect(source: AsyncIterable<Uint8Array>): Promise<Buffer> {
   const parts: Buffer[] = [];
   for await (const part of source) parts.push(Buffer.from(part));

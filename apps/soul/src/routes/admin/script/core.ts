@@ -42,11 +42,18 @@ const SPECIES_LABEL = { human: "persona", dog: "cane", parrot: "pappagallo", rep
  * di quella giusta. Con una casa sola ACCOUNT resta vuota e non cambia nulla.
  * Le rotte di vicinato ('/v1/accounts') il parametro lo ignorano per
  * contratto, quindi portarlo sempre non costa niente a nessuno.
+ *
+ * Il parametro si chiama 'account', come lo legge il server ('resolveAccount'
+ * in routes/scope.ts). Si chiamava 'casa' finché ADR-092 non ha rinominato la
+ * parola lato server: il pannello è rimasto indietro, e con due case e il
+ * token da operatore OGNI chiamata rispondeva 400 «Which house?» mentre i
+ * test restavano verdi, perché provavano la forma dell'indirizzo e il server
+ * la sua, mai insieme. Ora un test d'integrazione le fa parlare davvero.
  */
 const scoped = (path) => {
   if (ACCOUNT === "" || !path.startsWith("/v1/")) return path;
-  if (/[?&]casa=/.test(path)) return path;
-  return path + (path.includes("?") ? "&" : "?") + "casa=" + encodeURIComponent(ACCOUNT);
+  if (/[?&]account=/.test(path)) return path;
+  return path + (path.includes("?") ? "&" : "?") + "account=" + encodeURIComponent(ACCOUNT);
 };
 
 async function call(path, options) {
@@ -94,7 +101,7 @@ async function boot() {
   await section(loadAccounts, "stats-msg");
   ACCOUNT = accountIdOf(ACCOUNT);
   if (ACCOUNT === "" && ACCOUNTS.length >= 2) {
-    // con due case «nessuna casa» non è uno stato: le chiamate senza ?casa=
+    // con due case «nessuna casa» non è uno stato: le chiamate senza ?account=
     // risponderebbero 400 su tutto. Si entra nella prima, e l'indirizzo lo
     // dice — replaceState, non location.hash: niente doppio giro di go()
     ACCOUNT = ACCOUNTS[0].id;

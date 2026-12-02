@@ -9,6 +9,7 @@ import { createAuditLog } from "./services/auditLog.js";
 import { createAccount, AccountSlugTakenError } from "./services/accountService.js";
 import { ForgetService, BeingNotFoundError } from "./services/privacy/forgetService.js";
 import { plainTextMemories } from "./services/privacy/plainTextMemories.js";
+import { runCfo, runCostReport, runCostReportFromFile } from "./cli/costCommands.js";
 
 /**
  * `ugo` operator CLI (PROGETTO §7): data-subject rights that must be
@@ -54,6 +55,21 @@ const USAGE = `uso:
                                fa nascere un'organizzazione: chiave dati, primo
                                gosino, genoma e token del proprietario
 
+  ugo cost-report --reale [--mesi 6]
+                               il costo reale per gosino dell'installazione intera,
+                               letto da budget_ledger (JSON su stdout: redirigi in
+                               docs/finance/numbers.json). Vuole la connessione
+                               dell'owner del database; --reale attesta che il
+                               database è quello di un'istanza vera, senza cui il
+                               file dice «non misurato» e il CFO non lo legge
+  ugo cost-report --reale --aggregati <file>
+                               lo stesso, ma dall'uscita di docs/finance/aggregati.sql
+                               (una query di sola lettura eseguita sull'istanza vera):
+                               non tocca nessun database. Servono le stesse variabili
+                               d'ambiente (modelli, tetto) dell'istanza che l'ha prodotta
+  ugo cfo --numeri <file>      il riepilogo del CFO da numbers.json (Markdown su
+                               stdout). Si rifiuta se i numeri non sono misurati
+
   --account   slug o uuid dell'account. Obbligatorio se ce n'è più di uno.`;
 
 /** Resolves `--account` to one account, or explains why it cannot. */
@@ -94,9 +110,20 @@ async function main(): Promise<number> {
       fonderia: { type: "boolean", default: false },
       allevamento: { type: "boolean", default: false },
       yes: { type: "boolean", default: false },
+      // UGOMKT-7
+      reale: { type: "boolean", default: false },
+      mesi: { type: "string" },
+      numeri: { type: "string" },
+      aggregati: { type: "string" },
     },
   });
   const command = positionals[0];
+  // il CFO legge un file: niente ambiente, niente database
+  if (command === "cfo") return runCfo(values.numeri);
+  // dagli aggregati di docs/finance/aggregati.sql: nessun database da raggiungere
+  if (command === "cost-report" && values.aggregati !== undefined) {
+    return runCostReportFromFile(values.aggregati, { reale: values.reale, mesi: values.mesi });
+  }
 
   let env;
   try {
@@ -109,6 +136,9 @@ async function main(): Promise<number> {
   const dataKey = parseDataKey(env.UGO_DATA_KEY);
 
   try {
+    if (command === "cost-report") {
+      return await runCostReport(db, { reale: values.reale, mesi: values.mesi });
+    }
     if (command === "forget") {
       if (values.being === undefined) {
         console.error("errore: --being <uuid> è obbligatorio\n" + USAGE);

@@ -31,6 +31,73 @@ describe("columns the target does not have", () => {
   });
 });
 
+describe("columns the exporter never writes (the policy's `drop`)", () => {
+  const accountColumns = cols(
+    "id",
+    "name",
+    "subscription_status",
+    "subscription_plan",
+    "monthly_budget_usd",
+    "warning_enabled",
+    "warning_scope",
+    "warning_days",
+    "daily_budget_usd",
+    "metabolism",
+  );
+  const policy = TABLES.accounts ?? {};
+
+  it("a crafted archive cannot set the commercial configuration, a budget or the metabolism: they are ignored and reported", () => {
+    const crafted = {
+      id: "a1",
+      name: "Casa",
+      subscription_status: "active",
+      subscription_plan: "gratis-per-sempre",
+      monthly_budget_usd: "99999.0000",
+      warning_enabled: false,
+      warning_scope: "active_subscriptions",
+      warning_days: 31,
+      daily_budget_usd: "1000.0000",
+      metabolism: true,
+    };
+    const result = prepareRow(crafted, context({ table: "accounts", columns: accountColumns, policy }));
+    expect(result.kind).toBe("row");
+    if (result.kind !== "row") return;
+    // il resto della riga passa; ognuna delle colonne decise dall'ospitante è fuori, e il rapporto lo dice
+    expect(result.row).toEqual({ id: "a1", name: "Casa" });
+    expect(result.ignored.sort()).toEqual(
+      [
+        "daily_budget_usd",
+        "metabolism",
+        "monthly_budget_usd",
+        "subscription_plan",
+        "subscription_status",
+        "warning_days",
+        "warning_enabled",
+        "warning_scope",
+      ].sort(),
+    );
+  });
+
+  it("an honest archive (those columns absent) is unchanged", () => {
+    const result = prepareRow({ id: "a1", name: "Casa" }, context({ table: "accounts", columns: accountColumns, policy }));
+    expect(result.kind).toBe("row");
+    if (result.kind !== "row") return;
+    expect(result.row).toEqual({ id: "a1", name: "Casa" });
+    expect(result.ignored).toEqual([]);
+  });
+
+  it("the rule is the policy's, for every table: a column dropped on export is never read back", () => {
+    const result = prepareRow(
+      { id: "1", text: "x", segreto: "valore" },
+      context({ table: "t", columns: cols("id", "text", "segreto"), policy: { drop: { segreto: { category: "recomputable", reason: "una ragione abbastanza lunga" } } } }),
+    );
+    expect(result.kind).toBe("row");
+    if (result.kind !== "row") return;
+    expect(result.row).toEqual({ id: "1", text: "x" });
+    expect(result.ignored).toEqual(["segreto"]);
+  });
+});
+
 describe("references to rows that are not in the archive", () => {
   const base = {
     columns: new Map<string, ColumnInfo>([

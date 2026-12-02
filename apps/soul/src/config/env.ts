@@ -160,6 +160,11 @@ export const soulEnvSchema = z.object({
   OPENROUTER_BASE_URL: optionalNonEmpty,
   UGO_DAILY_BUDGET_USD: z.coerce.number().positive().default(0.5),
   /**
+   * UGOMKT-7: quanti giorni a tetto in un mese fanno scattare l'avviso «resta senza parole». Il default
+   * (3) è una PROPOSTA, non una misura: va rivisto dopo aver visto i giorni a tetto veri.
+   */
+  UGO_CAP_ALERT_DAYS: z.coerce.number().int().min(1).max(31).default(3),
+  /**
    * ADR-103: quanto costa un cucciolo, **per cucciolo** e dalla terza
    * generazione in poi. Zero è legittimo e vuol dire «da questa casa si nasce
    * gratis»: è una scelta dichiarata, non una manopola sul carattere.

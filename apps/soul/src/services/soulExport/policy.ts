@@ -23,6 +23,8 @@ export type OmissionCategory =
   | "identity-keys"
   /** breeding / founder rights: given from the command line, never carried (ADR-081) */
   | "authorizations"
+  /** the hosting installation's commercial configuration: subscription, monthly budget, warnings, price list, exchange rate (ADR-133/135) */
+  | "installation-commercial"
   /** money and sales on the hosting side: budgets, ledger, listings, adoptions */
   | "hosted-economics"
   /** ties to the hosting installation: a device id, a bucket object */
@@ -50,6 +52,12 @@ export interface TablePolicy {
   /** the whole table stays behind */
   omit?: Why;
   /**
+   * The table belongs to the INSTALLATION, not to a house or a creature (no `account_id`): the price list and
+   * the exchange rate (ADR-135). No row of it can ever be "this house's", so the scope is empty, and it must be
+   * `omit`ted: exporting it "whole" would hand a house the installation's commercial data.
+   */
+  installationLevel?: boolean;
+  /**
    * Columns that tie a row to a house when the table has no plain
    * `account_id` (e.g. `from_account_id` / `to_account_id` on ties and
    * parcels). A row belongs to the house if ANY of them matches.
@@ -57,6 +65,12 @@ export interface TablePolicy {
   accountColumns?: readonly string[];
   /** columns that stay behind inside an exported table */
   drop?: Readonly<Record<string, Why>>;
+  /**
+   * The columns that DO travel, written down. Required wherever `drop` exists: the real columns of the table must be
+   * exactly `keeps` ∪ `drop`, so a column added later fails CI until somebody decides which side it is on (the
+   * commercial columns of `accounts` shipped for exactly this reason: nothing checked columns, only tables).
+   */
+  keeps?: readonly string[];
   /** text columns that hold ciphertext: written to the archive decrypted */
   encrypted?: readonly string[];
   /**

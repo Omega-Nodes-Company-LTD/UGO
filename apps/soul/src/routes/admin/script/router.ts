@@ -122,6 +122,8 @@ async function openPage(page) {
     await section(loadAccountsPage, "account-msg");
   } else if (page === "conti") {
     await section(loadStats, "stats-msg");
+    // UGOMKT-7: quanto costa davvero ogni gosino, dal registro
+    await section(loadCosts, "costs-msg");
     // ADR-072: l'interruttore della fame vive coi conti, che è dove si guarda
     await section(loadMetabolism, "meta-msg");
   } else if (page === "riunioni") {
@@ -241,7 +243,7 @@ window.addEventListener("hashchange", () => { void go(); });
 async function loadAccounts() {
   try { ACCOUNTS = (await call("/v1/accounts", {})).accounts ?? []; } catch { ACCOUNTS = []; }
   // Con UNA casa 'ACCOUNT' resta vuota, e non e' una svista: vuota significa
-  // indirizzi senza prefisso e chiamate senza '?casa=', cioe' esattamente il
+  // indirizzi senza prefisso e chiamate senza '?account=', cioe' esattamente il
   // pannello di prima. Il server la risolve da se' ('soleAccount'), e i link
   // gia' salvati continuano a funzionare. Riempirla «tanto la casa e' quella»
   // riscriverebbe ogni indirizzo per un vicinato che non esiste — ed e'

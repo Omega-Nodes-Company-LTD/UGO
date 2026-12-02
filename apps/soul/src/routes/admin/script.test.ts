@@ -86,12 +86,19 @@ describe("the assembled panel script", () => {
     ) => string;
 
     // a bare path gains the house; an existing query string is appended to
-    expect(scoped("/v1/rooms")).toBe("/v1/rooms?casa=11111111-2222-4333-8444-555555555555");
+    // il nome del parametro è quello che il SERVER legge (`account`, routes/scope.ts): un test che
+    // prova solo la forma dell'indirizzo non basta, e per questo ce n'è uno d'integrazione che li
+    // mette insieme (adminSurface: «la chiamata vera del pannello»)
+    expect(scoped("/v1/rooms")).toBe("/v1/rooms?account=11111111-2222-4333-8444-555555555555");
     expect(scoped("/v1/memories?q=x")).toBe(
-      "/v1/memories?q=x&casa=11111111-2222-4333-8444-555555555555",
+      "/v1/memories?q=x&account=11111111-2222-4333-8444-555555555555",
     );
     // forWho already carries the house: no duplicate parameter
-    expect(scoped("/v1/stats?casa=altra")).toBe("/v1/stats?casa=altra");
+    expect(scoped("/v1/stats?account=altra")).toBe("/v1/stats?account=altra");
+    // il vecchio nome non vale più: «casa» il server non lo legge, e farlo passare per buono nasconderebbe il 400
+    expect(scoped("/v1/stats?casa=altra")).toBe(
+      "/v1/stats?casa=altra&account=11111111-2222-4333-8444-555555555555",
+    );
     // outside /v1 nothing changes, and with a single house nothing ever does
     expect(scoped("/health")).toBe("/health");
     context.ACCOUNT = "";
