@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createDbClient, PRIME_ACCOUNT_ID, recognitionProfiles } from "@ugo/db";
+import { accounts, createDbClient, PRIME_ACCOUNT_ID, recognitionProfiles, subscriptionPlans } from "@ugo/db";
+import { eq } from "drizzle-orm";
 
 /**
  * The operator panel end to end: a real browser against the real soul started
@@ -390,4 +391,67 @@ test("a room is made empty, filled from a list, and unmade without losing anybod
   await officina.getByTestId("room-del").click();
   await expect(page.getByTestId("rooms-list").filter({ hasText: "officina" })).toHaveCount(0);
   await expect(page.getByTestId("rooms-list")).toContainText("Senza stanza");
+});
+
+/**
+ * ADR-139: la prova si apre dal pannello, come dal muso. Si sceglie un piano di cui si vede solo il nome (il prezzo
+ * è dell'operatore), si conferma, e si apre una volta sola. Lo stato si controlla a database, non solo a schermo.
+ */
+test("dal pannello si apre la prova: piano senza prezzo, conferma, senza carta", async ({ page }) => {
+  const dbUrl = process.env.UGO_E2E_DATABASE_URL;
+  if (dbUrl === undefined) throw new Error("global setup did not export UGO_E2E_DATABASE_URL");
+  const db = createDbClient(dbUrl);
+  const reset = async (): Promise<void> => {
+    await db
+      .update(accounts)
+      .set({
+        subscriptionStatus: "none",
+        subscriptionPlan: null,
+        trialStartedAt: null,
+        trialEndsAt: null,
+        firstPaidAt: null,
+        paidThrough: null,
+        cancelAtPeriodEnd: false,
+        withdrawnAt: null,
+      })
+      .where(eq(accounts.id, PRIME_ACCOUNT_ID));
+  };
+  try {
+    await db.insert(subscriptionPlans).values({ code: "e2e-pannello", label: "Piano del pannello", monthlyPriceEur: "10.00" });
+    await reset();
+
+    await openPanel(page);
+    await page.locator('.rail a[data-nav="conti"]').click();
+    await expect(page.locator('section.page[data-page="conti"]')).toBeVisible();
+
+    const offer = page.getByTestId("costs-trial");
+    await expect(offer).toBeVisible();
+    await expect(page.getByTestId("costs-trial-days")).toHaveText("30");
+    await expect(page.getByTestId("costs-trial-plan").locator("option")).toHaveText(["— quale piano? —", "Piano del pannello"]);
+    // il prezzo non compare: è dell'operatore, e lo dice la pagina di chi incassa
+    await expect(offer).not.toContainText("10.00");
+
+    // senza piano non parte; con la conferma rifiutata nemmeno
+    await page.getByTestId("costs-trial-open").click();
+    await expect(page.locator("#costs-settings-msg")).toContainText("Prima scegli il piano");
+    await page.getByTestId("costs-trial-plan").selectOption("e2e-pannello");
+    page.once("dialog", (dialog) => void dialog.dismiss());
+    await page.getByTestId("costs-trial-open").click();
+    const [untouched] = await db.select().from(accounts).where(eq(accounts.id, PRIME_ACCOUNT_ID));
+    expect(untouched?.subscriptionStatus).toBe("none");
+
+    // la conferma accettata: la prova si apre, senza carta e senza un solo evento di pagamento
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByTestId("costs-trial-open").click();
+    await expect(page.locator("#costs-settings-msg")).toContainText("Prova aperta, senza carta");
+    await expect(page.getByTestId("costs-lifecycle")).toContainText("Prova senza carta: restano 30 giorni");
+    await expect(offer).toBeHidden();
+    const [opened] = await db.select().from(accounts).where(eq(accounts.id, PRIME_ACCOUNT_ID));
+    expect(opened).toMatchObject({ subscriptionStatus: "trial", subscriptionPlan: "e2e-pannello" });
+    expect(opened?.firstPaidAt).toBeNull();
+  } finally {
+    await reset();
+    await db.delete(subscriptionPlans).where(eq(subscriptionPlans.code, "e2e-pannello"));
+    await db.$client.end();
+  }
 });

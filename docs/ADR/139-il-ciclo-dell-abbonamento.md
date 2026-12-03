@@ -70,3 +70,5 @@ Il proprietario ha detto di usare, per ciò che mancava, **i valori raccomandati
 3. **Il fornitore dei pagamenti**: Stripe dietro un'interfaccia sottile — **raccomandato, non costruito**: servono le chiavi di prova e non ci sono. Cambiare fornitore non cambia niente di quanto sopra (gli eventi sono neutri).
 4. **Recesso e rinnovo**: il meccanismo è quello descritto (14 giorni, rinnovo detto 7 giorni prima), con valori in configurazione; **il testo** è la bozza `docs/BOZZA_TERMINI_ABBONAMENTO.md`, per il revisore, non pubblicata. L'interruttore resta **spento**.
 5. **Sospesa dopo la prova**: lo stato resta amministrativo; cosa consegua per i dati lo decide il revisore (domanda 3 della bozza).
+
+**Il gesto «Apri la prova» c'è anche in `/admin`** (pagina «I conti»): stesse regole del muso — una volta, da «nessuno», con un piano attivo scelto per nome senza prezzo — con una conferma invece della parola scritta, perché il pannello è già dietro l'accesso dell'amministratore.

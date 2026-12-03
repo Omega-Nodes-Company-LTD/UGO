@@ -2,6 +2,7 @@ import { createContext, Script } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { ADMIN_SCRIPT } from "./script.js";
 import { COSTS_JS } from "./script/costs.js";
+import { LIFECYCLE_JS } from "./script/lifecycle.js";
 
 /**
  * Il riquadro «Quanto costa davvero un gosino» ESEGUITO, non solo letto (UGOMKT-7).
@@ -214,7 +215,7 @@ describe("renderCosts — abbonamento, budget del mese e avviso", () => {
 });
 
 /** ADR-139: il ciclo dell'abbonamento in parole, con la VERA `escape` del pannello. */
-function loadLifecycleRender(): (lifecycle: unknown) => string {
+function loadLifecycleFns(): { renderLifecycle: (lc: unknown) => string; canOpenTrial: (lc: unknown) => boolean } {
   const escapeSource = /function escape\(value\) \{[\s\S]*?\n\}/.exec(ADMIN_SCRIPT)?.[0];
   expect(escapeSource, "escape() del pannello è sparita o è stata rinominata").toBeDefined();
   const context = createContext({
@@ -224,15 +225,17 @@ function loadLifecycleRender(): (lifecycle: unknown) => string {
     section: () => undefined,
     call: () => undefined,
   });
-  return new Script(`${escapeSource ?? ""}\n${COSTS_JS}\n; renderLifecycle`).runInContext(context) as (
-    lifecycle: unknown,
-  ) => string;
+  return new Script(`${escapeSource ?? ""}\n${LIFECYCLE_JS}\n; ({ renderLifecycle, canOpenTrial })`).runInContext(context) as {
+    renderLifecycle: (lc: unknown) => string;
+    canOpenTrial: (lc: unknown) => boolean;
+  };
 }
 
 describe("il ciclo dell'abbonamento nel pannello (ADR-139)", () => {
-  const render = loadLifecycleRender();
+  const { renderLifecycle: render, canOpenTrial } = loadLifecycleFns();
   const base = {
     status: "none",
+    trialStartedAt: null,
     trialDaysLeft: null,
     trialEndsAt: null,
     renewsOn: null,
@@ -267,5 +270,11 @@ describe("il ciclo dell'abbonamento nel pannello (ADR-139)", () => {
   it("il recesso: fino a quando si può, e dopo averlo fatto chi rimborsa", () => {
     expect(render({ ...base, status: "active", withdrawalEndsAt: "2026-12-20T10:00:00Z" })).toContain("Recesso possibile fino al");
     expect(render({ ...base, status: "cancelled", withdrawnAt: "2026-12-05T10:00:00Z" })).toContain("il rimborso lo fa chi incassa");
+  });
+
+  it("la prova si offre solo a chi non ha mai avuto niente: da «nessuno» e mai aperta", () => {
+    expect(canOpenTrial(base)).toBe(true);
+    expect(canOpenTrial({ ...base, trialStartedAt: "2026-11-01T10:00:00.000Z" })).toBe(false);
+    for (const status of ["trial", "active", "suspended", "cancelled"]) expect(canOpenTrial({ ...base, status }), status).toBe(false);
   });
 });

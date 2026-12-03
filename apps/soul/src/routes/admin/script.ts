@@ -8,6 +8,7 @@ import { CHECKINS_JS } from "./script/checkins.js";
 import { CORE_JS } from "./script/core.js";
 import { COMMERCIAL_JS } from "./script/commercial.js";
 import { COSTS_JS } from "./script/costs.js";
+import { LIFECYCLE_JS } from "./script/lifecycle.js";
 import { COUNCIL_JS } from "./script/council.js";
 import { CUSTOMERS_JS } from "./script/customers.js";
 import { DATA_JS } from "./script/data.js";
@@ -79,6 +80,7 @@ export const ADMIN_SCRIPT = [
   PEDIGREE_JS,
   PIGGYBANK_JS,
   COSTS_JS,
+  LIFECYCLE_JS,
   COMMERCIAL_JS,
   LIFE_JS,
   DIARY_JS,
