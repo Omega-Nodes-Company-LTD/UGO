@@ -71,8 +71,7 @@ l'ultimo momento in cui può guardare cosa sta consegnando»).
 - **Resta fuori, di proposito**: l'adattatore verso un fornitore (Stripe) e il webhook con firma, che richiedono chiavi di prova del fornitore (non ci sono) e
   una DPIA; il limite di richieste sulla rotta (il segreto è lungo e i rifiuti finiscono nel giornale come `denied`; si rivede col webhook, che è una superficie
   pubblica); la fase 2 (prova senza carta, rinnovo, recesso di 14 giorni), che cambia anche la regola di ADR-133 «solo l'operatore cambia lo stato».
-- **Numerazione**: l'ADR-137 e la migrazione `0066` sono della PR #125 (UGOMKT-11), non ancora unita. Questo lavoro nasce da `main` e usa 138 e `0067`: all'unione
-  della #125 la catena di istantanee di drizzle va rigenerata (due figli dello stesso genitore).
+- **Numerazione**: la PR #125 (UGOMKT-11) è unita (2026-12-03): `main` ha l'ADR-137 e la migrazione `0066`. Questo lavoro usa 138 e `0067`/`0068`, e la catena di istantanee di drizzle è stata **rigenerata** sopra la `0066` (il SQL delle due migrazioni non è cambiato).
 
 ## Decisione del proprietario (2026-12-03): il valore raccomandato, modificabile in seguito
 Una prenotazione oltre i 7 giorni ma **non ancora rilasciata** si **accetta** (§2.4, già implementato): l'incasso è già avvenuto e il cucciolo non è tornato di nessuno. Una pratica già `annullata` si rifiuta e si segnala come da rimborsare. Se si vorrà il contrario, è una riga in `AdoptionPaymentService.settle`.

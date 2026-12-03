@@ -41,7 +41,7 @@ registrazione dello storno arriva quando il rimborso avviene davvero. [Entro qua
 Se ti riabboni dopo un recesso, i 14 giorni ricominciano (è un contratto nuovo).
 
 ### Chi vende
-[Chi è il venditore: OMEGA NODES COMPANY LIMITED (Kampala) è titolare e fornitore, confermato dal proprietario (`docs/NOTA_DECISIONE_BASE_GIURIDICA.md`, che sta nella PR #125 e non ancora su `main`).
+[Chi è il venditore: OMEGA NODES COMPANY LIMITED (Kampala) è titolare e fornitore, confermato dal proprietario (`docs/NOTA_DECISIONE_BASE_GIURIDICA.md`).
 Resta aperto: legge e foro per un consumatore nell'UE e per uno in Uganda, il rappresentante UE, la rappresentazione del prezzo e l'IVA.]
 
 ## Cosa il codice fa davvero (per non scrivere nei termini una cosa che il sistema non fa)
@@ -52,7 +52,7 @@ Resta aperto: legge e foro per un consumatore nell'UE e per uno in Uganda, il ra
   Questa riga dei termini va pubblicata **solo** quando l'addebito esiste davvero.
 - Il rimborso di un recesso è fuori dal sistema.
 
-## Domande per il revisore (da aggiungere a `docs/PACCHETTO_REVISORE.md`, E1/V4: quel file sta nella PR #125 e non ancora su `main`, quindi non l'ho toccato)
+## Domande per il revisore (aggiunte a `docs/PACCHETTO_REVISORE.md` come H1–H5, E1/V4)
 1. Il recesso di 14 giorni si applica? Se sì, con quale riferimento e per quali persone; se no, cosa si scrive al posto.
 2. Un rinnovo automatico di un abbonamento a una persona nell'UE e in Uganda: quali informazioni vanno date **prima** e in quale forma?
 3. «Sospeso» dopo la prova: i dati della casa si tengono? Per quanto? È compatibile con la minimizzazione e con il diritto all'oblio?

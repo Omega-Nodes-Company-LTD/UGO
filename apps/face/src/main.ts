@@ -20,6 +20,7 @@ import { resolveSoulUrl, soulHttpBase } from "./soulUrl.js";
 import { currentKey, installSoulKey, socketUrlWithKey, type KeyStore } from "./deviceKey.js";
 import { wireTypedLine } from "./typedLine.js";
 import { PairingScreen } from "./pairingScreen.js";
+import { rememberedCameraChoice, rememberSensesChoice, type SensesChoice } from "./sensesExplained.js";
 import { myBuildId, shouldReload } from "./version.js";
 import { DEFAULT_SENSITIVITY, SENSITIVITIES, type NoiseSensitivity } from "./noiseGate.js";
 import { CHROME_STORE_KEY, mountHudChrome, type ChromeState } from "./hudChrome.js";
@@ -108,6 +109,7 @@ const pairing = new PairingScreen({
     const clean = new URL(location.href);
     clean.searchParams.delete("login");
     clean.searchParams.delete("pair");
+    clean.searchParams.delete("enter");
     location.replace(clean.href);
   },
 });
@@ -127,7 +129,10 @@ NativeApp.addListener("appUrlOpen", ({ url }) => {
   // un guscio senza il plugin (Android, oggi) non ha link universali: niente da fare
 });
 const loginSecret = params.get("login");
+const entrySecret = params.get("enter");
 if (loginSecret !== null && loginSecret !== "") void pairing.redeem(loginSecret);
+// ADR-137: il link per chi riceve — un pulsante, e il consumo è il tocco
+else if (entrySecret !== null && entrySecret !== "") pairing.showEntry(entrySecret);
 else if (params.get("pair") !== null) pairing.show(params.get("pair") ?? undefined);
 
 // ADR-026: the body is 3D where the device can, 2D where it cannot. Nothing
@@ -1124,8 +1129,40 @@ const pointerGaze = startPointerGaze(canvas, (target) => {
   renderer.setGaze(target);
 });
 
-micButton.addEventListener("click", () => {
-  void (async () => {
+/**
+ * UGOMKT-11: prima dei due permessi del sistema si dice DOVE vanno le cose che la persona dice
+ * e mostra, e si chiede di **scegliere**: voce e fotocamera, o solo la voce (il «Ho capito» di
+ * prima non era un consenso sul volto). Il tocco sul pulsante scelto è il gesto che
+ * `getUserMedia` richiede: l'ordine dei permessi (microfono per primo) non cambia, si sposta
+ * solo il tocco. Si ricorda solo il sì alla fotocamera, per dispositivo.
+ */
+const sensesOverlay = requireElement("#senses-overlay");
+function askToExplainThenActivate(): void {
+  if (rememberedCameraChoice(keyStore) === "voice-and-camera") {
+    void activateSenses("voice-and-camera");
+    return;
+  }
+  sensesOverlay.hidden = false;
+}
+function chooseSenses(choice: SensesChoice): void {
+  rememberSensesChoice(keyStore, choice);
+  sensesOverlay.hidden = true;
+  void activateSenses(choice);
+}
+requireElement("#senses-go").addEventListener("click", () => {
+  chooseSenses("voice-and-camera");
+});
+requireElement("#senses-voice-only").addEventListener("click", () => {
+  chooseSenses("voice-only");
+});
+requireElement("#senses-cancel").addEventListener("click", () => {
+  // niente permessi, niente segno di «letta»: la spiegazione tornerà al prossimo tocco
+  sensesOverlay.hidden = true;
+});
+micButton.addEventListener("click", askToExplainThenActivate);
+
+function activateSenses(choice: SensesChoice): Promise<void> {
+  return (async () => {
     await awake.acquire();
     // il microfono PRIMA della camera, come sempre: e' l'ordine in cui il
     // gesto dell'utente vale ancora, ed e' l'unico senso che le orecchie
@@ -1139,25 +1176,31 @@ micButton.addEventListener("click", () => {
     // `startCameraGaze` ripiegava sul `FaceDetector` nativo — un'API ritirata,
     // che in ogni browser spedito fallisce: la camera non si accendeva mai e
     // le pupille seguivano il dito.
-    const locator = await openFaceLocator();
-    const camera = await startCameraGaze(
-      (target) => {
-        // `null` incluso, ed è il punto: era `if (target !== null)`, quindi
-        // uscendo dal campo le pupille restavano congelate su dove eri
-        renderer.setGaze(target);
-      },
-      (crop) => {
-        const now = performance.now();
-        if (now - lastPresenceAt > PRESENCE_COOLDOWN_MS) {
-          lastPresenceAt = now;
-          // ADR-057: il ritaglio viaggia con la presenza. Il video non esce mai
-          // dal telefono — quel che parte è un rettangolo di 112×112 già
-          // ridotto al volto, e solo se il rilevatore ha dato un rettangolo.
-          socket.send({ type: "face_seen", ...(crop !== undefined && { image: crop }) });
-        }
-      },
-      locator,
-    ).catch(() => null);
+    // «solo la voce»: la fotocamera non si apre e il rilevatore non si carica. Il sistema non
+    // chiede il permesso della camera, e nessun ritaglio del volto parte verso soul.
+    const withCamera = choice === "voice-and-camera";
+    app.dataset.camera = withCamera ? "on" : "off";
+    const locator = withCamera ? await openFaceLocator() : undefined;
+    const camera = !withCamera
+      ? null
+      : await startCameraGaze(
+          (target) => {
+            // `null` incluso, ed è il punto: era `if (target !== null)`, quindi
+            // uscendo dal campo le pupille restavano congelate su dove eri
+            renderer.setGaze(target);
+          },
+          (crop) => {
+            const now = performance.now();
+            if (now - lastPresenceAt > PRESENCE_COOLDOWN_MS) {
+              lastPresenceAt = now;
+              // ADR-057: il ritaglio viaggia con la presenza. Il video non esce mai
+              // dal telefono — quel che parte è un rettangolo di 112×112 già
+              // ridotto al volto, e solo se il rilevatore ha dato un rettangolo.
+              socket.send({ type: "face_seen", ...(crop !== undefined && { image: crop }) });
+            }
+          },
+          locator,
+        ).catch(() => null);
     if (camera !== null) {
       // due sorgenti sulle stesse pupille vuol dire che vince l'ultima che ha
       // parlato: da qui in poi decide la camera, e il dito si toglie di mezzo
@@ -1186,7 +1229,7 @@ micButton.addEventListener("click", () => {
     micButton.hidden = true;
     earsButton.hidden = false;
   })();
-});
+}
 
 earsButton.addEventListener("click", () => {
   // Si chiede al MUSO se sta ascoltando, non al riconoscitore del browser.

@@ -93,6 +93,43 @@
         </form>
         <p id="pair-status" data-testid="pair-status" role="status"></p>
       </div>
+      <!-- UGOMKT-11: cosa succede a ciò che dici e che mostri, PRIMA dei due permessi del
+           sistema, e la SCELTA se mostrare anche il volto (parere preliminare B3). Il sì alla
+           fotocamera si ricorda per dispositivo; «solo la voce» no. «Ho capito» da solo non era
+           un consenso sul volto. BOZZA di testo: non rivista da chi ha titolo legale. -->
+      <div id="senses-overlay" data-testid="senses-overlay" class="overlay" role="dialog"
+           aria-labelledby="senses-title" hidden>
+        <b id="senses-title">Prima di accendere i sensi</b>
+        <p id="senses-owner">Il titolare del trattamento è OMEGA NODES COMPANY LIMITED. Per
+          chiedere o cancellare i tuoi dati: privacy@omeganodes.ai.</p>
+        <ul id="senses-list">
+          <li><strong>Microfono, per sentirti.</strong> Quello che dici diventa testo. Di norma lo fa
+            il server di UGO con un servizio esterno (OpenAI, negli USA), che su questa strada
+            <em>non</em> garantisce di non conservare l'audio; se quella strada non funziona, il
+            riconoscimento del tuo browser (su Chrome passa dai server di Google). Il testo arriva a UGO.</li>
+          <li><strong>Fotocamera, per seguirti con lo sguardo — a tua scelta.</strong> Il volto è
+            guardato sul tuo telefono, per muovere le pupille. Quando compari, un ritaglio piccolo
+            del volto va al server di UGO per capire se ti conosce; se non ti conosce, ne tiene
+            un'impronta cifrata per 30 giorni dall'ultimo passaggio. Un'immagine intera parte solo
+            quando UGO ti guarda per davvero, e va a un servizio che la descrive: UGO non la
+            salva. <strong>Se scegli «solo la voce», la fotocamera non si apre.</strong></li>
+          <li>Per fermarti: <strong>ti ascolto</strong> spegne le orecchie, <strong>Metti in
+            privacy</strong> spegne tutto. Il telefono ti chiederà il permesso, uno alla volta.</li>
+        </ul>
+        <div id="senses-actions">
+          <button id="senses-go" data-testid="senses-go" type="button">Sì, voce e fotocamera</button>
+          <button id="senses-voice-only" data-testid="senses-voice-only" type="button">Solo la voce</button>
+          <button id="senses-cancel" data-testid="senses-cancel" type="button">Non adesso</button>
+        </div>
+      </div>
+      <!-- ADR-137: chi riceve la creatura apre un link e tocca. Il tocco, non l'apertura,
+           consuma il link: le anteprime dei messaggi lo aprono da sole. -->
+      <div id="entry-overlay" data-testid="entry-overlay" class="overlay" hidden>
+        <b>Una creatura ti aspetta</b>
+        <p>Tocca per entrare: da adesso questo dispositivo è di casa.</p>
+        <button id="entry-submit" data-testid="entry-submit" type="button">Entra</button>
+        <p id="entry-status" data-testid="entry-status" role="status"></p>
+      </div>
       <div id="qr-overlay" data-testid="qr-overlay" class="overlay" hidden>
         <b>Piacere, UGO</b>
         <p>Inquadra per i contatti.</p>

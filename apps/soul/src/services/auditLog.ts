@@ -122,6 +122,10 @@ export const AUDIT_VERBS = [
   "subscription_withdrawn",
   /** ADR-139: un evento di pagamento dell'incassatore applicato: la casa e l'esito, mai importo, riferimento o id dell'evento */
   "subscription_event",
+  /** ADR-137: un link d'ingresso emesso dal pannello — mai il segreto */
+  "entry_link_issued",
+  /** ADR-137: un dispositivo entrato col link — l'id della chiave nata */
+  "entry_link_redeemed",
   /** ADR-132: l'anima di una creatura esportata in un archivio .ugosoul — mai la frase, mai il contenuto */
   "soul_export",
   /** ADR-132: un archivio .ugosoul caricato in questa installazione — l'id della casa, mai il contenuto */

@@ -1,8 +1,8 @@
 ---
 title: "UGO — Stato del progetto"
 description: "Fotografia dello stato corrente: cosa è fatto, cosa manca, decisioni prese e prossimo passo operativo. Aggiornato a fine di ogni task."
-version: "0.90.0"
-last_updated: "2026-11-23"
+version: "0.91.0"
+last_updated: "2026-11-27"
 author: "Senior Principal Engineer & Privacy Officer"
 ---
 
@@ -3331,6 +3331,216 @@ notarizzazione. L'icona è provvisoria (`icons/icon.png`): va sostituita e rigen
 - **MKT-10.10, 2026-11-23 — accettazione: PARTE TECNICA FATTA, PROVA CON UNA PERSONA NON FATTA.** `docs/UAT_A_CASA_TUA.md`: protocollo (regole, preparazione, 5 consegne, 10 misure con criteri, rapporto) e le evidenze raccolte sul kit vero: `start.ps1` da zero → contenitori healthy → `/setup` attraverso la porta pubblicata → runtime con `/health` ok → processo non-root (uid 1000), segreti 0600 → riavvio senza nuovo setup → `ugo.ps1 backup`/`restore` con soul acceso/`update` → ok. **Non provato**: macOS, Linux, Docker assente, ricerca nei ricordi e chat con la chiave OpenRouter vera, memoria/CPU reali (i requisiti di ADR-132 §3 restano ipotesi), e soprattutto **la persona non tecnica**: senza di lei 10.10 non è chiusa e UGOMKT-10 non è completo.
 - **Giro regola 12 (10.10)**: BO — `.dockerignore` e prova del kit; `/admin` e FE non toccati.
 
+## 6-octoctogies. I primi cinque minuti (UGOMKT-11): in corso, criterio NON chiuso
+
+Branch `feat/UGOMKT-11-primi-cinque-minuti-telefono-come-casa-d`, PR #125 **in bozza**. Criterio (Product lens): spec dei
+primi 5 minuti, provata con 5 persone esterne, e il giorno dopo la creatura cita spontaneamente qualcosa della prima
+conversazione. **Non è chiuso**: la spec è **approvata dal proprietario (2026-11-29**: A1–E1, copione, lettura di D1) ma le
+**sessioni con persone esterne non sono state fatte** (quindi nessun tempo umano misurato) e le pagine legali non sono riviste.
+
+- **Decisioni chiuse, 2026-11-26** (`PRIMI_CINQUE_MINUTI.md` §2, `COPIONE_PRIMO_INCONTRO.md`): **A1** i cinque minuti cominciano dal
+  primo tocco sul telefono con la creatura già consegnata; **B1** il pagamento sta fuori; **C1** deploy ospitato (il kit «a casa
+  tua» non ha `jobs`, quindi non può passare il criterio del giorno dopo); **D1** il telefono è il corpo, di default, senza guscio
+  — **lettura mia** del titolo del compito, alternativa scartata scritta; **E1** la creatura conduce; copione: formula **V3**,
+  saluto **alla connessione** (la mia proposta era ai sensi), **silenzio** se la persona tace.
+- **Documenti**: `MISURA_PRIMO_INCONTRO.md` (il percorso di oggi, 10 passaggi di mano, solo la parte macchina misurata: < 1,5 s),
+  `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md` v0.5.0 (mai usata), `PRIMI_CINQUE_MINUTI.md` v0.6.0 (approvata 2026-11-29), `COPIONE_PRIMO_INCONTRO.md`
+  v0.4.0 (approvato 2026-11-29; resta aperto il congedo). **2026-11-28**: la spec è **completa nel contenuto** (§4 riallineato al saluto alla connessione e a ciò che è
+  fatto, §6 con la sonda, §8 con lo stato dei sei lavori, nuovo §10 su cosa separa la bozza dall'approvazione); **resta bozza non
+  approvata**. Trovato leggendo `apps/face`: la riga «scrivigli…» manda il testo **senza passare dal cancello del nome**, quindi è
+  un'uscita dal rischio dei 60 s; non so se la persona la trova. La spiegazione dei permessi **non esiste** (`micReason.ts` spiega
+  solo i permessi falliti).
+- **Codice 1 — il sogno** (`ops/jobs/src/ugo_jobs/reflect.py`): i desideri si scrivono come frasi da dire a voce, perché
+  `speakDesire` le pronuncia alla lettera (9 su 15 erano istruzioni a sé stesso). Sonda `test_first_conversation_probe.py`: su
+  5 sogni, desideri e ricordi citano un fatto 5/5; desideri in forma di domanda 6/15 → 14/14. **Cambia come il sogno scrive i
+  desideri in ogni casa.** Gli altri scrittori (`anniversaries`, `feeds`, `recap`, volto sconosciuto) restano imperativi.
+- **Codice 2 — il saluto** (`apps/soul/src/services/firstMeeting.ts`, `FaceGateway.greetFirstMeeting`, `routes/faceWs.ts`):
+  alla prima connessione di una creatura **senza alcun messaggio**, subito dopo `whoami`, una frase fissa (zero token, senza
+  chiave). Una volta sola per creatura: evento `first_meeting` + lock consultivo Postgres, **nessuna migrazione**. **Interruttore
+  `UGO_FIRST_MEETING`, default `on`** (`.env.example`).
+- **Codice 3 — la regola del primo scambio** (`FIRST_EXCHANGE_RULE`, `isFirstExchange`, `buildDynamicSystem` esportata):
+  una riga nel blocco **dinamico** del prompt (regola 2: il primo messaggio di sistema non cambia), solo in casa e a storico
+  vuoto «per sempre» (non la finestra di 12 ore).
+- **Prove**: 22 unit sul saluto e sulle frasi che non si dicono (`makesAPromise`), 7 sulla forma del prompt; su Postgres vero 9
+  (una volta sola, dieci connessioni insieme, chi ha già una storia) e 3 sul socket WebSocket vero; **mutazioni**: senza il lock
+  3 saluti invece di 1, senza il cablaggio il saluto non arriva. CI run `45888322888`: 7/7 (il primo tentativo di `integration`
+  era caduto per un timeout del fornitore su `memoryBench`, `packages/memory` non toccato; rilanciato il solo job).
+- **Sonda sul modello vero** (`firstExchangeProbe.integration.test.ts`, tre esecuzioni, 5 persone, con controllo senza regola):
+  **promesse di ricordare: 0** (il «1» del secondo giro era un falso positivo di `makesAPromise` su «non dimenticarti di
+  riposare», corretto); nome 15/15 in entrambi i gruppi; dettaglio regola 15/15 contro controllo 12/15 → **nessuna differenza
+  affidabile**. Il pavimento è «zero promesse», nome ≥ 3/5 e una domanda al massimo ≥ 4/5; **«entro due frasi» si misura e non si
+  asserisce**. A occhio, con la regola la creatura fa una domanda vera in 13 casi su 15; il controllo è visibile solo nell'ultimo
+  giro (1 su 5, retorica): **non misurato**.
+- **Problemi noti, non risolti**: le risposte superano le due frasi quasi sempre, **anche senza la regola** (difetto esistente);
+  il modello inventa percezioni («un profumo di vernice che mi fa starnutire»); congedi vaghi («a presto»); la finestra di 60 s del
+  cancello del nome può chiudersi prima che la persona dia i sensi (saluto alla connessione); il saluto è una volta sola: dal
+  browser alla Home potrebbe non ripetersi; più creature appena consegnate nello stesso socket parlerebbero insieme (non gestito,
+  non provato); `_day_window` in `reflect.py` usa il giorno UTC e non il fuso della casa (letto, non provato).
+- **Test instabile noto: `apps/soul/tests/integration/chatGroup.integration.test.ts`** («sull'API lo scoping per persona di ADR-032
+  non si è mosso»). Dipende dalla risposta del **modello vero**: cerca la parola «faccenda» in una risposta che deve riprendere un
+  messaggio già in storia. Due fallimenti in CI, **nessuno legato al codice**: il primo giro di `integration` su UGOMKT-10
+  (PR #123) e il primo tentativo della run `45900015099` (commit `ecc0f27`, solo documentazione), dove il modello ha risposto
+  recitando la prima riga del proprio prompt di identità («sei un gosino: un'unità gosiniana operativa…»). Rilanciato il solo
+  job, è passato. **Non so quanto spesso succeda** (due casi non fanno una frequenza) **né ho una correzione**: se rosso, si
+  rilancia il job; se diventa frequente va guardato il test, non ignorato. Non c'entra con la regola del primo scambio: il
+  test inserisce una storia, quindi `isFirstExchange` è falso.
+- **Non fatto**: le 5 sessioni con persone esterne; l'emissione di un link di ingresso per chi riceve (il codice di
+  abbinamento lo emette un amministratore già dentro); la verifica del percorso web del telefono e l'aggiornamento di
+  `primo-avvio.md` (parla ancora di Tailscale, ADR-127 ha messo soul sul web); la spiegazione dei permessi; la spec della vetrina
+  per l'acquirente; le pagine legali; come suona il saluto
+  detto dal TTS del telefono; la tenuta della finestra di 60 s con una persona vera.
+- **2026-11-28, i lavori aperti della spec §8**: **(2) fatto** — `primo-avvio.md` riscritta nella sezione «Collegare il telefono»
+  (v0.91.0): `https://` → «Fammi entrare» → codice → **Entra**, Tailscale solo se il server sta nella rete di casa; rimanda a
+  `entrare-da-fuori-casa.md`. Ricavata da `routes/deviceAccess.ts`, ADR-127 e `apps/face/index.html`, **non provata su un telefono**; le
+  sezioni «Installarlo come app» e quelle sotto **non sono state riverificate** (restano come erano). **(1) progettato, non costruito**
+  — `docs/ADR/137-il-link-d-ingresso-monouso.md`, **ACCETTATA 2026-11-29** e **costruita**: link monouso da `member`, consumato con un
+  tocco e non con l'apertura (le anteprime brucerebbero un GET), 24 h (default di lavoro, non una misura). **(4) spiegazione dei
+  permessi e (5) spec della vetrina: non fatti** (il testo dei permessi è delicato sul piano legale; la vetrina vuole decisioni di
+  prodotto).
+- **Il link d'ingresso (UGOMKT-11, lavoro 1, ADR-137), costruito 2026-11-29.** **BO**: migrazione `0066_il-link-d-ingresso` (tabella
+  `entry_links`, via drizzle-kit, solo hash), `services/entryLink.ts`, `POST /v1/entry-links` (`requireAdmin`, 501 senza
+  `UGO_PUBLIC_URL`), `POST /v1/entry-links/redeem` (aperta: `needsToken`, con test), `GET /enter/:secret` (redirect a `/?enter=`, **non
+  consuma**), AASA con `/enter/*`, due verbi d'audit (`entry_link_issued`, `entry_link_redeemed`, mai il segreto), tabella fra le
+  credenziali esportate-ma-omesse (`policyTables`, `exportCoverage`). **`/admin`**: pulsante «Genera un link per chi riceve» accanto a
+  «Genera un codice» (via `call()`, id nel markup; `script.test.ts` verde). **FE**: schermata `#entry-overlay` («Una creatura ti
+  aspetta» + «Entra»), `PairingScreen.showEntry/enter`, `deepLinks` con `enter`; il primo 401 non la copre con «Fammi entrare»; se la
+  rete manca lo dice invece di restare su «Un attimo…». **Cambia `apps/face`: serve ricostruire il bundle di soul (`pnpm build`), e
+  redeploy di soul con la migrazione.** Prove: 9 integrazione su Postgres vero (`entryLink.integration.test.ts`: solo l'amministratore
+  emette, hash e non segreto, **aprire non consuma**, il tocco dà `member` e il link si brucia, **dieci tocchi insieme: entra uno**,
+  scaduto/sconosciuto/già usato rispondono uguale, revoca, 429 al sesto, giornale senza segreto); **mutazione**: con il `GET` che
+  consuma, il test «aprire non consuma» cade. Unit: `webSecurity` (+`/v1/entry-links` chiusa, `/v1/entry-links/redeem` aperta, AASA),
+  `deepLinks`. `tsc`/`eslint` puliti su soul e face; `soul` 700+ test unit verdi tranne i 3 già noti di Windows. **E2E**:
+  `apps/face/tests/e2e/entry.e2e.spec.ts` (2 test, browser vero contro soul vero) **in locale non è mai passato per intero** (il solo
+  test «scaduto» una volta; il resto è caduto per i timeout del Postgres del container, `CONNECT_TIMEOUT`, anche nelle query del
+  test); **in CI è passato**: PR #125, commit `deb526b`, 7 controlli su 7 verdi, job e2e «39 passed». Il log non elenca i test per
+  nome: che i 2 dell'ingresso ci siano è **dedotto dal conteggio** (36 test nelle spec del muso + altri 3 di un secondo giro), non
+  letto riga per riga. **Non provato**: l'app iOS col link universale; come il link arriva a chi
+  riceve (oggi lo copia un amministratore dal pannello). **Giro regola 12**: BO, `/admin` e FE toccati, vedi sopra.
+- **La spiegazione dei permessi (UGOMKT-11, lavoro 4), costruita 2026-11-29.** Prima di «Attiva sensi», una volta per dispositivo
+  (`localStorage`, chiave `ugo-senses-explained`), compare «Prima di accendere i sensi»: microfono (il testo diventa testo, di norma dal
+  server di UGO con un servizio esterno, altrimenti dal browser: su Chrome Google), fotocamera (volto guardato sul telefono; un ritaglio
+  piccolo può andare al server per riconoscerti, un'impronta cifrata se non ti conosce; un'immagine intera solo quando UGO ti guarda,
+  non salvata), come fermarsi. «Ho capito, attiva» è il gesto per i permessi: l'ordine non cambia (microfono prima); «Non adesso» non
+  apre niente. **BO**: nessuno. **`/admin`**: non toccato (nessun dato ha cambiato forma). **FE**: `index.html`, `hud.css`, `main.ts`,
+  `sensesExplained.ts` — **serve ricostruire il bundle di soul**. Prove: 4 unit sulla memoria (187 test del muso verdi, `tsc` e `eslint`
+  puliti); l'e2e `senses.e2e.spec.ts` (2 test) **in CI è verde**: il job e2e di PR #125 (run 46250675645, 2026-11-29) riporta **41 passed**
+  (39 + i 2 di senses), 0 falliti; il conteggio è letto dal log, non i nomi dei singoli test. In locale non l'ho mai visto girare (soul non diventava sano in tempo).
+  **Il testo è una bozza che nessuno con titolo legale ha riletto**, e dice cosa fanno i sensi, non cosa si conserva (rimanda
+  all'informativa, che ha ancora i segnaposto `[ indirizzo ]` e `[ email ]`). **Trovato scrivendola, da vedere con chi ha titolo**:
+  (1) `primo-avvio.md` diceva che il default era il riconoscimento di Google e `?stt=locale` un'opzione: **era il contrario** dal
+  ADR-109 (default: dettatura sul server → OpenAI via OpenRouter; Google solo come ripiego); corretto il riquadro, la sottosezione
+  «Misurare le orecchie» **resta com'era e ormai è vecchia**; (2) per ADR-057 un volto sconosciuto si conserva come impronta cifrata
+  *senza* che la persona abbia dato un consenso, mentre l'informativa lo prevede «se li insegni»: **non ho deciso io cosa sia giusto**,
+  ho scritto nella schermata ciò che il codice fa.
+- **Revisione legale (2026-11-29)**: **non fatta** — serve chi ha titolo. Preparato `docs/REVISIONE_LEGALE_PRIMO_INCONTRO.md` v0.1.0:
+  cosa rileggere, sei divergenze pagine↔codice (impronte di sconosciuti senza consenso, «un solo utente» contro il link d'ingresso,
+  link assente dalla tabella dei tempi, minore non registrato, dettatura senza «nessuna conservazione», immagini intere), il testo dei
+  permessi parola per parola, le domande e una tabella d'esito vuota. Nessuna pagina legale è stata modificata; i segnaposto del
+  titolare restano e li deve dare il proprietario.
+- **Sblocco delle sessioni (2026-11-29)**: i tre ostacoli restano **aperti** e sono di persone, non di codice (titolare: cinque dati
+  mancanti; revisore: nessuno incaricato; conduttore e cinque partecipanti: nessuno). Preparato `docs/SBLOCCO_PRIMO_INCONTRO.md` v0.1.0:
+  per ognuno chi decide, il materiale pronto (scheda dati da compilare, messaggio al revisore, profilo del conduttore, criteri e tabella
+  dei partecipanti P1–P5, proposta di oblio a fine prova) e quando è chiuso. Nessun nome o dato inventato.
+- **Dati del titolare (2026-11-29)**: compilati dal proprietario — OMEGA NODES COMPANY LIMITED, sede a Kampala (Uganda, P.O. Box a
+  Luweero), privacy@omeganodes.ai e info@omeganodes.ai — in `informativa-privacy.md` v1.1.1 e `termini-d-uso.md` v1.0.1. **Titolare e
+  fornitore sono la stessa società** (confermato dal proprietario: l'assunzione che avevo fatto era giusta). Foro: **Kampala**, indicato dal proprietario (termini v1.0.2): nessun segnaposto resta nelle due pagine. Aggiunte al fascicolo tre domande per il
+  revisore che nascono da questi dati (rappresentante UE art. 27, «Legge italiana» per una società ugandese, P.O. Box come sede).
+- **Parere preliminare (2026-11-29)**: la revisione legale **resta non fatta** (serve chi ha titolo). Scritto
+  `docs/PARERE_PRELIMINARE_PRIMO_INCONTRO.md` v0.1.0 da chi non è avvocato: giudizio «le sessioni non dovrebbero partire con le
+  pagine di oggi», tre blocchi (impronta di sconosciuti senza consenso; titolare in Uganda: rappresentante UE e trasferimenti;
+  la schermata dei permessi non è un consenso e informa poco), nove correzioni, condizioni per le sessioni e una scheda di
+  consenso del partecipante in bozza. Riferimenti normativi a memoria, tutti `[NON VERIFICATO]`. Nessuna pagina modificata.
+- **Criterio 2, la scheda (2026-11-29)**: `SCHEDA_OSSERVAZIONE_PRIMO_INCONTRO.md` v0.6.0 allineata al costruito (link d'ingresso, copione
+  che esiste, spiegazione dei permessi come passo 3c, riga *camera*) e con i **cancelli** davanti a tutto (§0): revisione firmata,
+  consenso, maggiorenne, conduttore, prova a secco del buttare la creatura. **Correzione a me stesso**: avevo scritto che «dimentica»
+  bastasse a fine prova; `ForgetService` cancella un *essere* e le impronte ignote, **non** i messaggi di chi ha solo parlato con la
+  creatura, quindi la regola è una creatura di prova per persona e la prova a secco va fatta **prima** di promettere «cancelliamo tutto».
+- **Nota di decisione su base giuridica, titolare per l'UE, legge e foro (2026-11-30)** — `docs/NOTA_DECISIONE_BASE_GIURIDICA.md` v0.4.0. Tre decisioni
+  del proprietario per ridurre le domande al revisore: (1) chi risponde verso l'UE: titolare resta la società ugandese; **DECISIONE DEL PROPRIETARIO 2026-11-30: rappresentante art. 27 = il titolare della ditta
+  Omega Nodes Italia (la stessa persona), contro la mia raccomandazione di un servizio esterno**, da confermare dal revisore (conflitto: è anche
+  amministratore del titolare). Mancano: mandato scritto, dati della ditta, indicazione nell'informativa (non scritta);
+  Italia come titolare sposterebbe il rischio biometrico su una persona fisica e non toglierebbe il trasferimento verso l'Uganda; (2) impronta del volto solo
+  dopo un «sì» esplicito (cambia ADR-057, non costruito); (3) legge e foro per sede dell'utente (UE: italiana; Uganda: ugandese/Kampala). Fatti dal
+  proprietario: Omega Nodes Italia è una **ditta individuale** «sorella» della società ugandese (il suo titolare è anche amministratore della società ugandese ed è **la stessa persona del «proprietario»** del progetto; se sia anche socio della società ugandese: non so; nessuna società italiana con patrimonio proprio a cui spostare il rischio); i cinque partecipanti
+  sono **3 in Italia e 2 in Uganda**. **Non un parere legale**, articoli a memoria. Nessuna pagina legale e nessun codice modificati.
+- **Fase 1 del piano di chiusura UGOMKT-11 (2026-11-30), bozze scritte, NIENTE provato** — `docs/PACCHETTO_REVISORE.md` (indice in ordine di lettura e UNA lista
+  numerata di domande A1–G3, con cosa blocca le sessioni e cosa la distribuzione); `docs/DPIA_BOZZA_PRIMO_INCONTRO.md` (DPIA art. 35 in bozza, nove rischi R1–R9
+  qualitativi, e registro art. 30 in appendice: il mandato obbliga a darne copia al rappresentante e non esisteva); `docs/PROCEDURA_SCARTO_CASA_DI_PROVA.md` (due
+  strade, raccomandata: buttare l'istanza di prova intera; prova a secco da fare su un server di prova, **non eseguita**: mi mancano un server e i permessi).
+  **Verifica del deploy ospitato NON fatta**: nell'elenco della PaaS di HQ non c'è un progetto UGO, quindi non so dove sia né a quale versione. Mancano i dati della
+  ditta e della società ugandese per completare il mandato (v0.2). Ripreso il piano approvato; commit non ancora fatto.
+- **Bozza di mandato del rappresentante UE (2026-11-30)** — `docs/BOZZA_MANDATO_RAPPRESENTANTE_UE.md` **v0.2.0-bozza (2026-12-01)**, segnaposto codificati D1–D16 in una scheda da compilare, nuovo art. 3.4 (sessioni di prova, domanda G3), 5.2(a) che rimanda alla bozza di registro, nuovo art. 13 (lingua): dalla società ugandese alla ditta Omega
+  Italia (art. 27), come da decisione del proprietario. **Non firmabile**: restano segnaposto (ragione sociale, indirizzo, partita IVA, dati di registrazione
+  dell'Ltd, compenso, termini), e due domande al revisore PRIMA della firma: il **conflitto** (la stessa persona firma per titolare e rappresentante) e il
+  **rischio personale** (ditta senza personalità separata). Le clausole su manleva (6) e indipendenza (7) sono marcate fragili. Non regola i trasferimenti
+  verso l'Uganda (capo V). **Informativa NON modificata**: il testo sul rappresentante è in appendice, non inserito.
+- **Spec della vetrina per l'acquirente: BOZZA (2026-11-30)** — `docs/SPEC_VETRINA_ACQUIRENTE.md` v0.1.0-bozza (lavoro 5 di PRIMI_CINQUE_MINUTI §8). Letto il
+  codice: le rotte pubbliche ci sono (ADR-083/084), **per chi compra non c'è nessuna schermata**; `prenota` chiede solo nome e slug della casa, quindi
+  **l'acquirente non ha un recapito** e l'allevamento non può dirgli come pagare; il token torna una volta sola, un recupero **non l'ho trovato**.
+  Cinque scelte V1–V5 con raccomandazione, **nessuna chiusa, nessuna schermata costruita**; V4 (chi vende, recesso, IVA, accettazione dei termini)
+  dipende da NOTA_DECISIONE_BASE_GIURIDICA e dal revisore. **Tempo obiettivo (§7.2): NON fissato**, per spec dipende dalle prime due sessioni; scritta
+  solo la **regola** (una misura, numero dopo la sessione 2 e prima della 3, poi immutabile; raccomandato valutarlo sulle sessioni 3–5 «su 3 persone»).
+- **Misura del sogno, ESEGUITA: 20/20 (2026-11-30)** — run 46365744891 (etichetta `measure-dream` su PR #125): 20 giri su 20 con ≥1 ricordo e ≥1 desiderio,
+  0 JSON non validi, 0 tipi rifiutati. Tasso di perdita **sotto ~15%** (95%, regola del tre), non zero. Ipotesi «tipi in italiano» **non sostenuta**;
+  causa dei due fallimenti in CI **ignota**. **Nessun cambio al comportamento del sogno**. Costo della misura non letto dal registro. Per una stima
+  più stretta servono più giri (tetto 40) o i contatori al prossimo fallimento reale. Il testo qui sotto è la preparazione, prima dell'esecuzione.
+- **Misura del sogno, preparazione (2026-11-30)** — `ops/jobs/tests/measure_reflect.py` + `.github/workflows/measure-dream.yml`. Gira
+  `run_reflect` N volte (1–40, tetto duro nel test) col modello vero sullo stesso giorno sintetico e classifica ogni giro: ok / zero ricordi
+  (non proposti vs scartati da noi) / zero desideri / JSON non valido / altro errore. Non è raccolto da `pytest` (il nome non comincia per `test_`)
+  e il workflow parte solo a richiesta (`workflow_dispatch`, o etichetta `measure-dream` sulla PR): **costa denaro su OpenRouter**, mai su push.
+  Logica di classificazione provata in locale (6 test unit); il giro col modello vero **non è mai stato eseguito**. Limiti: un solo giorno
+  sintetico, solo il passo `reflect` (non il sogno intero): dice se il problema esiste, non quanto pesa in una casa vera. `workflow_dispatch`
+  da interfaccia richiede il file sul ramo di default; l'etichetta funziona dal ramo della PR.
+- **Il sogno dice perché scrive zero (2026-11-29)** — `ops/jobs`. Due fallimenti intermittenti nel job `jobs` con il modello vero (JSON non valido per
+  `ReflectionOutput`; poi `memories: 0` con il diario scritto). Leggendo `reflect.py`: i ricordi con un `kind` fuori da
+  `fact|preference|episode|insight` **si scartavano in silenzio**, e il prompt è in italiano: **ipotesi** (non provata) che un `episodio` o un
+  `fatto` li faccia sparire tutti; i desideri vuoti, per UGOMKT-11, sono più gravi (senza desideri la creatura il giorno dopo non cita niente).
+  **Fatto, solo visibilità:** `split_memories` (funzione pura) e il report del sogno ora portano `memories_offered`, `memories_wrong_kind`,
+  `memories_over_cap`, `rejected_kinds` (solo etichette di forma `[a-z_]{1,20}`, mai testi; altrimenti «altro») e `desires_offered`; il test del sogno
+  stampa il report intero se fallisce. 7 test unit nuovi (verdi in locale, mutazione provata); `test_dream` col modello vero **solo in CI**.
+  **Non cambiato il comportamento**: niente alias italiani, nessuna soglia sui desideri. Prima misurare, poi decidere. **Non misurato** quante
+  volte il sogno produce zero: serve la chiave OpenRouter, che in locale non c'è.
+- **Correzioni di testo alle pagine legali (2026-11-29)**: informativa v1.2.0 e termini v1.0.3 allineati al comportamento: proprietario della
+  casa al posto di «titolare della casa»; non più «un solo utente» (link d'ingresso e dispositivi abbinati); sezione «Chi passa da casa»
+  (impronte di volti sconosciuti: 30 giorni, senza nome, **senza consenso**; minori non indicati; avviso su ciò che si dice a voce); righe
+  nelle tabelle dati e tempi per link d'ingresso e impronte; i termini dicono che UGO è un'IA anche quando saluta per primo; la schermata
+  dice «UGO non la salva» per le immagini intere (non parla più per il fornitore). **Non risolte, spettano al revisore:** base giuridica
+  delle impronte di sconosciuti (dichiararla non la dà), rappresentante UE e trasferimento verso l'Uganda, P.O. Box, legge/foro, DPIA.
+  **Cambiare il comportamento di ADR-057 resta una decisione del proprietario.** Bundle del muso da ricostruire (testo dell'`index.html`).
+- **Prova a secco del buttare la creatura di prova (2026-11-29)**: `apps/soul/tests/integration/discardTestCreature.integration.test.ts`, Postgres vero,
+  3 test verdi in locale (**in CI da vedere**; eslint pulito; mutazione provata: spazzare solo per `gosino_id` lo rompe). **Trovato:**
+  `unknown_prints` è per **casa** (`account_id`), non per creatura: il volto di chi è passato sopravvive a un «butto la creatura»; l'unità
+  è la **casa di prova**, e si spazza ogni tabella con `gosino_id` o `account_id`, scoperte da `information_schema`, con i tentativi
+  che le chiavi esterne richiedono. **Nessun codice di produzione** (regola 14: nessuna rotta, nessun comando): la procedura sta solo
+  nel test. **Non coperti:** bucket (audio 90 giorni, foto), backup (30 giorni), log, fornitori, tabelle senza le due colonne. Cancello 6
+  della scheda: provato sul database, **non chiuso**.
+- **La schermata dei permessi, la scelta (2026-11-29)** — parere B3. «Ho capito» non era un consenso sul volto: ora tre pulsanti, **«Sì, voce
+  e fotocamera»**, **«Solo la voce»** e **«Non adesso»**. Con «solo la voce» `activateSenses` **non apre la fotocamera né carica il
+  rilevatore** (nessun permesso della camera, nessun ritaglio verso soul; `data-camera="off"`). Si ricorda **solo il sì** (chiave
+  `ugo-senses-choice`, valore `voice-and-camera`); «solo la voce» no, così chi ha detto no può ancora dire sì; il vecchio
+  `ugo-senses-explained` **non vale più** (quel testo non bastava). Il testo ora nomina il titolare, privacy@omeganodes.ai, i 30 giorni
+  dell'impronta e la dettatura senza «nessuna conservazione». **Giro (regola 12):** **BO** nessuno; **`/admin`** non toccato (nessun dato
+  ha cambiato forma); **FE** `index.html`, `hud.css`, `main.ts`, `sensesExplained.ts` (+ test unit 189 verdi, e2e `senses.e2e.spec.ts`
+  riscritto a 4 test, **in CI da vedere**; tsc ed eslint puliti). **Serve ricostruire il bundle di soul.** **Non fatto:** il link
+  all'informativa (soul non serve la pagina e non ho un indirizzo pubblico), e la schermata resta una bozza per il revisore. **Limite:**
+  non esiste un punto da cui cambiare idea dopo «sì»: «Metti in privacy» spegne tutto, ma la scelta salvata resta.
+- **Documentazione utente (regola 11)**: nuova `documentation/02-core-features/il-primo-incontro.md` (v0.91.0), con rimando da
+  `primo-avvio.md` e dall'indice. Ricavata dal codice, non provata da una persona. `primo-avvio.md`: aggiornato solo `last_updated`,
+  `version` resta 0.38.0 perché la pagina non è stata riverificata (Tailscale, «voce di casa»).
+- **Giro regola 12 (UGOMKT-11)**: **BO** — `apps/soul` (gateway, socket, prompt di chat, env), `ops/jobs` (prompt del sogno),
+  `.env.example`; fixture di test: `helpers/chat.ts` e `helpers/faceSocket.ts` condivisi, `faceWs.integration` riusa il secondo;
+  **`/admin`** — **toccato 2026-11-28**. Letto il codice e provato su un soul vero con Postgres vero (prova a perdere): nessuna
+  rotta né script del pannello elenca gli eventi per tipo e ogni lettore di `events` filtra per i propri tipi, quindi `first_meeting`
+  non compariva; entrava solo nel contatore «eventi» di `routes/stats.ts` e nella redazione PII di `forgetService` (payload `{}`,
+  intatto). **Lacuna chiusa**: `/v1/stats` ora porta `firstMeeting: { greeted, of, at }` (conteggi e una data, mai contenuti; ristretto
+  a un esemplare con `?gosino=`, altrimenti la casa) e `script/status.ts` mostra un tassello «primo incontro»: «non ancora» / «fatto»
+  per una creatura, «1 su N» per la casa (mai «salutato» di una casa dove ne è stata salutata una sola). Nota: `N` conta anche la
+  creatura seminata dalle migrazioni. Prova: `adminSurface.integration` (Postgres vero), 13/13; `script.test.ts` verde. **Non**
+  guardato nel browser. **FE** — `apps/face`
+  non toccato (il muso riceve `speak` sul contratto di sempre) → **nessun bundle da ricostruire**; l'e2e col browser vero è passato.
+- **Note di rilascio**: con `UGO_FIRST_MEETING=on` (default) ogni creatura senza storia parla per prima alla prima connessione;
+  `off` per spegnerlo. Cambia anche la forma dei desideri del sogno in ogni casa.
+
 ## UGOMKT-7. Il costo reale per gosino, dal `budget_ledger` (2026-12-01)
 
 **Stato: STRUMENTI FATTI E PROVATI, MISURA VERA NON FATTA.** PROGETTO §6 diceva che la stima «~1–3 €/mese con Haiku» non vale più e «va rimisurata dal `budget_ledger`»: ora ci sono il pannello, la riga di comando e il CFO per farlo, ma **nessun numero reale è ancora stato letto da un'istanza vera**, e `docs/finance/numbers.json` **non esiste**: lo scrive solo `ugo cost-report --reale`, e non lo invento.
@@ -3443,6 +3653,17 @@ Sotto `ugo_app`, una riga del giornale **attribuita a una casa** (`accountId`) s
 - **Non fatto, di proposito**: nessun alias italiano per i tipi, nessuna soglia sui desideri vuoti. La misura non ha mostrato tipi rifiutati, quindi non c'è evidenza che servano. Prima si guarda un fallimento con questi numeri, poi si decide.
 - **Giro regola 12**: BO sì (`ops/jobs` e le sue fixture); `/admin` e FE non toccati e non serviva.
 
+### UGOMKT-11: il ramo allineato a `main` dopo i merge di UGOMKT-7 (2026-12-03)
+
+Merge di `main` nel ramo (nessun rebase, nessun force push). Cosa è cambiato **solo per tenere insieme i due lavori**, senza toccare il comportamento di UGOMKT-11:
+- **Migrazione rinumerata `0063` → `0066`** (`0066_il-link-d-ingresso`): `main` ha ora `0063` (abbonamento), `0064` (listino) e `0065` (ricevute). Rigenerata con drizzle-kit sopra lo schema di `main`: il SQL è **identico** a quello vecchio (nessuna parte scritta a mano da recuperare) e la catena degli snapshot riparte da `0065`. Provata: i test di schema del database (11) e `entryLink.integration` (9) passano.
+- **ADR rinumerato `133` → `137`** (`137-il-link-d-ingresso-monouso`): l'ADR-133 di `main` è quello dell'abbonamento. Aggiornate le citazioni che parlano del link d'ingresso (codice, test, documenti di UGOMKT-11 e questa sezione); quelle sull'abbonamento restano ADR-133.
+- **Il sogno**: i due commit portati dalla #125 (`10627e5`, `ad720bd`) erano il contenuto della #127, ora su `main` in forma rivista (etichette di una lista chiusa, `memory_split.py`, `reflect_types.py`). `reflect.py` è quello di `main` **più l'unica modifica specifica di UGOMKT-11**: il prompt che chiede i desideri come frasi da dire a voce (`d802fde`). I commit duplicati restano nella storia; i loro effetti no.
+- **Override di pnpm**: tenuti in `package.json` come su `main` (con `tar` e `ws`); lo spostamento in `pnpm-workspace.yaml` della #125 (`e04f1d7`) **non è stato applicato**, per non cambiare il meccanismo degli override dentro una PR di UGOMKT-11: da fare a parte. `pnpm-lock.yaml` è quello di `main` (nessun manifest cambia): `--frozen-lockfile` e `pnpm audit --audit-level high` passano.
+- **Contratti ricontrollati**: `entry_links` è già omessa dall'export dell'anima (credenziali) e l'inventario delle colonne non è toccato (la #125 non aggiunge colonne alle sei tabelle con regole per colonna); le righe di audit del link d'ingresso non portano `accountId` (nessun buco sotto `ugo_app`); `journal.ts` non usa `fetch` diretto.
+- **Non provato in locale**: i test del sogno col modello vero (CI), la misura `measure_reflect.py` (il suo test di logica non si carica senza `boto3`, che non ho potuto installare: la compilazione e gli import dei nomi usati sono verificati), e la CI intera.
+
+
 ## Il pagamento automatico dell'adozione, fase 1 (UGOMKT-8, ADR-138)
 
 - **Fatto (nel codice, non ancora provato in CI)**: `POST /v1/adozioni/:id/pagamento` accetta anche l'**incassatore** col segreto dedicato `UGO_COLLECTOR_TOKEN` (≥ 32 caratteri, opzionale): corpo `{providerRef, amountCents, currency}` `.strict()`, importo e valuta uguali al prezzo congelato (409 altrimenti), «da concordare» → 422 (si segna a mano), lo stesso incasso è idempotente sulla stessa pratica e rifiutato su un'altra (indice unico parziale), pratica `annullata` → 409 `daRimborsare`. Il pagamento **non consegna**. A mano resta com'era, con `paid_via='manual'`.
@@ -3451,7 +3672,7 @@ Sotto `ugo_app`, una riga del giornale **attribuita a una casa** (`accountId`) s
 - **Test**: `tests/integration/adoptionPayment.integration.test.ts` (Postgres vero, server vero, 15 casi: a mano invariato, incassatore felice, replay, riuso, importo/valuta, senza prezzo, annullata, corpi sbagliati, segreto sbagliato/assente/altre rotte/altro verbo, giornale). **Non l'ho potuto eseguire in locale**: la macchina ha ~0,8 GB liberi e anche i test unit vanno fuori memoria; `tsc` e `eslint` sui file toccati sono puliti. La prova è la CI.
 - **Giro regola 12**: BO sì (sopra; `ops/jobs/tests` non scrivono su `adoptions`: da riconfermare in CI). `/admin`: «Le adozioni» mostra «a mano» / «incassatore» (nessun test del pannello aggiunto: **da fare**). FE (`apps/face`): non toccato e non serviva per la fase 1.
 - **Non fatto (resta della scheda)**: adattatore Stripe + webhook con firma (servono chiavi di prova che non ci sono), limite di richieste sulla rotta, e tutta la fase 2 (prova di 30 giorni senza carta, rinnovo, recesso di 14 giorni; dietro un flag, spenta finché il revisore non risponde su V4/E1). Rimborso di un incasso su pratica annullata: il sistema lo **segnala**, non lo fa.
-- **Numerazione**: ADR-138 e migrazione `0067` perché ADR-137/`0066` sono della PR #125 (non unita): all'unione la catena di istantanee di drizzle va rigenerata.
+- **Numerazione**: la PR #125 è unita (2026-12-03): `main` ha ADR-137 e la migrazione `0066`; ADR-138/139 e `0067`/`0068` stanno dopo, e la catena di istantanee di drizzle è stata **rigenerata** con drizzle-kit sopra la `0066` (SQL identico a prima, quattro file: i due snapshot e il giornale), con la coda RLS della `0068` rimessa a mano.
 
 ## Il ciclo dell'abbonamento, fase 2 (UGOMKT-8, ADR-139) — SPENTO di default
 
@@ -3467,6 +3688,6 @@ Sotto `ugo_app`, una riga del giornale **attribuita a una casa** (`accountId`) s
 - **Trovato in CI e corretto** (b707ed3 → fix): il primo push del muso importava il contratto dalla RADICE di `@ugo/shared`, che esporta moduli con `node:crypto`: nel browser il muso non parte (la pagina si vede, non si connette mai) e **21 test e2e su 38 sono caduti senza un solo errore di tipo o di lint**. Ora il contratto è un sottopercorso browser-safe (`@ugo/shared/subscription`, come `/face` e `/props`) e un test del muso (`sharedImports.test.ts`) vieta a ogni sorgente del muso di importare la radice. Il difetto lo vedeva solo l'e2e: la prova locale (tsc, eslint, unit) era verde.
 - **Decisioni del proprietario (2026-12-03): «per quello che manca, i valori raccomandati, modificabili in seguito»** (scritte in ADR-138 e ADR-139): i membri leggono il ciclo, solo il titolare agisce; la prova si apre scegliendo un piano di cui si vede **solo codice e nome** (`GET /v1/account/subscription/plans`, nessun prezzo) dal gesto «Apri la prova» sul muso (piano + parola «prova»); Stripe come fornitore **raccomandato ma non costruito** (mancano le chiavi di prova); una prenotazione oltre i 7 giorni non ancora rilasciata si accetta; recesso e rinnovo come da codice, con il testo in **bozza per il revisore** (`docs/BOZZA_TERMINI_ABBONAMENTO.md`, non pubblicata).
 - **Provato** (locale, Postgres vero): 30 test di `subscriptionLifecycle` (compresi quelli della scelta del piano: spento 404, 401 senza token, solo i piani attivi, nessun prezzo nella risposta); 53 test unit del muso. **E2e** nuovo nel browser vero (`subscription.e2e.spec.ts`, apertura della prova): solo in CI.
-- **Resta fuori, e perché**: l'adattatore Stripe e il webhook con firma (nessuna chiave di prova; scriverli a memoria senza poterli provare contro il fornitore violerebbe la regola 1); il testo pubblicato di recesso e rinnovo (aspetta il revisore); la rigenerazione delle istantanee di drizzle all'unione della #125; le domande della bozza vanno aggiunte a `PACCHETTO_REVISORE.md` quando la #125 è su `main`.
+- **Resta fuori, e perché**: l'adattatore Stripe e il webhook con firma (nessuna chiave di prova; scriverli a memoria senza poterli provare contro il fornitore violerebbe la regola 1); il testo pubblicato di recesso e rinnovo (aspetta il revisore); la rigenerazione delle istantanee di drizzle all'unione della #125; le domande della bozza sono state aggiunte a `PACCHETTO_REVISORE.md` (H1–H5) dopo l'unione della #125.
 - **Il gesto per aprire la prova in `/admin`** (UGOMKT-8): nella pagina «I conti», sotto il riquadro del ciclo, compare un riquadro «Puoi aprire una prova di N giorni, senza carta» **solo se si può** (stato «nessuno» e prova mai aperta) **e c'è almeno un piano attivo**: tendina dei piani (codice e nome, mai il prezzo), conferma con `confirm()`, `POST /v1/account/subscription/trial`; con la funzione spenta (404) il riquadro non compare. Il codice del ciclo è uscito da `script/costs.ts` (superava le 200 righe) in `script/lifecycle.ts`. Provato: 22 test del pannello (con la vera `escape`: `canOpenTrial`, `renderLifecycle`), `script.test.ts` (ogni id esiste nel markup, `call()` eseguita) 10/10, tutti eseguiti in locale; **e2e nel browser vero** (`admin.e2e.spec.ts`, la prova dal pannello: senza piano non parte, conferma rifiutata non apre, accettata apre; stato letto a database) **solo in CI**.
 - **Il pannello non ha una schermata per recedere o disdire**: restano del muso (token dell'account + parola scritta). Scelta, non dimenticanza: dal pannello l'operatore ha già il gesto amministrativo (`PUT /v1/account/subscription`, ADR-133).

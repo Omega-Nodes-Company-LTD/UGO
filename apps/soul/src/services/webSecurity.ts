@@ -5,7 +5,15 @@
  */
 
 /** Le sole porte senza chiave: tutto il resto di `/v1/*` vuole un token. */
-const OPEN_EXACT = new Set(["/v1/pair", "/v1/login/email", "/v1/login/redeem", "/v1/version", "/v1/vetrina"]);
+const OPEN_EXACT = new Set([
+  "/v1/pair",
+  "/v1/login/email",
+  "/v1/login/redeem",
+  // ADR-137: il tocco di chi riceve. L'EMISSIONE (`/v1/entry-links`) vuole un token
+  "/v1/entry-links/redeem",
+  "/v1/version",
+  "/v1/vetrina",
+]);
 /**
  * Prefissi che si difendono da soli: la reception col suo segreto (ADR-051),
  * il telefono col suo (C4), la vetrina che è pubblica per costruzione (ADR-097).
@@ -110,11 +118,16 @@ export function cookieValue(header: string | undefined, name: string): string | 
   return undefined;
 }
 
-/** apple-app-site-association: i link `/pair/*` e `/login/*` aprono l'app (C1). */
+/** apple-app-site-association: i link `/pair/*`, `/login/*` e `/enter/*` aprono l'app (C1, ADR-137). */
 export function appleAppSiteAssociation(appIds: readonly string[]): unknown {
   return {
     applinks: {
-      details: [{ appIDs: [...appIds], components: [{ "/": "/pair/*" }, { "/": "/login/*" }] }],
+      details: [
+        {
+          appIDs: [...appIds],
+          components: [{ "/": "/pair/*" }, { "/": "/login/*" }, { "/": "/enter/*" }],
+        },
+      ],
     },
   };
 }

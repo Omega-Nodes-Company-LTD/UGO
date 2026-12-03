@@ -465,16 +465,23 @@
       "breakpoints": true
     },
     {
+      "idx": 66,
+      "version": "7",
+      "when": 1796280962083,
+      "tag": "0066_il-link-d-ingresso",
+      "breakpoints": true
+    },
+    {
       "idx": 67,
       "version": "7",
-      "when": 1796287164394,
+      "when": 1796314684074,
       "tag": "0067_il-pagamento-dell-incassatore",
       "breakpoints": true
     },
     {
       "idx": 68,
       "version": "7",
-      "when": 1796292336393,
+      "when": 1796314706937,
       "tag": "0068_il-ciclo-dell-abbonamento",
       "breakpoints": true
     }
