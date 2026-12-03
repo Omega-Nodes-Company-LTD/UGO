@@ -276,6 +276,8 @@ mountMyData(
       confirm: requireElement("#mydata-sub-confirm") as HTMLInputElement,
       cancel: requireElement("#mydata-sub-cancel"),
       withdraw: requireElement("#mydata-sub-withdraw"),
+      plan: requireElement("#mydata-sub-plan") as HTMLSelectElement,
+      trial: requireElement("#mydata-sub-trial"),
     },
   },
   { soulHttp, kioskToken: params.get("token") ?? undefined },

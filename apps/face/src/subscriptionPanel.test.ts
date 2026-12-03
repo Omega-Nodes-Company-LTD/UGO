@@ -1,6 +1,6 @@
-import { subscriptionLifecycleSchema, type SubscriptionLifecycle } from "@ugo/shared/subscription";
+import { subscriptionLifecycleSchema, subscriptionPlansSchema, type SubscriptionLifecycle } from "@ugo/shared/subscription";
 import { describe, expect, it } from "vitest";
-import { availableActs, lifecycleLines, subscriptionRefusal, subscriptionVerdict } from "./subscriptionPanel.js";
+import { availableActs, lifecycleLines, subscriptionRefusal, subscriptionVerdict, trialInvite } from "./subscriptionPanel.js";
 
 /** Date di PROVA: nessuna è una scadenza vera. */
 const base: SubscriptionLifecycle = {
@@ -76,12 +76,31 @@ describe("cosa dice l'abbonamento", () => {
 });
 
 describe("quali gesti si offrono", () => {
+  const none = { ...base, status: "suspended" as const };
   it("disdire solo se c'è un rinnovo; recedere solo dentro la finestra; mai un bottone che risponderebbe sempre 409", () => {
-    expect(availableActs(base)).toEqual({ cancel: false, withdraw: false });
-    expect(availableActs({ ...base, renewsOn: "2027-01-10T10:00:00.000Z" })).toEqual({ cancel: true, withdraw: false });
-    expect(availableActs({ ...base, withdrawalEndsAt: "2026-12-20T10:00:00.000Z" })).toEqual({ cancel: false, withdraw: true });
+    expect(availableActs(none)).toEqual({ cancel: false, withdraw: false, trial: false });
+    expect(availableActs({ ...none, renewsOn: "2027-01-10T10:00:00.000Z" })).toMatchObject({ cancel: true, withdraw: false });
+    expect(availableActs({ ...none, withdrawalEndsAt: "2026-12-20T10:00:00.000Z" })).toMatchObject({ cancel: false, withdraw: true });
     // già disdetto: non c'è più un rinnovo da disdire
-    expect(availableActs({ ...base, endsOn: "2027-01-10T10:00:00.000Z" }).cancel).toBe(false);
+    expect(availableActs({ ...none, endsOn: "2027-01-10T10:00:00.000Z" }).cancel).toBe(false);
+  });
+
+  it("la prova si offre solo a chi non ha mai avuto niente: da `none` e mai aperta", () => {
+    expect(availableActs(base).trial).toBe(true);
+    expect(availableActs({ ...base, trialStartedAt: "2026-11-01T10:00:00.000Z" }).trial).toBe(false);
+    for (const status of ["trial", "active", "suspended", "cancelled"] as const) {
+      expect(availableActs({ ...base, status }).trial, status).toBe(false);
+    }
+  });
+});
+
+describe("l'invito alla prova", () => {
+  it("dice i giorni, che non vuole una carta, e che finita non addebita niente", () => {
+    const text = trialInvite(base);
+    expect(text).toContain("30 giorni");
+    expect(text).toContain("senza carta");
+    expect(text).toContain("non addebita niente");
+    expect(text).toContain("«prova»");
   });
 });
 
@@ -95,5 +114,12 @@ describe("il contratto con soul (la giunzione)", () => {
     delete broken.renewsOn;
     expect(subscriptionLifecycleSchema.safeParse(broken).success).toBe(false);
     expect(subscriptionLifecycleSchema.safeParse({ ...base, status: "pagato" }).success).toBe(false);
+  });
+
+  it("i piani: solo codice e nome (un prezzo in più non passa per sbaglio nel contratto)", () => {
+    expect(subscriptionPlansSchema.safeParse({ plans: [{ code: "base", label: "Base" }] }).success).toBe(true);
+    expect(subscriptionPlansSchema.safeParse({ plans: [{ code: "base" }] }).success).toBe(false);
+    const parsed = subscriptionPlansSchema.parse({ plans: [{ code: "base", label: "Base", monthlyPriceEur: "10.00" }] });
+    expect(parsed.plans[0]).toEqual({ code: "base", label: "Base" });
   });
 });

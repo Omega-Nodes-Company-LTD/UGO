@@ -96,7 +96,9 @@ export {
 export {
   SUBSCRIPTION_STATUSES,
   subscriptionLifecycleSchema,
+  subscriptionPlansSchema,
   type SubscriptionLifecycle,
+  type SubscriptionPlans,
 } from "./subscriptionContract.js";
 export {
   receptionChatRequestSchema,

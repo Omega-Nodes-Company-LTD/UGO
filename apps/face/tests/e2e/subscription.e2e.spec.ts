@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { accounts, createDbClient, PRIME_ACCOUNT_ID } from "@ugo/db";
+import { accounts, createDbClient, PRIME_ACCOUNT_ID, subscriptionPlans } from "@ugo/db";
 import { eq } from "drizzle-orm";
 
 /**
@@ -94,6 +94,66 @@ test("si vede quando si rinnova, e disdire e recedere vogliono la parola giusta"
         withdrawnAt: null,
       })
       .where(eq(accounts.id, PRIME_ACCOUNT_ID));
+    await db.$client.end();
+  }
+});
+
+test("si apre la prova dal muso: si sceglie il piano (senza prezzo), si scrive la parola, non serve una carta", async ({ page }) => {
+  const db = database();
+  const reset = async (): Promise<void> => {
+    await db
+      .update(accounts)
+      .set({
+        subscriptionStatus: "none",
+        subscriptionPlan: null,
+        trialStartedAt: null,
+        trialEndsAt: null,
+        firstPaidAt: null,
+        paidThrough: null,
+        cancelAtPeriodEnd: false,
+        withdrawnAt: null,
+      })
+      .where(eq(accounts.id, PRIME_ACCOUNT_ID));
+  };
+  try {
+    await db.insert(subscriptionPlans).values({ code: "e2e-base", label: "Base di prova", monthlyPriceEur: "10.00" });
+    await reset();
+
+    await page.goto(url());
+    await expect(page.getByTestId("app")).toHaveAttribute("data-connected", "true");
+    await page.getByTestId("btn-mydata").click();
+
+    // l'invito dice cosa succede PRIMA: i giorni, e che non vuole una carta
+    const lines = page.getByTestId("mydata-sub-lines");
+    await expect(page.getByTestId("mydata-sub")).toBeVisible();
+    await expect(lines).toContainText("prova di 30 giorni, senza carta");
+    await expect(lines).toContainText("non addebita niente");
+    const plan = page.getByTestId("mydata-sub-plan");
+    await expect(plan.locator("option")).toHaveText(["— quale piano? —", "Base di prova"]);
+    // il prezzo non compare: è dell'operatore, e lo dice la pagina di chi incassa
+    await expect(page.getByTestId("mydata-sub")).not.toContainText("10.00");
+
+    // senza piano, e poi senza la parola: niente parte
+    await page.getByTestId("mydata-sub-trial").click();
+    await expect(page.getByTestId("mydata-msg")).toHaveText(/Prima scegli il piano/u);
+    await plan.selectOption("e2e-base");
+    await page.getByTestId("mydata-sub-trial").click();
+    await expect(page.getByTestId("mydata-msg")).toHaveText(/Scrivi «prova»/u);
+    const [untouched] = await db.select().from(accounts).where(eq(accounts.id, PRIME_ACCOUNT_ID));
+    expect(untouched?.subscriptionStatus).toBe("none");
+
+    // la parola giusta: la prova si apre, senza carta e senza un solo evento di pagamento
+    await page.getByTestId("mydata-sub-confirm").fill("prova");
+    await page.getByTestId("mydata-sub-trial").click();
+    await expect(page.getByTestId("mydata-msg")).toHaveText(/Prova aperta, senza carta/u);
+    await expect(lines).toContainText("Prova senza carta: restano 30 giorni");
+    await expect(page.getByTestId("mydata-sub-trial")).toBeHidden();
+    const [opened] = await db.select().from(accounts).where(eq(accounts.id, PRIME_ACCOUNT_ID));
+    expect(opened).toMatchObject({ subscriptionStatus: "trial", subscriptionPlan: "e2e-base" });
+    expect(opened?.firstPaidAt).toBeNull();
+  } finally {
+    await reset();
+    await db.delete(subscriptionPlans).where(eq(subscriptionPlans.code, "e2e-base"));
     await db.$client.end();
   }
 });

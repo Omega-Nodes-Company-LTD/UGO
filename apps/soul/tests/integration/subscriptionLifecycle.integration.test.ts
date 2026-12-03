@@ -12,7 +12,7 @@ import {
 } from "@ugo/db";
 import { startPostgres } from "@ugo/factories";
 import { SUBSCRIPTION_STATUSES as MEMORY_STATUSES } from "@ugo/memory";
-import { SUBSCRIPTION_STATUSES as FACE_STATUSES, subscriptionLifecycleSchema } from "@ugo/shared";
+import { SUBSCRIPTION_STATUSES as FACE_STATUSES, subscriptionLifecycleSchema, subscriptionPlansSchema } from "@ugo/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -429,5 +429,23 @@ describe("il contratto con il muso (la giunzione di apps/face)", () => {
 
   it("gli stati del contratto sono quelli di soul (nessuno scarto fra le due liste)", () => {
     expect([...FACE_STATUSES]).toEqual([...MEMORY_STATUSES]);
+  });
+});
+
+describe("la scelta del piano per la prova: codice e nome, mai il prezzo", () => {
+  it("spento non esiste (404); acceso vuole un token valido (401 senza)", async () => {
+    const h = await house();
+    expect((await call(off, "GET", "/v1/account/subscription/plans", h.token)).statusCode).toBe(404);
+    expect((await call(on, "GET", "/v1/account/subscription/plans")).statusCode).toBe(401);
+  });
+
+  it("elenca solo i piani ATTIVI, con codice e nome e nient'altro: il prezzo è dell'operatore", async () => {
+    const h = await house();
+    const response = await call(on, "GET", "/v1/account/subscription/plans", h.token);
+    expect(response.statusCode).toBe(200);
+    const body = response.json<{ plans: Record<string, unknown>[] }>();
+    expect(body.plans).toEqual([{ code: "base", label: "Base" }]); // «vecchio» è disattivato
+    expect(JSON.stringify(body)).not.toContain("10.00");
+    expect(subscriptionPlansSchema.safeParse(body).success).toBe(true);
   });
 });

@@ -36,3 +36,12 @@ export const subscriptionLifecycleSchema = z.object({
   withdrawalDays: z.number().int(),
 });
 export type SubscriptionLifecycle = z.infer<typeof subscriptionLifecycleSchema>;
+
+/**
+ * I piani che una casa può scegliere per la sua prova: solo il codice e il nome, **mai il prezzo**.
+ * Il prezzo è dell'operatore (ADR-135) e prima del primo addebito lo dice la pagina di chi incassa.
+ */
+export const subscriptionPlansSchema = z.object({
+  plans: z.array(z.object({ code: z.string(), label: z.string() })),
+});
+export type SubscriptionPlans = z.infer<typeof subscriptionPlansSchema>;

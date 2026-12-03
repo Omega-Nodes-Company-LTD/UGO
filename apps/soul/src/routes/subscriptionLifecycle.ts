@@ -1,4 +1,5 @@
-import type { DbClient } from "@ugo/db";
+import { subscriptionPlans, withOperator, type DbClient } from "@ugo/db";
+import { asc, eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { AuditLogger, AuditVerb } from "../services/auditLog.js";
@@ -47,6 +48,19 @@ export function registerSubscriptionLifecycleRoutes(
     const lifecycle = await inHouseAsOperator(deps.db, accountId, (tx) => readLifecycle(tx, accountId, config));
     if (lifecycle === undefined) return reply.code(404).send({ error: "non esiste" });
     return reply.send({ ...lifecycle, trialDays: config.trialDays, withdrawalDays: config.withdrawalDays });
+  });
+
+  // la scelta del piano per la prova: codice e nome degli ATTIVI, mai il prezzo (è dell'operatore, ADR-135).
+  // La legge qualunque token valido: chi apre la prova deve poter scegliere, e non c'è niente da nascondere
+  app.get("/v1/account/subscription/plans", { preHandler: deps.guard }, async (_request, reply) => {
+    const rows = await withOperator(deps.db, (tx) =>
+      tx
+        .select({ code: subscriptionPlans.code, label: subscriptionPlans.label })
+        .from(subscriptionPlans)
+        .where(eq(subscriptionPlans.active, true))
+        .orderBy(asc(subscriptionPlans.code)),
+    );
+    return reply.send({ plans: rows });
   });
 
   app.post("/v1/account/subscription/trial", { preHandler: deps.guard }, async (request, reply) => {

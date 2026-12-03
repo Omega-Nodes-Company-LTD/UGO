@@ -1,5 +1,9 @@
 // il sottopercorso, MAI la radice: la radice di @ugo/shared importa `node:crypto`, e nel browser il muso non parte
-import { subscriptionLifecycleSchema, type SubscriptionLifecycle } from "@ugo/shared/subscription";
+import {
+  subscriptionLifecycleSchema,
+  subscriptionPlansSchema,
+  type SubscriptionLifecycle,
+} from "@ugo/shared/subscription";
 import { nameMatches } from "./names.js";
 
 /**
@@ -60,8 +64,18 @@ export function lifecycleLines(lc: SubscriptionLifecycle): string[] {
 }
 
 /** Quali gesti ha senso offrire adesso: un bottone che risponderebbe sempre 409 è peggio di nessun bottone. */
-export function availableActs(lc: SubscriptionLifecycle): { cancel: boolean; withdraw: boolean } {
-  return { cancel: lc.renewsOn !== null, withdraw: lc.withdrawalEndsAt !== null };
+export function availableActs(lc: SubscriptionLifecycle): { cancel: boolean; withdraw: boolean; trial: boolean } {
+  return {
+    cancel: lc.renewsOn !== null,
+    withdraw: lc.withdrawalEndsAt !== null,
+    // la prova si apre una volta, e solo da `none`: dopo, il bottone risponderebbe sempre 409
+    trial: lc.status === "none" && lc.trialStartedAt === null,
+  };
+}
+
+/** L'invito alla prova: dice cosa succede PRIMA, e che non vuole una carta. */
+export function trialInvite(lc: SubscriptionLifecycle): string {
+  return `Puoi aprire una prova di ${String(lc.trialDays)} giorni, senza carta: scegli il piano e scrivi «${TRIAL_WORD}». Finita, non si rinnova da sola e non addebita niente.`;
 }
 
 export interface SubscriptionElements {
@@ -71,6 +85,9 @@ export interface SubscriptionElements {
   confirm: HTMLInputElement;
   cancel: HTMLElement;
   withdraw: HTMLElement;
+  /** la scelta del piano e il bottone per aprire la prova */
+  plan: HTMLSelectElement;
+  trial: HTMLElement;
 }
 
 export interface SubscriptionDeps {
@@ -89,6 +106,7 @@ export interface SubscriptionPanel {
 
 export const CANCEL_WORD = "disdici";
 export const WITHDRAW_WORD = "recedo";
+export const TRIAL_WORD = "prova";
 
 export function mountSubscription(elements: SubscriptionElements, deps: SubscriptionDeps): SubscriptionPanel {
   const headers = (token: string | undefined): Record<string, string> =>
@@ -96,6 +114,18 @@ export function mountSubscription(elements: SubscriptionElements, deps: Subscrip
 
   const hide = (): void => {
     elements.box.hidden = true;
+  };
+
+  /** I piani scelgibili: solo codice e nome. Un guasto o una risposta fuori contratto = nessun piano, e niente prova da offrire. */
+  const loadPlans = async (): Promise<{ code: string; label: string }[]> => {
+    try {
+      const response = await fetch(`${deps.soulHttp}/v1/account/subscription/plans`, { headers: headers(deps.acting()) });
+      if (!response.ok) return [];
+      const parsed = subscriptionPlansSchema.safeParse(await response.json());
+      return parsed.success ? parsed.data.plans : [];
+    } catch {
+      return [];
+    }
   };
 
   const refresh = async (): Promise<void> => {
@@ -113,6 +143,11 @@ export function mountSubscription(elements: SubscriptionElements, deps: Subscrip
       }
       const lines = lifecycleLines(parsed.data);
       const acts = availableActs(parsed.data);
+      const plans = acts.trial ? await loadPlans() : [];
+      const canTrial = acts.trial && plans.length > 0;
+      if (canTrial) lines.push(trialInvite(parsed.data));
+      elements.plan.replaceChildren(new Option("— quale piano? —", ""));
+      for (const plan of plans) elements.plan.append(new Option(plan.label, plan.code));
       elements.box.hidden = lines.length === 0;
       elements.lines.replaceChildren();
       for (const text of lines) {
@@ -122,14 +157,16 @@ export function mountSubscription(elements: SubscriptionElements, deps: Subscrip
       }
       elements.cancel.hidden = !acts.cancel;
       elements.withdraw.hidden = !acts.withdraw;
-      elements.confirm.hidden = !acts.cancel && !acts.withdraw;
+      elements.plan.hidden = !canTrial;
+      elements.trial.hidden = !canTrial;
+      elements.confirm.hidden = !acts.cancel && !acts.withdraw && !canTrial;
     } catch {
       // senza rete il chiosco vive lo stesso; questo blocco semplicemente non compare
       hide();
     }
   };
 
-  const act = (path: string, word: string, done: string): void => {
+  const act = (path: string, word: string, done: string, body: unknown = {}): void => {
     if (!nameMatches(elements.confirm.value, word)) {
       deps.say(`Scrivi «${word}» per confermare.`);
       return;
@@ -143,7 +180,7 @@ export function mountSubscription(elements: SubscriptionElements, deps: Subscrip
       const response = await fetch(`${deps.soulHttp}${path}`, {
         method: "POST",
         headers: { ...headers(token), "content-type": "application/json" },
-        body: "{}",
+        body: JSON.stringify(body),
       });
       if (!response.ok) {
         deps.say(subscriptionRefusal(response.status));
@@ -160,6 +197,18 @@ export function mountSubscription(elements: SubscriptionElements, deps: Subscrip
 
   elements.cancel.addEventListener("click", () => {
     act("/v1/account/subscription/cancel", CANCEL_WORD, "Fatto: non si rinnova. Resta attivo fino alla fine del periodo pagato.");
+  });
+  elements.trial.addEventListener("click", () => {
+    if (elements.plan.value === "") {
+      deps.say("Prima scegli il piano.");
+      return;
+    }
+    act(
+      "/v1/account/subscription/trial",
+      TRIAL_WORD,
+      "Prova aperta, senza carta. Se non fai niente non si rinnova e non addebita.",
+      { plan: elements.plan.value },
+    );
   });
   elements.withdraw.addEventListener("click", () => {
     act(
