@@ -63,6 +63,7 @@ export const TABLES: Readonly<Record<string, TablePolicy>> = {
       paid_through: commercial,
       cancel_at_period_end: commercial,
       withdrawn_at: commercial,
+      renewal_reminded_for: commercial,
     },
     keeps: ["id", "slug", "name", "kind", "timezone", "locale", "initiative", "photo_retention_hours", "created_at", "closed_at"],
   },

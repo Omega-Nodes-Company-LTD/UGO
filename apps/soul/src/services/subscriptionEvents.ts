@@ -1,6 +1,7 @@
 import { accounts, paymentEvents, subscriptionReceipts, type DbClient } from "@ugo/db";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { retireRenewalReminders } from "./renewalReminder.js";
 import { inHouseAsOperator } from "./subscriptionLifecycle.js";
 
 /**
@@ -110,6 +111,8 @@ export async function applyEvent(db: DbClient, event: SubscriptionEvent, now = n
         });
         break;
     }
+    // il periodo pagato o lo stato è cambiato: un «si rinnova il …» ancora in attesa non è più vero
+    if (event.type !== "refunded") await retireRenewalReminders(tx, event.accountId);
     return { kind: "applied" } as const;
   });
 }

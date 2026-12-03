@@ -13,6 +13,8 @@ import { and, asc, eq, gte, isNull } from "drizzle-orm";
 import type { ChatService } from "./chatService.js";
 import type { PsycheService } from "./psycheService.js";
 import { FirstMeeting } from "./firstMeeting.js";
+import { fileRenewalReminder } from "./renewalReminder.js";
+import { RENEWAL_NOTICE_DAYS } from "./subscriptionLifecycle.js";
 import { toneOfBase64 } from "./prosody.js";
 import { RecentFaces } from "./recentFaces.js";
 import { voiceAskOpen, type VoiceSampleResult } from "./voiceEnrolment.js";
@@ -31,6 +33,11 @@ export interface FaceGatewayDeps {
    * prima di questo lavoro (`UGO_FIRST_MEETING`).
    */
   firstMeeting?: boolean;
+  /**
+   * ADR-139: al collegamento, se l'abbonamento sta per rinnovarsi, scrive il promemoria (un desiderio, una volta per
+   * periodo pagato) che l'iniziativa dirà quando è il momento. Assente = non lo scrive (`UGO_PAYMENTS`).
+   */
+  renewalReminder?: boolean;
   /** hour extractor in project TZ; defaults to local hours */
   hourOf?: (at: Date) => number;
   /**
@@ -139,6 +146,15 @@ export class FaceGateway {
    * Torna `true` se ha parlato. Non solleva mai a chi chiama: un saluto che
    * non parte non deve impedire alla creatura di comparire.
    */
+  /**
+   * ADR-139: il promemoria di rinnovo, scritto al collegamento (pigro: c'è qualcuno che può sentirlo). Non parla da
+   * sé: lo dice l'iniziativa. Non solleva mai a chi chiama.
+   */
+  public async fileRenewalReminder(): Promise<boolean> {
+    if (this.deps.renewalReminder !== true) return false;
+    return fileRenewalReminder(this.deps.db, this.deps.gosinoId, RENEWAL_NOTICE_DAYS);
+  }
+
   public async greetFirstMeeting(send: FaceSender): Promise<boolean> {
     if (this.deps.firstMeeting !== true) return false;
     const line = await new FirstMeeting(this.deps.db).greeting(this.deps.gosinoId);

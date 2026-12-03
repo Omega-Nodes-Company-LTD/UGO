@@ -127,6 +127,8 @@ export interface RuntimeDeps {
    * (`UGO_FIRST_MEETING`). Assente = non saluta, come prima di questo lavoro.
    */
   firstMeeting?: boolean;
+  /** ADR-139: il promemoria di rinnovo al collegamento (`UGO_PAYMENTS=on`). Assente = non lo scrive. */
+  renewalReminder?: boolean;
   /** ADR-107: se il giudice dell'astensione è acceso (`UGO_ABSTAIN`) */
   abstain?: boolean;
   /**
@@ -347,6 +349,7 @@ async function buildRuntime(
     chat,
     gosinoId: row.id,
     ...(deps.firstMeeting === true && { firstMeeting: true }),
+    ...(deps.renewalReminder === true && { renewalReminder: true }),
     reward: (input) => reward.give(input),
     ...(recognition !== undefined && { recognition }),
     // ADR-057: il deposito è lo stesso del pannello (`storeVoiceSample`), coi

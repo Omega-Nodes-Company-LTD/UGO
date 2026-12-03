@@ -1,5 +1,6 @@
 import { accounts, subscriptionPlans, withAccount, type DbClient } from "@ugo/db";
 import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import { retireRenewalReminders } from "./renewalReminder.js";
 
 /**
  * Il ciclo dell'abbonamento di una casa (ADR-139): prova, disdetta, recesso.
@@ -155,7 +156,9 @@ export async function withdraw(
     .set({ subscriptionStatus: "cancelled", withdrawnAt: now, cancelAtPeriodEnd: false })
     .where(and(eq(accounts.id, accountId), eq(accounts.subscriptionStatus, "active")))
     .returning({ id: accounts.id });
-  return done.length > 0 ? { kind: "withdrawn" } : { kind: "not-active", status: "cambiato nel frattempo" };
+  if (done.length === 0) return { kind: "not-active", status: "cambiato nel frattempo" };
+  await retireRenewalReminders(tx, accountId);
+  return { kind: "withdrawn" };
 }
 
 export type CancelOutcome = { kind: "requested" } | { kind: "already" } | { kind: "not-active"; status: string };
@@ -169,6 +172,7 @@ export async function requestCancel(tx: DbClient, accountId: string): Promise<Ca
   if (row?.status !== "active") return { kind: "not-active", status: row?.status ?? "none" };
   if (row.pending) return { kind: "already" };
   await tx.update(accounts).set({ cancelAtPeriodEnd: true }).where(eq(accounts.id, accountId));
+  await retireRenewalReminders(tx, accountId); // non si rinnova più: il promemoria in attesa sarebbe falso
   return { kind: "requested" };
 }
 

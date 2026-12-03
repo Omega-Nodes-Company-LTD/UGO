@@ -229,6 +229,10 @@ export async function registerFaceWs(
         void member.gateway.greetFirstMeeting(send).catch(() => {
           app.log.warn({ gosino: member.id }, "first meeting greeting failed");
         });
+        // ADR-139: il promemoria di rinnovo, se è il momento (pigro, una volta per periodo pagato)
+        void member.gateway.fileRenewalReminder().catch(() => {
+          app.log.warn({ gosino: member.id }, "renewal reminder failed");
+        });
       }
 
       deliver = (text: string): void => {

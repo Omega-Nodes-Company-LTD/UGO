@@ -151,6 +151,13 @@ export const accounts = pgTable(
   /** recesso esercitato: il rimborso è di chi incassa, e lo storno si registra quando avviene */
   withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
   /**
+   * ADR-139: il promemoria di rinnovo. È il `paid_through` per cui il promemoria è già stato scritto: uguale a
+   * `paid_through` = già detto per questo periodo; diverso o `null` = ancora da dire. Così si dice **una volta per
+   * periodo pagato** (anche con più esemplari che si collegano insieme: la rivendicazione è un UPDATE atomico) e un
+   * rinnovo nuovo, che sposta `paid_through`, riapre il promemoria da solo.
+   */
+  renewalRemindedFor: timestamp("renewal_reminded_for", { withTimezone: true }),
+  /**
    * Questo commento è la prova (con la sua assenza) che ADR-113 è qui: le
    * colonne `lat`/`lon`/`place` NON stanno più su `accounts` — sono nella
    * tabella `places`. La migrazione `0056_i-luoghi-dell-account` le ha
