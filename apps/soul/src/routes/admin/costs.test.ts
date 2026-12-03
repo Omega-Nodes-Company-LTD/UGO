@@ -212,3 +212,60 @@ describe("renderCosts — abbonamento, budget del mese e avviso", () => {
     expect(view.status).toContain("Budget del mese");
   });
 });
+
+/** ADR-139: il ciclo dell'abbonamento in parole, con la VERA `escape` del pannello. */
+function loadLifecycleRender(): (lifecycle: unknown) => string {
+  const escapeSource = /function escape\(value\) \{[\s\S]*?\n\}/.exec(ADMIN_SCRIPT)?.[0];
+  expect(escapeSource, "escape() del pannello è sparita o è stata rinominata").toBeDefined();
+  const context = createContext({
+    document: fakeDocument,
+    $: () => ({ addEventListener: () => undefined, value: "6" }),
+    usd: (n: number) => "$" + n.toFixed(2),
+    section: () => undefined,
+    call: () => undefined,
+  });
+  return new Script(`${escapeSource ?? ""}\n${COSTS_JS}\n; renderLifecycle`).runInContext(context) as (
+    lifecycle: unknown,
+  ) => string;
+}
+
+describe("il ciclo dell'abbonamento nel pannello (ADR-139)", () => {
+  const render = loadLifecycleRender();
+  const base = {
+    status: "none",
+    trialDaysLeft: null,
+    trialEndsAt: null,
+    renewsOn: null,
+    endsOn: null,
+    renewalSoon: false,
+    withdrawalEndsAt: null,
+    withdrawnAt: null,
+  };
+
+  it("senza nulla da dire non scrive niente (il riquadro resta nascosto)", () => {
+    expect(render(base)).toBe("");
+  });
+
+  it("la prova dice quanti giorni restano e fino a quando", () => {
+    expect(render({ ...base, status: "trial", trialDaysLeft: 12, trialEndsAt: "2026-12-20T10:00:00Z" })).toContain("restano 12 giorni");
+  });
+
+  it("il rinnovo automatico si dice PRIMA che avvenga, con il giorno e la possibilità di disdire; «tra poco» solo se è vicino", () => {
+    const far = render({ ...base, status: "active", renewsOn: "2027-01-10T10:00:00Z" });
+    expect(far).toContain("Rinnovo automatico il");
+    expect(far).toContain("Si può disdire prima");
+    expect(far).not.toContain("tra poco");
+    expect(render({ ...base, status: "active", renewsOn: "2027-01-10T10:00:00Z", renewalSoon: true })).toContain("(tra poco)");
+  });
+
+  it("una disdetta chiesta dice che finisce e non si rinnova, e non parla di rinnovo", () => {
+    const text = render({ ...base, status: "active", endsOn: "2027-01-10T10:00:00Z" });
+    expect(text).toContain("non si rinnova");
+    expect(text).not.toContain("Rinnovo automatico");
+  });
+
+  it("il recesso: fino a quando si può, e dopo averlo fatto chi rimborsa", () => {
+    expect(render({ ...base, status: "active", withdrawalEndsAt: "2026-12-20T10:00:00Z" })).toContain("Recesso possibile fino al");
+    expect(render({ ...base, status: "cancelled", withdrawnAt: "2026-12-05T10:00:00Z" })).toContain("il rimborso lo fa chi incassa");
+  });
+});

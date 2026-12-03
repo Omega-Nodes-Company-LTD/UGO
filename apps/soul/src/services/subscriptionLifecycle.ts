@@ -23,6 +23,9 @@ export interface LifecycleConfig {
 
 const DAY_MS = 86_400_000;
 
+/** Da quanti giorni prima del rinnovo la lettura dice «tra poco» (il promemoria è una lettura, non un messaggio). */
+export const RENEWAL_NOTICE_DAYS = 7;
+
 export interface Lifecycle {
   status: string;
   plan: string | null;
@@ -37,6 +40,12 @@ export interface Lifecycle {
   withdrawnAt: Date | null;
   /** fino a quando si può recedere; `null` se non c'è un primo pagamento attivo da cui contare */
   withdrawalEndsAt: Date | null;
+  /** il giorno in cui si rinnova da solo (e si addebita): `null` se non è attivo o se è stata chiesta la disdetta */
+  renewsOn: Date | null;
+  /** il giorno in cui finisce, se la disdetta è stata chiesta; altrimenti `null` */
+  endsOn: Date | null;
+  /** il rinnovo è entro `RENEWAL_NOTICE_DAYS` giorni: la casa deve poterlo vedere prima, non dopo */
+  renewalSoon: boolean;
 }
 
 /** La prova scaduta diventa sospesa. Si chiama prima di ogni lettura o gesto sul ciclo. */
@@ -70,8 +79,13 @@ export async function readLifecycle(
   if (row === undefined) return undefined;
   const inTrial = row.status === "trial" && row.trialEndsAt !== null;
   const canWithdraw = row.status === "active" && row.firstPaidAt !== null && row.withdrawnAt === null;
+  const live = row.status === "active" && row.paidThrough !== null;
+  const renewsOn = live && !row.cancelAtPeriodEnd ? row.paidThrough : null;
   return {
     ...row,
+    renewsOn,
+    endsOn: live && row.cancelAtPeriodEnd ? row.paidThrough : null,
+    renewalSoon: renewsOn !== null && renewsOn.getTime() - now.getTime() <= RENEWAL_NOTICE_DAYS * DAY_MS,
     trialDaysLeft:
       inTrial && row.trialEndsAt !== null ? Math.max(0, Math.ceil((row.trialEndsAt.getTime() - now.getTime()) / DAY_MS)) : null,
     withdrawalEndsAt:

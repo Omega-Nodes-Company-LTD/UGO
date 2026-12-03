@@ -445,6 +445,7 @@ export const ACCOUNT_PAGES = `
         <input id="costs-warn-days" type="number" min="1" max="31" step="1" data-testid="costs-warn-days" /></div>
       <button id="costs-settings-save" class="ghost" data-testid="costs-settings-save">Salva</button>
     </div>
+    <div id="costs-lifecycle" class="note" hidden data-testid="costs-lifecycle"></div>
     <div id="costs-sub-box" hidden data-testid="costs-sub-box">
       <p class="lede">Solo l'operatore dell'installazione cambia lo stato dell'abbonamento. &Egrave; una
          configurazione: nessun pagamento &egrave; collegato, e &laquo;attivo&raquo; non vuol dire &laquo;pagato&raquo;.</p>

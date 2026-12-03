@@ -370,3 +370,36 @@ describe("la disdetta: resta attivo fino a fine periodo", () => {
     expect((await call(on, "POST", "/v1/account/subscription/cancel", none.token, {})).statusCode).toBe(409);
   });
 });
+
+describe("il rinnovo automatico si dice prima che avvenga", () => {
+  const read = async (h: { token: string }) =>
+    (await call(on, "GET", "/v1/account/subscription", h.token)).json<{
+      renewsOn: string | null;
+      endsOn: string | null;
+      renewalSoon: boolean;
+    }>();
+
+  it("lontano: la data del rinnovo c'è e non è «tra poco»; a pochi giorni lo diventa", async () => {
+    const far = await house();
+    await send(paid(far.id, `rn${String(++sequence)}`));
+    expect(await read(far)).toMatchObject({ renewalSoon: false, endsOn: null });
+    expect((await read(far)).renewsOn).not.toBeNull();
+
+    const near = await house();
+    await send(paid(near.id, `rn${String(++sequence)}`, { paidThrough: new Date(Date.now() + 3 * DAY).toISOString() }));
+    expect((await read(near)).renewalSoon).toBe(true);
+  });
+
+  it("dopo la disdetta non c'è più un rinnovo: c'è la fine del periodo", async () => {
+    const h = await house();
+    await send(paid(h.id, `rn${String(++sequence)}`));
+    await call(on, "POST", "/v1/account/subscription/cancel", h.token, {});
+    expect(await read(h)).toMatchObject({ renewsOn: null, renewalSoon: false });
+    expect((await read(h)).endsOn).not.toBeNull();
+  });
+
+  it("senza abbonamento attivo non c'è né rinnovo né fine", async () => {
+    const h = await house();
+    expect(await read(h)).toMatchObject({ renewsOn: null, endsOn: null, renewalSoon: false });
+  });
+});

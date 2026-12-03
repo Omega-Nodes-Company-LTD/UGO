@@ -112,6 +112,37 @@ function fillCostSettings(report) {
   $("costs-sub-plan").value = report.subscription.plan ?? "";
 }
 
+/**
+ * ADR-139: il ciclo dell'abbonamento in parole (prova, periodo pagato, rinnovo, recesso). Funzione pura.
+ * Il rinnovo automatico si dice PRIMA che avvenga: giorno e disdetta, mai solo «attivo».
+ */
+function renderLifecycle(lc) {
+  const day = (iso) => new Date(iso).toLocaleDateString("it-IT");
+  const lines = [];
+  if (lc.trialDaysLeft !== null && lc.trialEndsAt) {
+    lines.push("Prova senza carta: restano " + escape(String(lc.trialDaysLeft)) + " giorni (fino al " + escape(day(lc.trialEndsAt)) + ").");
+  }
+  if (lc.renewsOn) {
+    lines.push("Rinnovo automatico il " + escape(day(lc.renewsOn)) + (lc.renewalSoon ? " (tra poco)" : "") + ". Si può disdire prima.");
+  }
+  if (lc.endsOn) lines.push("Disdetta chiesta: finisce il " + escape(day(lc.endsOn)) + " e non si rinnova.");
+  if (lc.withdrawalEndsAt) lines.push("Recesso possibile fino al " + escape(day(lc.withdrawalEndsAt)) + ".");
+  if (lc.withdrawnAt) {
+    lines.push("Recesso esercitato il " + escape(day(lc.withdrawnAt)) + ": il rimborso lo fa chi incassa.");
+  }
+  return lines.length === 0 ? "" : "<p>" + lines.join("</p><p>") + "</p>";
+}
+
+/** Le rotte del ciclo esistono solo con UGO_PAYMENTS=on: spento rispondono 404 e il riquadro non compare. */
+async function loadLifecycle() {
+  let lc = null;
+  try { lc = await call(forWho("/v1/account/subscription"), {}); }
+  catch (error) { if (error.status !== 404) throw error; }
+  const html = lc === null ? "" : renderLifecycle(lc);
+  $("costs-lifecycle").hidden = html === "";
+  $("costs-lifecycle").innerHTML = html;
+}
+
 async function loadCosts() {
   // forWho porta ?account=: senza, un operatore con più case riceve 400 «Which house?»
   const report = await call(forWho("/v1/costs?months=" + encodeURIComponent($("costs-months").value)), {});
@@ -119,6 +150,7 @@ async function loadCosts() {
   // ADR-135: il listino, il cambio e il margine, solo per l'operatore (il piano dell'abbonamento è una tendina
   // dei piani del listino: va riempita PRIMA di scegliere il valore)
   await loadCommercial(report);
+  await loadLifecycle();
   fillCostSettings(report);
   $("costs-status").innerHTML = view.status;
   $("costs-alert").innerHTML = view.alert;
