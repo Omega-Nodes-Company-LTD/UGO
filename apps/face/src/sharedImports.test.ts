@@ -17,7 +17,7 @@ describe("il muso non importa la radice di @ugo/shared", () => {
   });
 
   for (const name of sources) {
-    it(`${name}`, () => {
+    it(name, () => {
       const text = readFileSync(new URL(name, import.meta.url), "utf8");
       expect(text).not.toMatch(/from\s+["']@ugo\/shared["']/u);
     });
