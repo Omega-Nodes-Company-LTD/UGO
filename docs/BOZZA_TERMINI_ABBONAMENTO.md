@@ -61,3 +61,13 @@ Resta aperto: legge e foro per un consumatore nell'UE e per uno in Uganda, il ra
 
 ## Cosa questa bozza NON fa
 Non modifica i termini d'uso pubblicati, non cita articoli di legge (nessuno è stato verificato), non sceglie il fornitore dei pagamenti, non fissa il prezzo.
+
+## Posizioni provvisorie del proprietario (2026-12-03) — NON sono la risposta del revisore
+Il proprietario ha detto di usare **i valori raccomandati, cambiabili in seguito**, al posto della risposta del revisore, che non c'è. Sono **posizioni di lavoro di prodotto, non conclusioni di diritto**: non dicono che la legge le richieda né che basti. Servono a scrivere il testo e a configurare il sistema; **cambiano quando il revisore risponde**.
+
+- **H1 — Recesso:** si **offre** a chiunque, nell'UE o no, sul primo pagamento, per 14 giorni (è ciò che fa il codice). È una scelta commerciale prudente, non l'affermazione che il diritto si applichi. Se il revisore dice che non si applica, si accorcia o si toglie: è `UGO_WITHDRAWAL_DAYS`.
+- **H2 — Rinnovo:** prima del primo addebito la pagina di chi incassa dice prezzo, periodo, giorno del rinnovo e come si disdice; UGO lo ripete 7 giorni prima (sul muso, nel pannello e a voce, una volta per periodo). È ciò che fa il codice.
+- **H3 — «Sospeso» dopo la prova:** i dati della casa **non si cancellano da soli**; la sospensione è una etichetta amministrativa. La cancellazione resta quella su richiesta (il diritto all'oblio). Nessun termine di conservazione dopo la prova è fissato: **da decidere col revisore**.
+- **H4 — IVA:** il listino interno resta **IVA esclusa** (ADR-135); a un consumatore il prezzo si **mostra IVA inclusa**, come in genere si fa. Se e quanta IVA si applichi dipende dalla posizione fiscale del venditore: **da confermare col commercialista**, non l'ho stabilito io.
+- **H5 — Sufficienza:** il testo qui sopra è sufficiente **come bozza**. **Non si pubblica nei termini d'uso e `UGO_PAYMENTS` non si accende** finché una persona con titolo non l'ha letto: questa è la condizione che non cambia con un valore raccomandato.
+

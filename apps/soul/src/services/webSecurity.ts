@@ -11,6 +11,8 @@ const OPEN_EXACT = new Set([
   "/v1/login/redeem",
   // ADR-137: il tocco di chi riceve. L'EMISSIONE (`/v1/entry-links`) vuole un token
   "/v1/entry-links/redeem",
+  // ADR-140: il webhook di Stripe si difende con la firma (e senza il suo segreto la rotta non esiste)
+  "/v1/webhooks/stripe",
   "/v1/version",
   "/v1/vetrina",
 ]);

@@ -131,3 +131,5 @@ Nuovo documento da rivedere: **`docs/BOZZA_TERMINI_ABBONAMENTO.md`** (bozza, **n
 - **H4 — IVA.** Prezzo con o senza IVA? Chi la versa, e per chi? *Blocca: il prezzo scritto nei termini.*
 - **H5 — Sufficienza.** Il testo della bozza basta per un consumatore? Cosa manca?
 
+**Posizioni provvisorie del proprietario (2026-12-03), da confermare o correggere**: per H1-H5 il proprietario ha adottato, al posto della risposta del revisore, i valori raccomandati (recesso di 14 giorni offerto a tutti; rinnovo detto prima; i dati non si cancellano da soli dopo la prova; listino IVA esclusa e prezzo mostrato IVA inclusa; testo sufficiente come bozza). **Non sono pareri**: sono scritte in `docs/BOZZA_TERMINI_ABBONAMENTO.md`, in fondo, e il revisore le conferma o le corregge.
+

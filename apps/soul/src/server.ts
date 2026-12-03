@@ -47,6 +47,7 @@ import { registerTieRoutes } from "./routes/ties.js";
 import { registerTransferRoutes } from "./routes/transfer.js";
 import { registerVetrinaRoutes } from "./routes/vetrina.js";
 import { registerAdoptionPaymentRoute } from "./routes/adoptionPayment.js";
+import { registerStripeWebhookRoute } from "./routes/stripeWebhook.js";
 import { registerAdoptionRoutes } from "./routes/adoptions.js";
 import { isCollectorCall } from "./services/collectorAuth.js";
 import { registerListRoutes } from "./routes/lists.js";
@@ -226,6 +227,8 @@ export interface ServerOptions extends HealthDeps {
     internalToken?: string;
     /** ADR-138: il segreto dell'incassatore; assente = si paga solo a mano */
     collectorToken?: string;
+    /** ADR-140: il segreto del webhook di Stripe; assente = la rotta non esiste */
+    stripeWebhookSecret?: string;
     /** ADR-139: il ciclo dell'abbonamento (prova, disdetta, recesso); assente = spento e le sue rotte non esistono */
     payments?: LifecycleConfig;
     dreamTriggerUrl?: string;
@@ -381,6 +384,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       initiative,
       internalToken,
       collectorToken,
+      stripeWebhookSecret,
       payments,
       dreamTriggerUrl,
       reception,
@@ -664,6 +668,10 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         registerCheckinRoutes(app, { db: options.db, guard });
         // ADR-138: il pagamento, una sola porta per l'allevamento e per l'incassatore
         registerAdoptionPaymentRoute(app, { db: options.db, guard, audit, collectorToken });
+        // ADR-140: Stripe dice che un'adozione è pagata (firmato, e solo col segreto in configurazione)
+        if (stripeWebhookSecret !== undefined) {
+          registerStripeWebhookRoute(app, { db: options.db, audit, secret: stripeWebhookSecret });
+        }
         // ADR-084: l'adozione — prenotare è pubblico, il resto è dell'allevamento
         registerAdoptionRoutes(app, {
           db: options.db,

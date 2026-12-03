@@ -145,3 +145,4 @@ Questa directory accoglie le **nuove** decisioni, a partire da **ADR-012**.
 | [137](./137-il-link-d-ingresso-monouso.md) | Il link d'ingresso monouso per chi riceve la creatura | Accettata |
 | [138](./138-il-pagamento-automatico-dell-adozione.md) | Il pagamento automatico dell'adozione: una porta sola, due modi di bussare (fase 1 di UGOMKT-8) | In lavoro |
 | [139](./139-il-ciclo-dell-abbonamento.md) | Il ciclo dell'abbonamento: prova senza carta, disdetta, recesso, e chi dice «pagato» (fase 2 di UGOMKT-8, spenta di default) | In lavoro |
+| [140](./140-il-webhook-di-stripe.md) | Il webhook di Stripe: la parte che si prova senza il fornitore (firma e pagamento delle adozioni) | In lavoro |

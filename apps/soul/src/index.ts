@@ -637,6 +637,7 @@ const app = buildServer({
     initiative,
     ...(env.UGO_INTERNAL_TOKEN !== undefined && { internalToken: env.UGO_INTERNAL_TOKEN }),
     ...(env.UGO_COLLECTOR_TOKEN !== undefined && { collectorToken: env.UGO_COLLECTOR_TOKEN }),
+    ...(env.STRIPE_WEBHOOK_SECRET !== undefined && { stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET }),
     ...(env.UGO_PAYMENTS === "on" && {
       payments: { trialDays: env.UGO_TRIAL_DAYS, withdrawalDays: env.UGO_WITHDRAWAL_DAYS },
     }),

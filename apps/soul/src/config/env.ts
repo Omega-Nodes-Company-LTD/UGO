@@ -227,6 +227,8 @@ export const soulEnvSchema = z.object({
   // il testo di recesso e rinnovo aspetta il revisore (V4/E1), e una funzione che
   // tocca i soldi non si accende da sola. `on` vuole l'incassatore: gli eventi di
   // pagamento arrivano da lui, e senza di lui la prova non potrebbe mai convertirsi.
+  // ADR-140: il segreto con cui Stripe firma i webhook (`whsec_…`). Assente = la rotta del webhook non esiste.
+  STRIPE_WEBHOOK_SECRET: optionalHeaderSecret,
   UGO_PAYMENTS: z.enum(["on", "off"]).default("off"),
   UGO_TRIAL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   UGO_WITHDRAWAL_DAYS: z.coerce.number().int().min(1).max(60).default(14),
