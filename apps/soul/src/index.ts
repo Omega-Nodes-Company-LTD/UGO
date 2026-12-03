@@ -633,6 +633,9 @@ const app = buildServer({
     initiative,
     ...(env.UGO_INTERNAL_TOKEN !== undefined && { internalToken: env.UGO_INTERNAL_TOKEN }),
     ...(env.UGO_COLLECTOR_TOKEN !== undefined && { collectorToken: env.UGO_COLLECTOR_TOKEN }),
+    ...(env.UGO_PAYMENTS === "on" && {
+      payments: { trialDays: env.UGO_TRIAL_DAYS, withdrawalDays: env.UGO_WITHDRAWAL_DAYS },
+    }),
     ...(env.UGO_JOBS_TRIGGER_URL !== undefined && { dreamTriggerUrl: env.UGO_JOBS_TRIGGER_URL }),
     ...(audio !== undefined && { audio }),
     // ADR-122: stesse credenziali, secchio diverso — una foto e una

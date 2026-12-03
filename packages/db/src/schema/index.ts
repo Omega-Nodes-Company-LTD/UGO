@@ -72,5 +72,6 @@ export { checkins } from "./checkins.js";
 export { budgetLedger } from "./budget-ledger.js";
 export { exchangeRates, subscriptionPlans } from "./commercial.js";
 export { subscriptionReceipts } from "./receipts.js";
+export { paymentEvents } from "./payments.js";
 export { PRIME_GOSINO_ID } from "./self.js";
 export { phoneCalls, PHONE_OUTCOMES } from "./phone.js";

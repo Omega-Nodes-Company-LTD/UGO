@@ -134,6 +134,23 @@ export const accounts = pgTable(
   /** soglia in giorni; `null` = il default d'ambiente (`UGO_CAP_ALERT_DAYS`, 3) */
   warningDays: integer("warning_days"),
   /**
+   * ADR-139: il ciclo dell'abbonamento. Sono fatti che arrivano da chi incassa (o dal titolare che
+   * apre la prova), mai dedotti da uso o costo. `null` = non è mai successo.
+   *
+   * La prova non vuole una carta: `trial_ends_at` è il suo unico orologio, e scaduta passa a
+   * `suspended` quando qualcuno guarda (come le prenotazioni, ADR-084 §2): nessun battito.
+   */
+  trialStartedAt: timestamp("trial_started_at", { withTimezone: true }),
+  trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+  /** il primo pagamento: da qui contano i giorni del recesso */
+  firstPaidAt: timestamp("first_paid_at", { withTimezone: true }),
+  /** la fine del periodo pagato: il giorno del prossimo rinnovo */
+  paidThrough: timestamp("paid_through", { withTimezone: true }),
+  /** disdetta chiesta: resta `active` fino a `paid_through`, poi non rinnova */
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  /** recesso esercitato: il rimborso è di chi incassa, e lo storno si registra quando avviene */
+  withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  /**
    * Questo commento è la prova (con la sua assenza) che ADR-113 è qui: le
    * colonne `lat`/`lon`/`place` NON stanno più su `accounts` — sono nella
    * tabella `places`. La migrazione `0056_i-luoghi-dell-account` le ha
@@ -167,6 +184,10 @@ export const accounts = pgTable(
     check(
       "accounts_warning_days",
       sql`${table.warningDays} is null or ${table.warningDays} between 1 and 31`,
+    ),
+    check(
+      "accounts_trial_order",
+      sql`${table.trialEndsAt} is null or (${table.trialStartedAt} is not null and ${table.trialEndsAt} > ${table.trialStartedAt})`,
     ),
     check(
       "accounts_monthly_budget",

@@ -12,6 +12,9 @@ import { registerAccountRoutes } from "./routes/accounts.js";
 import { registerCommercialRoutes } from "./routes/commercial.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerSubscriptionRoute } from "./routes/subscription.js";
+import { registerSubscriptionEventRoute } from "./routes/subscriptionEvents.js";
+import { registerSubscriptionLifecycleRoutes } from "./routes/subscriptionLifecycle.js";
+import type { LifecycleConfig } from "./services/subscriptionLifecycle.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
 import { registerAdminRoutes } from "./routes/admin/index.js";
 import { registerArchiveRoutes } from "./routes/archive.js";
@@ -223,6 +226,8 @@ export interface ServerOptions extends HealthDeps {
     internalToken?: string;
     /** ADR-138: il segreto dell'incassatore; assente = si paga solo a mano */
     collectorToken?: string;
+    /** ADR-139: il ciclo dell'abbonamento (prova, disdetta, recesso); assente = spento e le sue rotte non esistono */
+    payments?: LifecycleConfig;
     dreamTriggerUrl?: string;
     /**
      * ADR-051: the reception's door. Registered only when the dedicated
@@ -376,6 +381,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       initiative,
       internalToken,
       collectorToken,
+      payments,
       dreamTriggerUrl,
       reception,
       customers,
@@ -441,6 +447,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     });
     // UGOMKT-7: lo stato dell'abbonamento, solo dall'operatore
     registerSubscriptionRoute(app, { db: options.db, guard, audit });
+    // ADR-139: solo con UGO_PAYMENTS=on. Gli eventi di pagamento arrivano dall'incassatore, mai da un token di casa
+    if (payments !== undefined) {
+      registerSubscriptionLifecycleRoutes(app, { db: options.db, guard, audit, config: payments });
+      registerSubscriptionEventRoute(app, { db: options.db, audit, collectorToken });
+    }
     // ADR-136: le ricevute registrate dall'operatore, per casa
     registerReceiptRoutes(app, { db: options.db, guard, audit, timezone: stats?.timezone ?? "Europe/Rome" });
     // ADR-135: il listino dei piani e il cambio, solo dall'operatore

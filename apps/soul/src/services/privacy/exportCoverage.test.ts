@@ -35,6 +35,7 @@ const NOT_PERSONAL: Readonly<Record<string, string>> = {
   // UGOMKT-7, ADR-135: il listino e il cambio sono dell'INSTALLAZIONE (nessun account_id), non dati della famiglia
   subscription_plans: "listino dell'installazione ospitante: prezzi decisi dall'operatore, non dati della famiglia",
   subscription_receipts: "ricevute registrate dall'operatore: contabilità dell'installazione ospitante su quella casa, non dati della famiglia",
+  payment_events: "registro degli eventi di pagamento dell'incassatore (ADR-139): solo id opaco e tipo, mai importi né nomi; contabilità dell'installazione ospitante, non dati della famiglia",
   exchange_rates: "cambio dell'installazione ospitante: un dato pubblico scelto dall'operatore, non dati della famiglia",
 };
 

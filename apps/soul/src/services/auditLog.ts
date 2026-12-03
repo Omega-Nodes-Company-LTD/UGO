@@ -114,6 +114,14 @@ export const AUDIT_VERBS = [
   "device_paired",
   /** ADR-138: il pagamento di un'adozione registrato (a mano o dall'incassatore): nel giornale l'id della pratica, mai l'importo né il riferimento */
   "adoption_paid",
+  /** ADR-139: una casa ha aperto la propria prova: nel giornale la casa, mai il piano né le date */
+  "subscription_trial_started",
+  /** ADR-139: una disdetta chiesta dal titolare (l'abbonamento resta attivo fino a fine periodo) */
+  "subscription_cancel_requested",
+  /** ADR-139: un recesso esercitato dal titolare: il rimborso è di chi incassa */
+  "subscription_withdrawn",
+  /** ADR-139: un evento di pagamento dell'incassatore applicato: la casa e l'esito, mai importo, riferimento o id dell'evento */
+  "subscription_event",
   /** ADR-132: l'anima di una creatura esportata in un archivio .ugosoul — mai la frase, mai il contenuto */
   "soul_export",
   /** ADR-132: un archivio .ugosoul caricato in questa installazione — l'id della casa, mai il contenuto */
