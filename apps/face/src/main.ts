@@ -270,6 +270,13 @@ mountMyData(
       codeBox: requireElement("#mydata-soul-codebox"),
       code: requireElement("#mydata-soul-code"),
     },
+    subscription: {
+      box: requireElement("#mydata-sub"),
+      lines: requireElement("#mydata-sub-lines"),
+      confirm: requireElement("#mydata-sub-confirm") as HTMLInputElement,
+      cancel: requireElement("#mydata-sub-cancel"),
+      withdraw: requireElement("#mydata-sub-withdraw"),
+    },
   },
   { soulHttp, kioskToken: params.get("token") ?? undefined },
 );

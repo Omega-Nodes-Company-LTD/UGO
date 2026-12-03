@@ -94,6 +94,11 @@ export {
   type GlyphPattern,
 } from "./faceContracts.js";
 export {
+  SUBSCRIPTION_STATUSES,
+  subscriptionLifecycleSchema,
+  type SubscriptionLifecycle,
+} from "./subscriptionContract.js";
+export {
   receptionChatRequestSchema,
   receptionChatResponseSchema,
   receptionTicketCreateSchema,

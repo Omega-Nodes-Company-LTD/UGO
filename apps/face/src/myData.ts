@@ -19,6 +19,7 @@
 
 import { nameMatches } from "./names.js";
 import { mountSoulExport, type SoulExportElements } from "./soulExportPanel.js";
+import { mountSubscription, type SubscriptionElements } from "./subscriptionPanel.js";
 
 export interface DataSummary {
   beings: number;
@@ -95,6 +96,8 @@ export interface MyDataElements {
   message: HTMLElement;
   /** ADR-132: «porta l'anima a casa». Assente = il chiosco non lo sa fare. */
   soul?: SoulExportElements;
+  /** ADR-139: «il tuo abbonamento». Assente = il chiosco non lo sa mostrare. */
+  subscription?: SubscriptionElements;
 }
 
 export interface MyDataDeps {
@@ -135,9 +138,14 @@ export function mountMyData(elements: MyDataElements, deps: MyDataDeps): void {
 
   const soulPanel =
     elements.soul === undefined ? undefined : mountSoulExport(elements.soul, { soulHttp: deps.soulHttp, acting, say });
+  const subscriptionPanel =
+    elements.subscription === undefined
+      ? undefined
+      : mountSubscription(elements.subscription, { soulHttp: deps.soulHttp, acting, say });
   // il token appena digitato può cambiare chi si può portare (e se si può)
   elements.token.addEventListener("change", () => {
     void soulPanel?.refresh();
+    void subscriptionPanel?.refresh();
   });
 
   const drawLines = (summary: DataSummary): void => {
@@ -187,6 +195,7 @@ export function mountMyData(elements: MyDataElements, deps: MyDataDeps): void {
     if (open) {
       void load();
       void soulPanel?.refresh();
+      void subscriptionPanel?.refresh();
     }
   };
 
@@ -199,6 +208,7 @@ export function mountMyData(elements: MyDataElements, deps: MyDataDeps): void {
     // e nemmeno il codice di recupero di un archivio
     elements.token.value = "";
     soulPanel?.reset();
+    subscriptionPanel?.reset();
   });
 
   elements.exportAll.addEventListener("click", () => {

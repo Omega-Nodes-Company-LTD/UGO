@@ -11,6 +11,8 @@ import {
   subscriptionReceipts,
 } from "@ugo/db";
 import { startPostgres } from "@ugo/factories";
+import { SUBSCRIPTION_STATUSES as MEMORY_STATUSES } from "@ugo/memory";
+import { SUBSCRIPTION_STATUSES as FACE_STATUSES, subscriptionLifecycleSchema } from "@ugo/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -401,5 +403,30 @@ describe("il rinnovo automatico si dice prima che avvenga", () => {
   it("senza abbonamento attivo non c'è né rinnovo né fine", async () => {
     const h = await house();
     expect(await read(h)).toMatchObject({ renewsOn: null, endsOn: null, renewalSoon: false });
+  });
+});
+
+describe("il contratto con il muso (la giunzione di apps/face)", () => {
+  // il muso legge la risposta con lo schema condiviso: se soul cambia un nome o una forma, il muso non
+  // disegna più nulla e nessun test del muso lo sa. Qui la risposta VERA, in ogni stato, passa dallo schema.
+  const read = async (h: { token: string }) => (await call(on, "GET", "/v1/account/subscription", h.token)).json();
+
+  it("la risposta di soul, in ogni stato, è quella che il muso sa leggere", async () => {
+    const none = await house();
+    const trial = await house();
+    await call(on, "POST", "/v1/account/subscription/trial", trial.token, { plan: "base" });
+    const active = await house();
+    await send(paid(active.id, `ct${String(++sequence)}`));
+    const cancelled = await house();
+    await send(paid(cancelled.id, `ct${String(++sequence)}`));
+    await call(on, "POST", "/v1/account/subscription/withdraw", cancelled.token, {});
+    for (const [name, h] of [["none", none], ["trial", trial], ["active", active], ["cancelled", cancelled]] as const) {
+      const parsed = subscriptionLifecycleSchema.safeParse(await read(h));
+      expect(parsed.success, `${name}: ${JSON.stringify(parsed.error?.issues)}`).toBe(true);
+    }
+  });
+
+  it("gli stati del contratto sono quelli di soul (nessuno scarto fra le due liste)", () => {
+    expect([...FACE_STATUSES]).toEqual([...MEMORY_STATUSES]);
   });
 });
