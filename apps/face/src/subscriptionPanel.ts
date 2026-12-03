@@ -1,4 +1,5 @@
-import { subscriptionLifecycleSchema, type SubscriptionLifecycle } from "@ugo/shared";
+// il sottopercorso, MAI la radice: la radice di @ugo/shared importa `node:crypto`, e nel browser il muso non parte
+import { subscriptionLifecycleSchema, type SubscriptionLifecycle } from "@ugo/shared/subscription";
 import { nameMatches } from "./names.js";
 
 /**

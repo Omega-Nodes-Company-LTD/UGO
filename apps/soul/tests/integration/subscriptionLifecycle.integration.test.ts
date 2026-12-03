@@ -409,7 +409,8 @@ describe("il rinnovo automatico si dice prima che avvenga", () => {
 describe("il contratto con il muso (la giunzione di apps/face)", () => {
   // il muso legge la risposta con lo schema condiviso: se soul cambia un nome o una forma, il muso non
   // disegna più nulla e nessun test del muso lo sa. Qui la risposta VERA, in ogni stato, passa dallo schema.
-  const read = async (h: { token: string }) => (await call(on, "GET", "/v1/account/subscription", h.token)).json();
+  const read = async (h: { token: string }): Promise<unknown> =>
+    (await call(on, "GET", "/v1/account/subscription", h.token)).json<unknown>();
 
   it("la risposta di soul, in ogni stato, è quella che il muso sa leggere", async () => {
     const none = await house();

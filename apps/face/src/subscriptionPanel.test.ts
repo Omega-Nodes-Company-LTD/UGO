@@ -1,4 +1,4 @@
-import { subscriptionLifecycleSchema, type SubscriptionLifecycle } from "@ugo/shared";
+import { subscriptionLifecycleSchema, type SubscriptionLifecycle } from "@ugo/shared/subscription";
 import { describe, expect, it } from "vitest";
 import { availableActs, lifecycleLines, subscriptionRefusal, subscriptionVerdict } from "./subscriptionPanel.js";
 
