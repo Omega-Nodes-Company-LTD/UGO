@@ -7,37 +7,17 @@ no longer exists, owner directive 2026-11-09), each call with its ledger row.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
 
 import psycopg
-from pydantic import BaseModel, Field
 
 from .batch import ask_batch_model
 from .config import JobsConfig
 from .crypto import decrypt_text, parse_data_key
 from .embeddings import embed
+from .memory_split import split_memories
+from .reflect_types import ReflectionOutput, ReflectResult
 
 MAX_DESIRES = 3
-ALLOWED_KINDS = {"fact", "preference", "episode", "insight"}
-
-
-class CandidateMemory(BaseModel):
-    kind: str
-    text: str = Field(min_length=3, max_length=2000)
-    importance: float = Field(ge=0, le=1)
-
-
-class ReflectionOutput(BaseModel):
-    memories: list[CandidateMemory] = []
-    diary: str = Field(min_length=1, max_length=8000)
-    desires: list[str] = []
-
-
-@dataclass
-class ReflectResult:
-    memories_written: int
-    desires_written: int
-    diary_written: bool
 
 
 PROMPT = """Sei UGO, un porcetto artificiale che rilegge la propria giornata prima di dormire.
@@ -153,7 +133,8 @@ def run_reflect(conn: psycopg.Connection, cfg: JobsConfig, dream_date: str) -> R
         conn,
     )
 
-    memories = [m for m in output.memories if m.kind in ALLOWED_KINDS][:20]
+    split = split_memories(output.memories)
+    memories = split.kept
     embeddings = embed(cfg, [m.text for m in memories])
     for memory, embedding in zip(memories, embeddings):
         conn.execute(
@@ -194,5 +175,13 @@ def run_reflect(conn: psycopg.Connection, cfg: JobsConfig, dream_date: str) -> R
 
     conn.commit()
     return ReflectResult(
-        memories_written=len(memories), desires_written=len(desires), diary_written=True
+        memories_written=len(memories),
+        desires_written=len(desires),
+        diary_written=True,
+        memories_offered=len(output.memories),
+        memories_wrong_kind=split.wrong_kind,
+        memories_over_cap=split.over_cap,
+        rejected_kinds=split.rejected_kinds,
+        desires_offered=len(output.desires),
+        desires_over_cap=max(0, len(output.desires) - MAX_DESIRES),
     )
