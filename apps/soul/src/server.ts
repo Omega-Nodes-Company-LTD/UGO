@@ -43,7 +43,9 @@ import { registerAlbumRoutes } from "./routes/album.js";
 import { registerTieRoutes } from "./routes/ties.js";
 import { registerTransferRoutes } from "./routes/transfer.js";
 import { registerVetrinaRoutes } from "./routes/vetrina.js";
+import { registerAdoptionPaymentRoute } from "./routes/adoptionPayment.js";
 import { registerAdoptionRoutes } from "./routes/adoptions.js";
+import { isCollectorCall } from "./services/collectorAuth.js";
 import { registerListRoutes } from "./routes/lists.js";
 import { registerHouseDocRoutes, type HouseDocsStorage } from "./routes/houseDocs.js";
 import { registerPlaceRoutes } from "./routes/places.js";
@@ -219,6 +221,8 @@ export interface ServerOptions extends HealthDeps {
     initiative?: InitiativeSwitch;
     /** bearer token protecting destructive/expensive routes */
     internalToken?: string;
+    /** ADR-138: il segreto dell'incassatore; assente = si paga solo a mano */
+    collectorToken?: string;
     dreamTriggerUrl?: string;
     /**
      * ADR-051: the reception's door. Registered only when the dedicated
@@ -371,6 +375,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       registry,
       initiative,
       internalToken,
+      collectorToken,
       dreamTriggerUrl,
       reception,
       customers,
@@ -391,7 +396,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     // ADR-049: uno solo, per la stessa ragione per cui `llmClient` e' uno solo
     const audit = createAuditLog(options.db, app.log);
     // ADR-127: subito dopo la risoluzione, prima di ogni rotta
-    registerTokenWall(app, audit);
+    // ADR-138: l'incassatore passa il muro solo sul pagamento di un'adozione
+    registerTokenWall(app, audit, (request) => isCollectorCall(request, collectorToken));
     // ADR-056: chi guarda quale stanza, adesso. Uno per processo, come l'audit
     const scenes = new SceneHub();
     const props = new PropService(options.db);
@@ -645,6 +651,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         });
         // ADR-085: le domande che tornano, viste e fermabili dal pannello
         registerCheckinRoutes(app, { db: options.db, guard });
+        // ADR-138: il pagamento, una sola porta per l'allevamento e per l'incassatore
+        registerAdoptionPaymentRoute(app, { db: options.db, guard, audit, collectorToken });
         // ADR-084: l'adozione — prenotare è pubblico, il resto è dell'allevamento
         registerAdoptionRoutes(app, {
           db: options.db,

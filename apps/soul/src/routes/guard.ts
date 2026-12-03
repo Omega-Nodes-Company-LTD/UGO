@@ -70,10 +70,20 @@ function bearerOf(request: FastifyRequest): string {
  * qualunque rotta. In sviluppo — nessun segreto configurato — la risoluzione
  * dà già un contesto a tutti, quindi il muro c'è e non morde, com'è sempre stato.
  */
-export function registerTokenWall(app: FastifyInstance, audit?: AuditLogger): void {
+export function registerTokenWall(
+  app: FastifyInstance,
+  audit?: AuditLogger,
+  /**
+   * ADR-138: una richiesta che porta una credenziale di macchina valida per
+   * QUELLA rotta (l'incassatore). Non un token di casa: passa il muro e la
+   * rotta stessa la riconosce; qualunque altra rotta resta chiusa.
+   */
+  carriesMachineCredential?: (request: FastifyRequest) => boolean,
+): void {
   const refuse = createAuthGuard(audit);
   app.addHook("onRequest", async (request, reply) => {
     if (request.tenant !== null || !needsToken(request.url)) return;
+    if (carriesMachineCredential?.(request) === true) return;
     // lo stesso rifiuto della guardia, con la stessa riga nel giornale (ADR-049)
     await refuse(request, reply);
   });

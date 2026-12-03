@@ -463,6 +463,13 @@
       "when": 1796215354448,
       "tag": "0065_le-ricevute",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796287164394,
+      "tag": "0067_il-pagamento-dell-incassatore",
+      "breakpoints": true
     }
   ]
 }

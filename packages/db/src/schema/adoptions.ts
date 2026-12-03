@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { adoptionStatus } from "./enums.js";
 import { gosini } from "./gosini.js";
 import { accounts } from "./accounts.js";
@@ -41,6 +41,15 @@ export const adoptions = pgTable(
     /** il riferimento del pagamento: un bonifico, una ricevuta, un id del PSP */
     paymentRef: text("payment_ref"),
     /**
+     * ADR-138: l'id che l'incassatore dà all'incasso. Unico dove c'è (una
+     * stessa ricevuta non paga due pratiche) e opaco: mai un nome né un IBAN.
+     */
+    paymentProviderRef: text("payment_provider_ref"),
+    /** quanto è stato incassato davvero, in centesimi: si confronta con `price_cents` */
+    amountCents: integer("amount_cents"),
+    /** `manual` (l'allevamento ha visto i soldi) o `collector`; `null` = prima di ADR-138 */
+    paidVia: text("paid_via"),
+    /**
      * La voce in catena dell'atto di trasferimento. `null` dopo una consegna
      * vuol dire una cosa precisa e va guardata: la creatura ha cambiato casa
      * ma il libro genealogico non lo sa ancora.
@@ -55,5 +64,10 @@ export const adoptions = pgTable(
     index("adoptions_kennel_idx").on(table.kennelAccountId),
     index("adoptions_buyer_idx").on(table.buyerAccountId),
     index("adoptions_gosino_idx").on(table.gosinoId),
+    uniqueIndex("adoptions_provider_ref_uq")
+      .on(table.paymentProviderRef)
+      .where(sql`${table.paymentProviderRef} is not null`),
+    check("adoptions_paid_via_check", sql`${table.paidVia} is null or ${table.paidVia} in ('manual','collector')`),
+    check("adoptions_amount_check", sql`${table.amountCents} is null or ${table.amountCents} > 0`),
   ],
 );

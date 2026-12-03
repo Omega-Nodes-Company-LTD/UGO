@@ -38,6 +38,8 @@ async function loadAdoptions() {
           chain + "</span>" +
           '<div class="act">' + escape(row.gosinoName) +
           (row.paymentRef ? ' <span class="muted">' + escape(row.paymentRef) + "</span>" : "") +
+          (row.paidVia === "collector" ? ' <span class="muted" data-testid="ad-via">· incassatore</span>' :
+            row.paidVia === "manual" ? ' <span class="muted" data-testid="ad-via">· a mano</span>' : "") +
           "</div>" + (buttons === "" ? "" : '<div class="row">' + buttons + "</div>") + "</div>";
       }).join("");
 

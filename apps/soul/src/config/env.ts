@@ -204,6 +204,18 @@ export const soulEnvSchema = z.object({
   // interno: ruotare la superficie pubblica non deve toccare quella interna.
   // Assente = la reception non esiste e le sue rotte non vengono registrate.
   UGO_RECEPTION_TOKEN: optionalHeaderSecret,
+  // ADR-138: il segreto dell'incassatore automatico. Dedicato (ruotarlo non tocca
+  // reception, telefono né token interno) e abilita UNA sola cosa: il pagamento
+  // di un'adozione (`POST /v1/adozioni/:id/pagamento`). Assente = l'incassatore
+  // non esiste e la rotta resta quella a mano. Almeno 32 caratteri: è un segreto
+  // di macchina, non una frase.
+  UGO_COLLECTOR_TOKEN: z.preprocess(
+    (value) => (typeof value === "string" ? value.trim() : value),
+    z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(32).regex(HEADER_SAFE, headerSecretMessage).optional(),
+    ),
+  ),
   // ADR-128: il gosino al telefono. Il segreto che Omega HQ presenta (dedicato:
   // ruotarlo non tocca la reception né il token interno) e la casa che
   // risponde. Tutti e due o nessuno: assenti = la porta del telefono non esiste.

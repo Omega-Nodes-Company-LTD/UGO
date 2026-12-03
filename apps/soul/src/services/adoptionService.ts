@@ -1,5 +1,8 @@
 import { adoptions, gosini, type DbClient } from "@ugo/db";
-import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+import { listAdoptions, type AdoptionRow } from "./adoptionList.js";
+
+export type { AdoptionRow };
 
 /**
  * L'adozione (ADR-084): il filo fra la vetrina e la consegna.
@@ -16,19 +19,6 @@ import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 
 /** Quanto vale una promessa senza soldi. Poi il cucciolo torna di tutti. */
 export const RESERVATION_DAYS = 7;
-
-export interface AdoptionRow {
-  id: string;
-  gosinoId: string;
-  gosinoName: string;
-  status: string;
-  priceCents: number | null;
-  currency: string;
-  paymentRef: string | null;
-  chainSeq: number | null;
-  reservedAt: Date;
-  deliveredAt: Date | null;
-}
 
 export class AdoptionService {
   public constructor(private readonly db: DbClient) {}
@@ -76,30 +66,8 @@ export class AdoptionService {
   }
 
   /** Le pratiche di una casa: quelle che cede e quelle che riceve. */
-  public async of(accountId: string): Promise<AdoptionRow[]> {
-    const rows = await this.db
-      .select({
-        id: adoptions.id,
-        gosinoId: adoptions.gosinoId,
-        gosinoName: gosini.name,
-        status: adoptions.status,
-        priceCents: adoptions.priceCents,
-        currency: adoptions.currency,
-        paymentRef: adoptions.paymentRef,
-        chainSeq: adoptions.chainSeq,
-        reservedAt: adoptions.reservedAt,
-        deliveredAt: adoptions.deliveredAt,
-      })
-      .from(adoptions)
-      .innerJoin(gosini, eq(adoptions.gosinoId, gosini.id))
-      .where(
-        or(
-          eq(adoptions.kennelAccountId, accountId),
-          eq(adoptions.buyerAccountId, accountId),
-        ),
-      )
-      .orderBy(desc(adoptions.reservedAt));
-    return rows;
+  public of(accountId: string): Promise<AdoptionRow[]> {
+    return listAdoptions(this.db, accountId);
   }
 
   /** La pratica, vista da chi cede: le altre non sono affari suoi. */
@@ -131,7 +99,7 @@ export class AdoptionService {
   public async markPaid(id: string, paymentRef: string, at = new Date()): Promise<boolean> {
     const done = await this.db
       .update(adoptions)
-      .set({ status: "pagata", paidAt: at, paymentRef })
+      .set({ status: "pagata", paidAt: at, paymentRef, paidVia: "manual" })
       .where(and(eq(adoptions.id, id), eq(adoptions.status, "prenotata")))
       .returning({ id: adoptions.id });
     return done.length > 0;
