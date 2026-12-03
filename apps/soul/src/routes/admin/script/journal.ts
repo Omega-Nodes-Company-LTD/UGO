@@ -155,7 +155,7 @@ $("pair-new").addEventListener("click", () => {
   }, "pair-msg");
 });
 
-// ADR-133: il link per chi riceve. Compare una volta sola, in un campo da cui si copia
+// ADR-137: il link per chi riceve. Compare una volta sola, in un campo da cui si copia
 $("entry-new").addEventListener("click", () => {
   void section(async () => {
     const made = await call("/v1/entry-links", { method: "POST", body: JSON.stringify({}) });

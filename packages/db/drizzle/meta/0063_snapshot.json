@@ -1,5 +1,5 @@
 {
-  "id": "5d7170a3-2b89-4a3b-9566-b621988ad367",
+  "id": "4029e79a-92c8-45d2-9d1e-c8b7cc008029",
   "prevId": "1b549863-f67a-42fb-b9a2-6a59ed36995e",
   "version": "7",
   "dialect": "postgresql",
@@ -369,6 +369,43 @@
           "notNull": true,
           "default": 0
         },
+        "subscription_status": {
+          "name": "subscription_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        },
+        "subscription_plan": {
+          "name": "subscription_plan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monthly_budget_usd": {
+          "name": "monthly_budget_usd",
+          "type": "numeric(10, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warning_enabled": {
+          "name": "warning_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warning_scope": {
+          "name": "warning_scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warning_days": {
+          "name": "warning_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "wrapped_data_key": {
           "name": "wrapped_data_key",
           "type": "bytea",
@@ -410,6 +447,22 @@
         "accounts_kind": {
           "name": "accounts_kind",
           "value": "\"accounts\".\"kind\" in ('home', 'business')"
+        },
+        "accounts_subscription_status": {
+          "name": "accounts_subscription_status",
+          "value": "\"accounts\".\"subscription_status\" in ('none', 'trial', 'active', 'suspended', 'cancelled')"
+        },
+        "accounts_warning_scope": {
+          "name": "accounts_warning_scope",
+          "value": "\"accounts\".\"warning_scope\" is null or \"accounts\".\"warning_scope\" in ('all_installations', 'active_subscriptions')"
+        },
+        "accounts_warning_days": {
+          "name": "accounts_warning_days",
+          "value": "\"accounts\".\"warning_days\" is null or \"accounts\".\"warning_days\" between 1 and 31"
+        },
+        "accounts_monthly_budget": {
+          "name": "accounts_monthly_budget",
+          "value": "\"accounts\".\"monthly_budget_usd\" is null or \"accounts\".\"monthly_budget_usd\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -3182,120 +3235,6 @@
           "columns": [
             "gosino_id",
             "date"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.entry_links": {
-      "name": "entry_links",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "account_id": {
-          "name": "account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "token_hash": {
-          "name": "token_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by_token_id": {
-          "name": "created_by_token_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "used_at": {
-          "name": "used_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "token_id": {
-          "name": "token_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "entry_links_account_idx": {
-          "name": "entry_links_account_idx",
-          "columns": [
-            {
-              "expression": "account_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "entry_links_account_id_accounts_id_fk": {
-          "name": "entry_links_account_id_accounts_id_fk",
-          "tableFrom": "entry_links",
-          "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "entry_links_token_id_access_tokens_id_fk": {
-          "name": "entry_links_token_id_access_tokens_id_fk",
-          "tableFrom": "entry_links",
-          "tableTo": "access_tokens",
-          "columnsFrom": [
-            "token_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "entry_links_token_hash_unique": {
-          "name": "entry_links_token_hash_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
           ]
         }
       },

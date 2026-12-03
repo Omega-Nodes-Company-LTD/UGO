@@ -12,7 +12,7 @@ describe("i link universali dell'app (ADR-127, ADR-130)", () => {
     expect(deepLinkTarget(`${ORIGIN}/pair/K7Q2M9XD`, ORIGIN)).toBe(`${ORIGIN}/?pair=K7Q2M9XD`);
   });
 
-  it("porta il link d'ingresso al muso, che chiede un tocco: il segreto non si consuma qui (ADR-133)", () => {
+  it("porta il link d'ingresso al muso, che chiede un tocco: il segreto non si consuma qui (ADR-137)", () => {
     expect(deepLinkTarget(`${ORIGIN}/enter/abc_123-XYZ`, ORIGIN)).toBe(`${ORIGIN}/?enter=abc_123-XYZ`);
     expect(deepLinkTarget(`${ORIGIN}/enter/a%26login%3Dx`, ORIGIN)).toBe(`${ORIGIN}/?enter=a%26login%3Dx`);
     expect(deepLinkTarget(`${ORIGIN}/enter/`, ORIGIN)).toBeUndefined();

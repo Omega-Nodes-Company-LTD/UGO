@@ -4,7 +4,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { hashToken, issueToken, type IssuedToken } from "./tenantAuth.js";
 
 /**
- * Il link d'ingresso per chi riceve la creatura (ADR-133).
+ * Il link d'ingresso per chi riceve la creatura (ADR-137).
  *
  * Un amministratore lo emette dal pannello; chi lo riceve lo apre e tocca un
  * pulsante, e il dispositivo diventa una chiave `member` della casa — la stessa

@@ -25,7 +25,7 @@ in una pagina utente, `[NON VERIFICATO]` non so.
 | 2 | `documentation/05-legale/termini-d-uso.md` | Ha i segnaposto del fornitore |
 | 3 | Il testo di `apps/face/index.html`, `#senses-overlay` («Prima di accendere i sensi») | Dice cosa succede a voce e volto *prima* del permesso del sistema |
 | 4 | `documentation/02-core-features/il-primo-incontro.md` e `le-facce.md` | Dicono a chi entra in casa cosa viene tenuto |
-| 5 | Il link d'ingresso (ADR-133) | Fa entrare una seconda persona, che l'informativa oggi non prevede |
+| 5 | Il link d'ingresso (ADR-137) | Fa entrare una seconda persona, che l'informativa oggi non prevede |
 
 ## 2. Dati del titolare
 
@@ -62,7 +62,7 @@ Trovate leggendo; **nessuna è stata corretta**, perché cosa sia giusto lo deci
    *Domanda al revisore:* è sostenibile? con quale base? o va tolta/limitata (ad esempio: nessuna
    impronta per chi non ha mai ricevuto la spiegazione)?
 2. **«Un solo utente».** `[PAGINA]` L'informativa dice che oggi UGO ha un solo utente. `[CODICE]`
-   Con il link d'ingresso (ADR-133) una seconda persona entra con un token `member`. Non ha un
+   Con il link d'ingresso (ADR-137) una seconda persona entra con un token `member`. Non ha un
    suo profilo né un account, ma ha un accesso e un indirizzo IP trattato nei tentativi.
    *Domanda:* la frase va riscritta? chi è l'interessato per quella persona?
 3. **Il link d'ingresso non è nella tabella dei tempi.** `[CODICE]` Dura 24 h, si conserva solo

@@ -32,7 +32,7 @@ riquadro «In vetrina», ma è dell'allevamento, non dell'acquirente.
 | Sapere il prezzo | `prezzo` nella risposta: `{centesimi, valuta: "EUR"}` oppure `null` («da concordare», che **non** è «gratis») | `[CODICE]` |
 | Pagare | **Non c'è un incassatore**: chi vende segna a mano un **riferimento** (`POST /v1/adozioni/:id/pagamento`) quando ha visto i soldi | `[CODICE]`; scelta B1 di PRIMI_CINQUE_MINUTI: il pagamento sta **fuori** dai cinque minuti |
 | Essere avvisato che è pagata/consegnata | Nessun canale verso l'acquirente | `[MANCA]` |
-| Entrare con la creatura | Link d'ingresso monouso (ADR-133), 24 h | `[CODICE]`; **il canale con cui arriva a chi riceve non esiste** |
+| Entrare con la creatura | Link d'ingresso monouso (ADR-137), 24 h | `[CODICE]`; **il canale con cui arriva a chi riceve non esiste** |
 
 ## 2. I due buchi che il codice rende concreti
 

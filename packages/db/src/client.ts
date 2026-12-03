@@ -107,3 +107,22 @@ export async function withPost<T>(db: DbClient, work: (tx: DbClient) => Promise<
     return work(tx as unknown as DbClient);
   });
 }
+
+/**
+ * ADR-135: la transazione dell'operatore.
+ *
+ * Il listino dei piani e il cambio sono dell'INSTALLAZIONE, non di una casa: nessun `account_id`, e quindi
+ * nessuna politica per casa. Le loro politiche lasciano passare solo `app.operator = 'on'`, e questo è l'UNICO
+ * punto che lo dichiara.
+ *
+ * **`set_config(..., true)` è locale alla transazione**, come per `app.account_id` in `withAccount`: il pool
+ * riusa le connessioni, e un valore che sopravvivesse alla richiesta renderebbe il listino leggibile da chi
+ * arriva dopo. Chi chiama DEVE aver già verificato che il token è quello dell'operatore (`isInstallationOperator`):
+ * questa funzione non controlla chi è, apre solo la porta.
+ */
+export async function withOperator<T>(db: DbClient, work: (tx: DbClient) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.operator', 'on', true)`);
+    return work(tx as unknown as DbClient);
+  });
+}

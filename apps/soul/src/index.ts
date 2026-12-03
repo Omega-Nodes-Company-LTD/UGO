@@ -617,7 +617,20 @@ const app = buildServer({
     privacy,
     ...(soulExport !== undefined && { soulExport }),
     speciesMap,
-    stats: { dailyBudgetUsd: env.UGO_DAILY_BUDGET_USD, timezone: env.TZ },
+    stats: {
+      dailyBudgetUsd: env.UGO_DAILY_BUDGET_USD,
+      timezone: env.TZ,
+      costs: {
+        models: {
+          chat: env.OPENROUTER_CHAT_MODEL,
+          voice: env.OPENROUTER_TTS_MODEL,
+          embeddings: env.OPENROUTER_EMBED_MODEL,
+          dictation: env.OPENROUTER_STT_MODEL,
+          vision: env.OPENROUTER_VISION_MODEL,
+        },
+        capAlertDays: env.UGO_CAP_ALERT_DAYS,
+      },
+    },
     registry,
     initiative,
     ...(env.UGO_INTERNAL_TOKEN !== undefined && { internalToken: env.UGO_INTERNAL_TOKEN }),

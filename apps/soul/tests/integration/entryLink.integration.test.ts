@@ -17,7 +17,7 @@ import { ENTRY_LINK_TTL_MS } from "../../src/services/entryLink.js";
 import { issueToken } from "../../src/services/tenantAuth.js";
 
 /**
- * ADR-133: il link d'ingresso monouso per chi riceve la creatura, sul giro
+ * ADR-137: il link d'ingresso monouso per chi riceve la creatura, sul giro
  * vero — Postgres reale, server reale, richieste HTTP vere (inject).
  *
  * La prova che conta di più è la terza: aprire il link NON lo consuma. Un link
@@ -90,7 +90,7 @@ const redeem = (secret: string, ip: string = nextIp()) =>
     payload: { secret, deviceLabel: "iPhone di prova" },
   });
 
-describe("il link d'ingresso (ADR-133)", () => {
+describe("il link d'ingresso (ADR-137)", () => {
   it("lo emette chi amministra, e nel database c'è solo l'hash", async () => {
     const link = await issue();
     const rows = await db.select().from(entryLinks);

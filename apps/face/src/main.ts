@@ -131,7 +131,7 @@ NativeApp.addListener("appUrlOpen", ({ url }) => {
 const loginSecret = params.get("login");
 const entrySecret = params.get("enter");
 if (loginSecret !== null && loginSecret !== "") void pairing.redeem(loginSecret);
-// ADR-133: il link per chi riceve — un pulsante, e il consumo è il tocco
+// ADR-137: il link per chi riceve — un pulsante, e il consumo è il tocco
 else if (entrySecret !== null && entrySecret !== "") pairing.showEntry(entrySecret);
 else if (params.get("pair") !== null) pairing.show(params.get("pair") ?? undefined);
 

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { createContext, Script } from "node:vm";
 import { type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import {
   beings,
@@ -23,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { FirstMeeting } from "../../src/services/firstMeeting.js";
 import { GosinoRegistry } from "../../src/services/pack/runtimes.js";
 import { InitiativeSwitch } from "../../src/services/volition/initiativeSwitch.js";
+import { ADMIN_SCRIPT } from "../../src/routes/admin/script.js";
 import { buildServer } from "../../src/server.js";
 import { addBeing, createHouse, type TestHouse } from "./helpers/tenancy.js";
 
@@ -346,9 +348,9 @@ describe("il pannello guarda una casa sola", () => {
   let vicini: TestHouse;
   let loroBeing: string;
   const mine = (url: string) =>
-    get(url.includes("?") ? `${url}&casa=${accountId}` : `${url}?account=${accountId}`);
+    get(url.includes("?") ? `${url}&account=${accountId}` : `${url}?account=${accountId}`);
   const theirs = (url: string) =>
-    get(url.includes("?") ? `${url}&casa=${vicini.id}` : `${url}?account=${vicini.id}`);
+    get(url.includes("?") ? `${url}&account=${vicini.id}` : `${url}?account=${vicini.id}`);
 
   beforeAll(async () => {
     vicini = await createHouse(db, "casa-vicini-pannello", { name: "i vicini" });
@@ -404,6 +406,35 @@ describe("il pannello guarda una casa sola", () => {
 
     expect((await mine("/v1/relations")).body).not.toContain(loroBeing);
     expect((await theirs("/v1/relations")).body).toContain(loroBeing);
+  });
+
+  it("la chiamata vera del pannello arriva alla casa giusta: la sua scoped() e il server, insieme", async () => {
+    // `scoped()` è ESTRATTA dallo script servito, non riscritta. Il pannello mandava `?casa=` e il
+    // server leggeva `?account=` da quando ADR-092 ha rinominato la parola solo lato server: con due
+    // case e il token da operatore OGNI chiamata rispondeva 400 «Which house?», e i test restavano
+    // verdi perché provavano la forma dell'indirizzo (script.test) e il server (qui, con `account=`
+    // scritto a mano), mai le due cose insieme. Se un lato cambia nome e l'altro no, qui cade.
+    const source = /const scoped = \(path\) => \{[\s\S]*?\n\};/.exec(ADMIN_SCRIPT)?.[0];
+    expect(source, "scoped() moved or was renamed").toBeDefined();
+    const context = createContext({ ACCOUNT: vicini.id });
+    const scoped = new Script(`${source ?? ""}; scoped`).runInContext(context) as (
+      path: string,
+    ) => string;
+
+    const theirsViaPanel = await get(scoped("/v1/stats"));
+    expect(theirsViaPanel.statusCode).toBe(200);
+    expect(theirsViaPanel.json<{ counts: { memories: number } }>().counts.memories).toBe(1);
+
+    context.ACCOUNT = accountId;
+    const oursViaPanel = await get(scoped("/v1/relations"));
+    expect(oursViaPanel.statusCode).toBe(200);
+    expect(oursViaPanel.body).not.toContain(loroBeing);
+    // con una query già presente, come fa il pannello con `/v1/stats?gosino=…`
+    expect((await get(scoped(`/v1/stats?gosino=${ugo}`))).statusCode).toBe(200);
+
+    // il vecchio nome NON vale: il server non legge `casa`, e un operatore con due case riceve 400
+    const old = await get(`/v1/stats?casa=${vicini.id}`);
+    expect(old.statusCode).toBe(400);
   });
 
   it("keeps the archive and the graph on this side of the fence", async () => {

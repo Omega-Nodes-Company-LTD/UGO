@@ -9,7 +9,7 @@ const OPEN_EXACT = new Set([
   "/v1/pair",
   "/v1/login/email",
   "/v1/login/redeem",
-  // ADR-133: il tocco di chi riceve. L'EMISSIONE (`/v1/entry-links`) vuole un token
+  // ADR-137: il tocco di chi riceve. L'EMISSIONE (`/v1/entry-links`) vuole un token
   "/v1/entry-links/redeem",
   "/v1/version",
   "/v1/vetrina",
@@ -118,7 +118,7 @@ export function cookieValue(header: string | undefined, name: string): string | 
   return undefined;
 }
 
-/** apple-app-site-association: i link `/pair/*`, `/login/*` e `/enter/*` aprono l'app (C1, ADR-133). */
+/** apple-app-site-association: i link `/pair/*`, `/login/*` e `/enter/*` aprono l'app (C1, ADR-137). */
 export function appleAppSiteAssociation(appIds: readonly string[]): unknown {
   return {
     applinks: {

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { accessTokens, createDbClient, entryLinks, PRIME_ACCOUNT_ID } from "@ugo/db";
 import { eq } from "drizzle-orm";
 
-// ADR-133: il link d'ingresso per chi riceve la creatura, nel browser vero contro il
+// ADR-137: il link d'ingresso per chi riceve la creatura, nel browser vero contro il
 // soul vero. La prova che conta: APRIRE il link non lo consuma (le anteprime dei
 // messaggi lo aprono da sole); il tocco sul pulsante sì, e dà una chiave `member`.
 

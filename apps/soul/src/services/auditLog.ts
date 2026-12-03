@@ -42,6 +42,14 @@ export const AUDIT_VERBS = [
   "dream_failed",
   /** una famiglia nuova sotto lo stesso server (`ugo casa nuova`) */
   "account_created",
+  /** UGOMKT-7: l'operatore ha cambiato lo stato di abbonamento di una casa (configurazione, non un pagamento) */
+  "account_subscription_set",
+  /** ADR-135: l'operatore ha creato o cambiato un piano del listino: nel giornale il codice, mai un testo */
+  "plan_set",
+  /** ADR-136: l'operatore ha registrato una ricevuta (o uno storno) di una casa: nel giornale gli id, mai l'importo */
+  "receipt_recorded",
+  /** ADR-135: l'operatore ha aggiunto un tasso di cambio (a mano o dalla BCE): nel giornale la data, mai altro */
+  "exchange_rate_set",
   /** un token emesso: nel giornale il suo id, mai il segreto */
   "token_issued",
   /** ADR-100: una chiave di casa bruciata dal pannello, non da psql */
@@ -104,9 +112,9 @@ export const AUDIT_VERBS = [
   "pairing_code_issued",
   /** ADR-127: un dispositivo entrato con un codice — l'id della chiave nata */
   "device_paired",
-  /** ADR-133: un link d'ingresso emesso dal pannello — mai il segreto */
+  /** ADR-137: un link d'ingresso emesso dal pannello — mai il segreto */
   "entry_link_issued",
-  /** ADR-133: un dispositivo entrato col link — l'id della chiave nata */
+  /** ADR-137: un dispositivo entrato col link — l'id della chiave nata */
   "entry_link_redeemed",
   /** ADR-132: l'anima di una creatura esportata in un archivio .ugosoul — mai la frase, mai il contenuto */
   "soul_export",

@@ -21,7 +21,7 @@ describe("the token wall (ADR-127)", () => {
     "/v1/memories/search",
     "/v1/privacy/export",
     "/v1/pairing-codes",
-    // ADR-133: emettere un link d'ingresso è dell'amministratore; solo il tocco è aperto
+    // ADR-137: emettere un link d'ingresso è dell'amministratore; solo il tocco è aperto
     "/v1/entry-links",
     "/v1/mcp",
   ])("closes %s", (path) => {

@@ -9,6 +9,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { subscriptionPlans } from "./commercial.js";
 import { bytea } from "./types.js";
 
 /**
@@ -109,6 +110,30 @@ export const accounts = pgTable(
    */
   photoRetentionHours: integer("photo_retention_hours").notNull().default(0),
   /**
+   * UGOMKT-7: lo stato dell'abbonamento di questa casa. **Configurazione amministrativa, non
+   * prova di pagamento**: nessun pagamento è implementato, e `active` non vuol dire «pagato».
+   * Lo cambia solo l'operatore dell'installazione; non si deduce mai da uso o costo, ed è
+   * indipendente dal budget. `none` per default: ogni installazione esistente resta com'era.
+   */
+  subscriptionStatus: text("subscription_status").notNull().default("none"),
+  /** ADR-135: il piano è una chiave del listino (`subscription_plans`), non più testo libero */
+  subscriptionPlan: text("subscription_plan").references(() => subscriptionPlans.code, {
+    onUpdate: "cascade",
+    onDelete: "restrict",
+  }),
+  /**
+   * UGOMKT-7: budget MENSILE della casa, in dollari. `null` = nessun budget mensile = nessun
+   * avviso di esaurimento. **Solo avvisa, non ferma niente**: l'unico tetto che blocca le
+   * chiamate resta `dailyBudgetUsd`.
+   */
+  monthlyBudgetUsd: numeric("monthly_budget_usd", { precision: 10, scale: 4 }),
+  /** UGOMKT-7: avvisi di costo di questa casa. `null` = non deciso qui, vale il default (acceso) */
+  warningEnabled: boolean("warning_enabled"),
+  /** `all_installations` (default) o `active_subscriptions`; `null` = il default */
+  warningScope: text("warning_scope"),
+  /** soglia in giorni; `null` = il default d'ambiente (`UGO_CAP_ALERT_DAYS`, 3) */
+  warningDays: integer("warning_days"),
+  /**
    * Questo commento è la prova (con la sua assenza) che ADR-113 è qui: le
    * colonne `lat`/`lon`/`place` NON stanno più su `accounts` — sono nella
    * tabella `places`. La migrazione `0056_i-luoghi-dell-account` le ha
@@ -131,6 +156,22 @@ export const accounts = pgTable(
       sql`${table.photoRetentionHours} in (0, 6, 12, 24, 48, 72)`,
     ),
     check("accounts_kind", sql`${table.kind} in ('home', 'business')`),
+    check(
+      "accounts_subscription_status",
+      sql`${table.subscriptionStatus} in ('none', 'trial', 'active', 'suspended', 'cancelled')`,
+    ),
+    check(
+      "accounts_warning_scope",
+      sql`${table.warningScope} is null or ${table.warningScope} in ('all_installations', 'active_subscriptions')`,
+    ),
+    check(
+      "accounts_warning_days",
+      sql`${table.warningDays} is null or ${table.warningDays} between 1 and 31`,
+    ),
+    check(
+      "accounts_monthly_budget",
+      sql`${table.monthlyBudgetUsd} is null or ${table.monthlyBudgetUsd} >= 0`,
+    ),
   ],
 );
 

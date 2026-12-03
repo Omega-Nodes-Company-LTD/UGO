@@ -36,7 +36,7 @@ export const pairingCodes = pgTable(
 );
 
 /**
- * Il link d'ingresso per chi riceve la creatura (ADR-133): 24 ore, una volta
+ * Il link d'ingresso per chi riceve la creatura (ADR-137): 24 ore, una volta
  * sola, dà una chiave `member`. Si consuma con un tocco (POST), mai con
  * l'apertura (GET): le anteprime dei messaggi lo brucerebbero.
  */

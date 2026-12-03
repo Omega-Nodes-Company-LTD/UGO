@@ -17,7 +17,7 @@ vuota finché non firma qualcuno con titolo. Dove cito un articolo o un'autorit�
 memoria e va verificato**: ogni riferimento è `[NON VERIFICATO]` finché il revisore non lo conferma.
 
 Letto: `informativa-privacy.md` v1.1.1, `termini-d-uso.md` v1.0.2, `il-primo-incontro.md`,
-il testo di `#senses-overlay`, ADR-057 e ADR-133. **Non letto:** `le-facce.md` e `i-tuoi-dati.md`.
+il testo di `#senses-overlay`, ADR-057 e ADR-137. **Non letto:** `le-facce.md` e `i-tuoi-dati.md`.
 
 ## 1. Il giudizio in una riga
 
@@ -102,7 +102,7 @@ testi o un'impostazione, non codice nuovo (§5).
   oblio che distrugge tutte le impronte ignote (ADR-057).
 - **Interruttori a monte**: `is_minor`, `no_vision`, `no_audio` fermano il riconoscimento prima di
   codificare (ADR-016), e con rifiuto l'impronta si distrugge comunque.
-- **Il link d'ingresso**: monouso, solo impronta in archivio, audit senza segreto (ADR-133).
+- **Il link d'ingresso**: monouso, solo impronta in archivio, audit senza segreto (ADR-137).
 - **La schermata dice la verità** su cosa fa la camera (ritaglio al server, impronta cifrata):
   l'errore sta in cosa **non** dice, non in cosa dice.
 - **Onestà sui limiti**: la dettatura senza «nessuna conservazione» è scritta nell'informativa.

@@ -1,10 +1,10 @@
-# ADR-133 — Il link d'ingresso monouso per chi riceve la creatura
+# ADR-137 — Il link d'ingresso monouso per chi riceve la creatura
 
-**Stato: ACCETTATA** (proprietario, 2026-11-29: «accept ADR-133 and build the entry link»). La
+**Stato: ACCETTATA** (proprietario, 2026-11-29: «accept ADR-137 and build the entry link»). La
 scelta fra le alternative era una raccomandazione dell'assistente (link monouso da `member`, via
 rotta) e il proprietario l'ha accettata con la richiesta di costruirla; **le 24 ore restano un
 default di lavoro, non una misura**. Costruita nella stessa fase (UGOMKT-11, lavoro 1 di
-`PRIMI_CINQUE_MINUTI.md` §8): migrazione `0063_il-link-d-ingresso`, `services/entryLink.ts`, rotte in
+`PRIMI_CINQUE_MINUTI.md` §8): migrazione `0066_il-link-d-ingresso`, `services/entryLink.ts`, rotte in
 `routes/deviceAccess.ts`, pulsante in `/admin`, schermata in `apps/face`.
 
 ## Contesto

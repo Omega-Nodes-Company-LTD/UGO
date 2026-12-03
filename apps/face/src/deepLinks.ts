@@ -28,7 +28,7 @@ export function deepLinkTarget(link: string, origin: string): string | undefined
   }
   if (kind === "login") return `${origin}/login/${encodeURIComponent(raw)}`;
   if (kind === "pair") return `${origin}/?pair=${encodeURIComponent(raw)}`;
-  // ADR-133: come il codice, il segreto non si consuma qui: il muso chiede un tocco
+  // ADR-137: come il codice, il segreto non si consuma qui: il muso chiede un tocco
   if (kind === "enter") return `${origin}/?enter=${encodeURIComponent(raw)}`;
   return undefined;
 }

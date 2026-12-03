@@ -34,7 +34,7 @@ export class PairingScreen {
   private readonly status = element("pair-status");
   private readonly codeInput = element("pair-code-input") as HTMLInputElement;
   private readonly emailInput = element("pair-email-input") as HTMLInputElement;
-  // ADR-133: il link per chi riceve la creatura
+  // ADR-137: il link per chi riceve la creatura
   private readonly entryOverlay = element("entry-overlay");
   private readonly entryStatus = element("entry-status");
   private entrySecret: string | undefined;

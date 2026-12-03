@@ -77,7 +77,7 @@ export function registerDeviceAccessRoutes(app: FastifyInstance, deps: DeviceAcc
     return reply.code(201).send({ code: made.code, expiresAt: made.expiresAt.toISOString() });
   });
 
-  // ADR-133: il link per chi riceve la creatura. Come il codice, lo emette solo chi amministra
+  // ADR-137: il link per chi riceve la creatura. Come il codice, lo emette solo chi amministra
   app.post("/v1/entry-links", { preHandler: deps.guard }, async (request, reply) => {
     if (deps.publicUrl === undefined) {
       return problem(reply, 501, "Entry links need the house to be on the web (UGO_PUBLIC_URL)");

@@ -60,7 +60,7 @@ finestra** e li fa il conduttore *prima* che la persona arrivi (sezione 2). Ques
    di prova, fa lui l'allevamento — prenotazione con una **casa di prova** (la persona non
    inventa nessun nome), pagamento segnato, consegna. **Nessuno di questi passi si cronometra**:
    la persona non vede mai la vetrina. Poi prepara l'**ingresso**: dal 2026-11-29 esiste il
-   **link d'ingresso monouso** (ADR-133: da `/admin`, «Link d'ingresso», 24 h, si consuma col tocco
+   **link d'ingresso monouso** (ADR-137: da `/admin`, «Link d'ingresso», 24 h, si consuma col tocco
    su «Entra» e non con l'apertura) oltre al **codice di abbinamento**. Il link è il caso che la
    spec vuole provare; **il canale con cui arriva alla persona** (messaggio, di persona) **non è
    deciso**. Scrive in testa alla scheda **cosa riceve la persona** e come: le cinque sessioni devono

@@ -63,8 +63,14 @@ function bytea(value: Buffer): string {
 export function prepareRow(source: Record<string, unknown>, context: PrepareContext): Prepared {
   const row: Record<string, unknown> = {};
   const ignored: string[] = [];
+  // Ciò che l'esportatore non scrive mai, l'importatore non lo legge mai. Senza questo, un archivio costruito a mano
+  // poteva portare `subscription_status: "active"`, un budget o `metabolism: true` e vederli scritti: l'archivio non
+  // è un'autorità sulla configurazione dell'installazione ospitante (ADR-133/135), e le colonne di `drop` sono
+  // esattamente quelle. Per un archivio onesto non cambia niente (le colonne non ci sono); per gli altri tornano
+  // al default e finiscono tra le «ignorate» del rapporto.
+  const dropped = new Set(Object.keys(context.policy.drop ?? {}));
   for (const [column, value] of Object.entries(source)) {
-    if (context.columns.has(column)) row[column] = value;
+    if (!dropped.has(column) && context.columns.has(column)) row[column] = value;
     else ignored.push(column);
   }
 
