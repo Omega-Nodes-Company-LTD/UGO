@@ -34,8 +34,15 @@ export class PairingScreen {
   private readonly status = element("pair-status");
   private readonly codeInput = element("pair-code-input") as HTMLInputElement;
   private readonly emailInput = element("pair-email-input") as HTMLInputElement;
+  // ADR-137: il link per chi riceve la creatura
+  private readonly entryOverlay = element("entry-overlay");
+  private readonly entryStatus = element("entry-status");
+  private entrySecret: string | undefined;
 
   public constructor(private readonly deps: PairingDeps) {
+    element("entry-submit").addEventListener("click", () => {
+      void this.enter();
+    });
     element("pair-form").addEventListener("submit", (event) => {
       event.preventDefault();
       void this.pair(this.codeInput.value);
@@ -47,6 +54,9 @@ export class PairingScreen {
   }
 
   public show(prefill?: string): void {
+    // chi arriva da un link d'ingresso ha già la sua schermata (un pulsante): il primo 401
+    // non deve coprirla con «Fammi entrare», che gli chiederebbe un codice che non ha
+    if (this.entrySecret !== undefined) return;
     if (prefill !== undefined) this.codeInput.value = prefill;
     this.overlay.hidden = false;
   }
@@ -106,6 +116,46 @@ export class PairingScreen {
       return;
     }
     this.say("Se l'indirizzo è quello giusto, ti è arrivato un link: vale 15 minuti.");
+  }
+
+  /**
+   * Il link d'ingresso (`?enter=SEGRETO`): si mostra un pulsante e basta. Aprire
+   * la pagina non consuma niente; il consumo è il tocco (`enter`).
+   */
+  public showEntry(secret: string): void {
+    this.entrySecret = secret;
+    this.entryOverlay.hidden = false;
+  }
+
+  public async enter(): Promise<void> {
+    if (this.entrySecret === undefined) return;
+    this.entryStatus.textContent = "Un attimo…";
+    let response: Response;
+    try {
+      response = await fetch(`${this.deps.soulHttp}/v1/entry-links/redeem`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          secret: this.entrySecret,
+          deviceLabel: defaultDeviceLabel(this.deps.userAgent),
+        }),
+      });
+    } catch {
+      // niente rete: il link non si è consumato, si può ritoccare
+      this.entryStatus.textContent = "Non riesco a raggiungere UGO: controlla la connessione e riprova.";
+      return;
+    }
+    if (response.status === 429) {
+      this.entryStatus.textContent = "Troppi tentativi: aspetta un minuto.";
+      return;
+    }
+    const key = await keyFrom(response);
+    if (key === undefined) {
+      this.entryStatus.textContent =
+        "Il link è scaduto o già usato: chiedine un altro a chi te l'ha mandato.";
+      return;
+    }
+    this.keep(key);
   }
 
   /** Il link universale dell'app porta il segreto: lo si scambia con una chiave. */

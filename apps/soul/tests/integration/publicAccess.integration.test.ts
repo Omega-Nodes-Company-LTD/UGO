@@ -121,7 +121,12 @@ describe("the wall", () => {
     expect(aasa.headers["content-type"]).toContain("application/json");
     expect(aasa.json()).toEqual({
       applinks: {
-        details: [{ appIDs: ["8UH44UM49Z.ai.omeganodes.ugo"], components: [{ "/": "/pair/*" }, { "/": "/login/*" }] }],
+        details: [
+          {
+            appIDs: ["8UH44UM49Z.ai.omeganodes.ugo"],
+            components: [{ "/": "/pair/*" }, { "/": "/login/*" }, { "/": "/enter/*" }],
+          },
+        ],
       },
     });
   });

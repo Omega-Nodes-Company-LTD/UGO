@@ -96,6 +96,14 @@ export const JOURNAL_PAGES = `
       <button id="pair-new" data-testid="pair-new">Genera un codice</button>
     </div>
     <p class="msg" id="pair-code" data-testid="pair-code" hidden></p>
+    <p class="lede">Per chi <b>riceve</b> una creatura: un link da mandargli. Lo apre, tocca
+       un pulsante ed entra, con la stessa chiave di un dispositivo abbinato (mai quella del
+       titolare). Vale <b>24 ore</b> e una volta sola; aprirlo non lo brucia, lo brucia il tocco.</p>
+    <div class="row">
+      <button id="entry-new" data-testid="entry-new">Genera un link per chi riceve</button>
+    </div>
+    <input id="entry-url" data-testid="entry-url" readonly hidden aria-label="Il link d'ingresso">
+    <p class="msg" id="entry-note" data-testid="entry-note" hidden></p>
     <p class="msg" id="pair-msg"></p>
   </div>
 

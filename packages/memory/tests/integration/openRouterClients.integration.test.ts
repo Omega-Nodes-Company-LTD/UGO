@@ -158,9 +158,25 @@ describe("la dettatura, su OpenRouter (OpenRouterSttClient)", () => {
     );
     expect(mp3, "la voce di prova non è arrivata").toBeDefined();
 
-    const ears = new OpenRouterSttClient({ db, apiKey: openRouterKey(), timezone: TZ });
+    // Il test è fallito una volta in CI con «unusable» e il log non diceva perché. «unusable» esce da
+    // due strade sole: una risposta 4xx (il client la scrive in `warn` con lo status: 429 e 402
+    // arrivano qui come «il clip è inutilizzabile») o una risposta che non passa lo schema (il client
+    // non scrive niente). Si cattura il `warn` per dire quale delle due, senza toccare il client.
+    const warned: Record<string, unknown>[] = [];
+    const ears = new OpenRouterSttClient({
+      db,
+      apiKey: openRouterKey(),
+      timezone: TZ,
+      logger: { warn: (data) => warned.push(data) },
+    });
     const heard = await ears.transcribe(mp3ToPcm16(mp3 ?? Buffer.alloc(0)));
-    expect(heard.kind).toBe("text");
+    const why =
+      heard.kind === "unusable"
+        ? warned.length > 0
+          ? `il fornitore ha rifiutato il clip con status ${JSON.stringify(warned.map((w) => w.status))}`
+          : "nessun 4xx registrato: la risposta non ha passato lo schema {text}"
+        : `esito «${heard.kind}»`;
+    expect(heard.kind, why).toBe("text");
     if (heard.kind !== "text") return;
     expect(heard.text.toLowerCase()).toMatch(/parma/);
     const rows = await rowsFor(DEFAULT_STT_MODEL);

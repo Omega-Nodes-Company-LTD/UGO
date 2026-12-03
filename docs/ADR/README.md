@@ -142,3 +142,4 @@ Questa directory accoglie le **nuove** decisioni, a partire da **ADR-012**.
 | [134](./134-prezzo-e-cambio-in-un-file-versionato.md) | Il prezzo e il cambio stanno in un file versionato | Superata da ADR-135 |
 | [135](./135-listino-cambio-e-margine-per-casa.md) | Listino per piano, cambio e margine per casa nel database | Accettata |
 | [136](./136-ricevute-mese-in-corso-e-cambio-giornaliero.md) | Le ricevute dell'operatore, il mese in corso proporzionato, il cambio di ogni giorno | Accettata |
+| [137](./137-il-link-d-ingresso-monouso.md) | Il link d'ingresso monouso per chi riceve la creatura | Accettata |
