@@ -64,12 +64,19 @@ jobs:
           fi
           [ -n "$BEFORE" ] && [ -n "$AFTER" ] || { echo "non riesco a leggere il modello «prima» o «dopo»"; exit 1; }
           THRESHOLDS="$RUNNER_TEMP/thresholds.base.json"
+          base_status=""
           if git cat-file -e "$BASE_REF:apps/soul/tests/character/thresholds.json" 2>/dev/null; then
             git show "$BASE_REF:apps/soul/tests/character/thresholds.json" > "$THRESHOLDS"
-            echo "soglie: quelle del ramo base"
+            base_status=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).status)' "$THRESHOLDS")
+          fi
+          if [ "$base_status" = "calibrated" ]; then
+            echo "soglie: quelle del ramo base (calibrate)"
           else
+            # Senza soglie calibrate sul ramo base il controllo non ha niente da far valere, e la PR che le calibra non
+            # potrebbe mai passare il proprio controllo (uovo e gallina). Finché il ramo base non le ha, valgono quelle della
+            # PR: una volta sola, e il giro lo dice. Dopo la prima calibrazione tornano quelle del ramo base.
             cp apps/soul/tests/character/thresholds.json "$THRESHOLDS"
-            echo "soglie: il ramo base non ha il file, valgono quelle della PR (una volta sola)"
+            echo "soglie: il ramo base non ne ha di calibrate (stato: ${base_status:-file assente}), valgono quelle della PR"
           fi
           {
             echo "UGO_CHARACTER_APPROVED=$BEFORE"
