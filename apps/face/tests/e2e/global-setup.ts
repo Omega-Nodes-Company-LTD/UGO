@@ -78,6 +78,10 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       UGO_DAILY_BUDGET_USD: "5",
       UGO_DATA_KEY: randomBytes(32).toString("base64"),
       UGO_INTERNAL_TOKEN: E2E_TOKEN,
+      // ADR-139: il ciclo dell'abbonamento acceso, per provare il muso contro soul vero (senza provider: gli eventi
+      // di pagamento non servono, lo stato si semina a database)
+      UGO_PAYMENTS: "on",
+      UGO_COLLECTOR_TOKEN: "e2e-collector-token-".padEnd(40, "x"),
       S3_ENDPOINT: minio.endpoint,
       S3_ACCESS_KEY: minio.accessKey,
       S3_SECRET_KEY: minio.secretKey,

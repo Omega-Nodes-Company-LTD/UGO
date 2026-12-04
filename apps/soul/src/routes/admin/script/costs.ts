@@ -119,6 +119,7 @@ async function loadCosts() {
   // ADR-135: il listino, il cambio e il margine, solo per l'operatore (il piano dell'abbonamento è una tendina
   // dei piani del listino: va riempita PRIMA di scegliere il valore)
   await loadCommercial(report);
+  await loadLifecycle();
   fillCostSettings(report);
   $("costs-status").innerHTML = view.status;
   $("costs-alert").innerHTML = view.alert;

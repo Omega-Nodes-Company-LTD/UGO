@@ -211,6 +211,27 @@ export const soulEnvSchema = z.object({
   // interno: ruotare la superficie pubblica non deve toccare quella interna.
   // Assente = la reception non esiste e le sue rotte non vengono registrate.
   UGO_RECEPTION_TOKEN: optionalHeaderSecret,
+  // ADR-138: il segreto dell'incassatore automatico. Dedicato (ruotarlo non tocca
+  // reception, telefono né token interno) e abilita UNA sola cosa: il pagamento
+  // di un'adozione (`POST /v1/adozioni/:id/pagamento`). Assente = l'incassatore
+  // non esiste e la rotta resta quella a mano. Almeno 32 caratteri: è un segreto
+  // di macchina, non una frase.
+  UGO_COLLECTOR_TOKEN: z.preprocess(
+    (value) => (typeof value === "string" ? value.trim() : value),
+    z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(32).regex(HEADER_SAFE, headerSecretMessage).optional(),
+    ),
+  ),
+  // ADR-139: il ciclo dell'abbonamento (prova, rinnovo, recesso). SPENTO di default:
+  // il testo di recesso e rinnovo aspetta il revisore (V4/E1), e una funzione che
+  // tocca i soldi non si accende da sola. `on` vuole l'incassatore: gli eventi di
+  // pagamento arrivano da lui, e senza di lui la prova non potrebbe mai convertirsi.
+  // ADR-140: il segreto con cui Stripe firma i webhook (`whsec_…`). Assente = la rotta del webhook non esiste.
+  STRIPE_WEBHOOK_SECRET: optionalHeaderSecret,
+  UGO_PAYMENTS: z.enum(["on", "off"]).default("off"),
+  UGO_TRIAL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  UGO_WITHDRAWAL_DAYS: z.coerce.number().int().min(1).max(60).default(14),
   // ADR-128: il gosino al telefono. Il segreto che Omega HQ presenta (dedicato:
   // ruotarlo non tocca la reception né il token interno) e la casa che
   // risponde. Tutti e due o nessuno: assenti = la porta del telefono non esiste.
@@ -332,6 +353,14 @@ export const soulEnvSchema = z.object({
         "UGO_CHAT_LOCAL_FIRST non esiste più (ADR-124): l'ordine della catena è " +
         "solo OpenRouter (ADR-131). Togli la riga.",
       path: ["UGO_CHAT_LOCAL_FIRST"],
+    });
+  }
+  // ADR-139: i pagamenti accesi senza l'incassatore sono una prova che non può convertirsi
+  if (env.UGO_PAYMENTS === "on" && env.UGO_COLLECTOR_TOKEN === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      message: "UGO_PAYMENTS=on richiede UGO_COLLECTOR_TOKEN (ADR-139): gli eventi di pagamento arrivano da lì",
+      path: ["UGO_COLLECTOR_TOKEN"],
     });
   }
   // ADR-128: mezza porta del telefono non è una porta — fail fast (regola 4)

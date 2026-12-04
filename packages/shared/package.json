@@ -15,6 +15,10 @@
     "./props": {
       "types": "./dist/props.d.ts",
       "default": "./dist/props.js"
+    },
+    "./subscription": {
+      "types": "./dist/subscriptionContract.d.ts",
+      "default": "./dist/subscriptionContract.js"
     }
   },
   "scripts": {

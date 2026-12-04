@@ -119,3 +119,17 @@ servono prima di mettere UGO davanti a persone vere, non per le sessioni.
 - Non dice cosa conservino davvero i fornitori nei loro contratti.
 - Non valuta la legge ugandese oltre il nome dell'atto.
 - Non contiene dati personali di partecipanti: nei file solo i codici P1-P5.
+
+## 5. Aggiunta del 2026-12-03 (UGOMKT-8): prova, rinnovo, disdetta e recesso
+
+Nuovo documento da rivedere: **`docs/BOZZA_TERMINI_ABBONAMENTO.md`** (bozza, **non pubblicata**; i termini d'uso pubblicati non sono toccati). Il codice che la fa rispettare è **spento**
+(`UGO_PAYMENTS=off`) finché non c'è la risposta. Si sommano a E1/V4. Nessuna risposta è scritta da chi ha costruito il sistema.
+
+- **H1 — Recesso.** Il diritto di recesso di 14 giorni si applica a questo prodotto? A quali persone (consumatori nell'UE? in Uganda?) e con quale riferimento? Un «gosino» che nasce alla consegna è un contenuto digitale: il recesso si perde con l'inizio dell'esecuzione, e a quali condizioni? *Blocca: la pubblicazione del testo di recesso e l'accensione di `UGO_PAYMENTS`.*
+- **H2 — Rinnovo automatico.** Quali informazioni vanno date **prima** del primo addebito e in quale forma, per una persona nell'UE e per una in Uganda? *Blocca: il testo del rinnovo.*
+- **H3 — «Sospeso» dopo la prova.** I dati della casa si tengono? Per quanto? È compatibile con la minimizzazione e con il diritto all'oblio? *Blocca: cosa si può promettere a chi non converte.*
+- **H4 — IVA.** Prezzo con o senza IVA? Chi la versa, e per chi? *Blocca: il prezzo scritto nei termini.*
+- **H5 — Sufficienza.** Il testo della bozza basta per un consumatore? Cosa manca?
+
+**Posizioni provvisorie del proprietario (2026-12-03), da confermare o correggere**: per H1-H5 il proprietario ha adottato, al posto della risposta del revisore, i valori raccomandati (recesso di 14 giorni offerto a tutti; rinnovo detto prima; i dati non si cancellano da soli dopo la prova; listino IVA esclusa e prezzo mostrato IVA inclusa; testo sufficiente come bozza). **Non sono pareri**: sono scritte in `docs/BOZZA_TERMINI_ABBONAMENTO.md`, in fondo, e il revisore le conferma o le corregge.
+

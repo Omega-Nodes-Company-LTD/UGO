@@ -12,6 +12,9 @@ import { registerAccountRoutes } from "./routes/accounts.js";
 import { registerCommercialRoutes } from "./routes/commercial.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerSubscriptionRoute } from "./routes/subscription.js";
+import { registerSubscriptionEventRoute } from "./routes/subscriptionEvents.js";
+import { registerSubscriptionLifecycleRoutes } from "./routes/subscriptionLifecycle.js";
+import type { LifecycleConfig } from "./services/subscriptionLifecycle.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
 import { registerAdminRoutes } from "./routes/admin/index.js";
 import { registerArchiveRoutes } from "./routes/archive.js";
@@ -43,7 +46,10 @@ import { registerAlbumRoutes } from "./routes/album.js";
 import { registerTieRoutes } from "./routes/ties.js";
 import { registerTransferRoutes } from "./routes/transfer.js";
 import { registerVetrinaRoutes } from "./routes/vetrina.js";
+import { registerAdoptionPaymentRoute } from "./routes/adoptionPayment.js";
+import { registerStripeWebhookRoute } from "./routes/stripeWebhook.js";
 import { registerAdoptionRoutes } from "./routes/adoptions.js";
+import { isCollectorCall } from "./services/collectorAuth.js";
 import { registerListRoutes } from "./routes/lists.js";
 import { registerHouseDocRoutes, type HouseDocsStorage } from "./routes/houseDocs.js";
 import { registerPlaceRoutes } from "./routes/places.js";
@@ -219,6 +225,12 @@ export interface ServerOptions extends HealthDeps {
     initiative?: InitiativeSwitch;
     /** bearer token protecting destructive/expensive routes */
     internalToken?: string;
+    /** ADR-138: il segreto dell'incassatore; assente = si paga solo a mano */
+    collectorToken?: string;
+    /** ADR-140: il segreto del webhook di Stripe; assente = la rotta non esiste */
+    stripeWebhookSecret?: string;
+    /** ADR-139: il ciclo dell'abbonamento (prova, disdetta, recesso); assente = spento e le sue rotte non esistono */
+    payments?: LifecycleConfig;
     dreamTriggerUrl?: string;
     /**
      * ADR-051: the reception's door. Registered only when the dedicated
@@ -371,6 +383,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       registry,
       initiative,
       internalToken,
+      collectorToken,
+      stripeWebhookSecret,
+      payments,
       dreamTriggerUrl,
       reception,
       customers,
@@ -391,7 +406,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     // ADR-049: uno solo, per la stessa ragione per cui `llmClient` e' uno solo
     const audit = createAuditLog(options.db, app.log);
     // ADR-127: subito dopo la risoluzione, prima di ogni rotta
-    registerTokenWall(app, audit);
+    // ADR-138: l'incassatore passa il muro solo sul pagamento di un'adozione
+    registerTokenWall(app, audit, (request) => isCollectorCall(request, collectorToken));
     // ADR-056: chi guarda quale stanza, adesso. Uno per processo, come l'audit
     const scenes = new SceneHub();
     const props = new PropService(options.db);
@@ -435,6 +451,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     });
     // UGOMKT-7: lo stato dell'abbonamento, solo dall'operatore
     registerSubscriptionRoute(app, { db: options.db, guard, audit });
+    // ADR-139: solo con UGO_PAYMENTS=on. Gli eventi di pagamento arrivano dall'incassatore, mai da un token di casa
+    if (payments !== undefined) {
+      registerSubscriptionLifecycleRoutes(app, { db: options.db, guard, audit, config: payments });
+      registerSubscriptionEventRoute(app, { db: options.db, audit, collectorToken });
+    }
     // ADR-136: le ricevute registrate dall'operatore, per casa
     registerReceiptRoutes(app, { db: options.db, guard, audit, timezone: stats?.timezone ?? "Europe/Rome" });
     // ADR-135: il listino dei piani e il cambio, solo dall'operatore
@@ -645,6 +666,12 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         });
         // ADR-085: le domande che tornano, viste e fermabili dal pannello
         registerCheckinRoutes(app, { db: options.db, guard });
+        // ADR-138: il pagamento, una sola porta per l'allevamento e per l'incassatore
+        registerAdoptionPaymentRoute(app, { db: options.db, guard, audit, collectorToken });
+        // ADR-140: Stripe dice che un'adozione è pagata (firmato, e solo col segreto in configurazione)
+        if (stripeWebhookSecret !== undefined) {
+          registerStripeWebhookRoute(app, { db: options.db, audit, secret: stripeWebhookSecret });
+        }
         // ADR-084: l'adozione — prenotare è pubblico, il resto è dell'allevamento
         registerAdoptionRoutes(app, {
           db: options.db,

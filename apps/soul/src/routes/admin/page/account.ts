@@ -445,6 +445,17 @@ export const ACCOUNT_PAGES = `
         <input id="costs-warn-days" type="number" min="1" max="31" step="1" data-testid="costs-warn-days" /></div>
       <button id="costs-settings-save" class="ghost" data-testid="costs-settings-save">Salva</button>
     </div>
+    <div id="costs-lifecycle" class="note" hidden data-testid="costs-lifecycle"></div>
+    <div id="costs-trial" class="note" hidden data-testid="costs-trial">
+      <p class="lede">Puoi aprire per questa casa una prova di <b id="costs-trial-days" data-testid="costs-trial-days">30</b>
+         giorni, <b>senza carta</b>. Si apre una volta sola; finita, non si rinnova da sola e non addebita niente.
+         Il prezzo non si vede qui: lo dice la pagina di chi incassa, prima del primo addebito.</p>
+      <div class="row">
+        <div><label for="costs-trial-plan">Piano</label>
+          <select id="costs-trial-plan" data-testid="costs-trial-plan"></select></div>
+        <button id="costs-trial-open" class="ghost" data-testid="costs-trial-open">Apri la prova</button>
+      </div>
+    </div>
     <div id="costs-sub-box" hidden data-testid="costs-sub-box">
       <p class="lede">Solo l'operatore dell'installazione cambia lo stato dell'abbonamento. &Egrave; una
          configurazione: nessun pagamento &egrave; collegato, e &laquo;attivo&raquo; non vuol dire &laquo;pagato&raquo;.</p>

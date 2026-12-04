@@ -112,6 +112,16 @@ export const AUDIT_VERBS = [
   "pairing_code_issued",
   /** ADR-127: un dispositivo entrato con un codice — l'id della chiave nata */
   "device_paired",
+  /** ADR-138: il pagamento di un'adozione registrato (a mano o dall'incassatore): nel giornale l'id della pratica, mai l'importo né il riferimento */
+  "adoption_paid",
+  /** ADR-139: una casa ha aperto la propria prova: nel giornale la casa, mai il piano né le date */
+  "subscription_trial_started",
+  /** ADR-139: una disdetta chiesta dal titolare (l'abbonamento resta attivo fino a fine periodo) */
+  "subscription_cancel_requested",
+  /** ADR-139: un recesso esercitato dal titolare: il rimborso è di chi incassa */
+  "subscription_withdrawn",
+  /** ADR-139: un evento di pagamento dell'incassatore applicato: la casa e l'esito, mai importo, riferimento o id dell'evento */
+  "subscription_event",
   /** ADR-137: un link d'ingresso emesso dal pannello — mai il segreto */
   "entry_link_issued",
   /** ADR-137: un dispositivo entrato col link — l'id della chiave nata */

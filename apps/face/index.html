@@ -184,6 +184,19 @@
             <p class="lede">Scrivilo su carta. Non lo teniamo e non si può recuperare.</p>
           </div>
         </div>
+        <!-- ADR-139: compare solo se soul ha il ciclo dell'abbonamento acceso (la rotta c'è) -->
+        <div class="mydata-act" id="mydata-sub" data-testid="mydata-sub" hidden>
+          <b>Il tuo abbonamento</b>
+          <ul id="mydata-sub-lines" data-testid="mydata-sub-lines"></ul>
+          <select id="mydata-sub-plan" data-testid="mydata-sub-plan" hidden></select>
+          <button id="mydata-sub-trial" data-testid="mydata-sub-trial" type="button" hidden>Apri la prova</button>
+          <input id="mydata-sub-confirm" data-testid="mydata-sub-confirm" type="text"
+                 autocomplete="off" placeholder="scrivi «prova», «disdici» o «recedo» per confermare" hidden>
+          <button id="mydata-sub-cancel" data-testid="mydata-sub-cancel" type="button" hidden>Disdici</button>
+          <button id="mydata-sub-withdraw" data-testid="mydata-sub-withdraw" type="button" hidden>Recedo</button>
+          <span class="lede">Per disdire o recedere serve il token dell'account, e si scrive la parola
+             della cosa che si fa. Il rimborso, se c'è, lo fa chi incassa.</span>
+        </div>
         <div class="mydata-act">
           <label for="mydata-who">Dimentica qualcuno</label>
           <select id="mydata-who" data-testid="mydata-who"></select>

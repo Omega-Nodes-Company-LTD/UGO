@@ -34,8 +34,6 @@ const bookingSchema = z.object({
   }),
 });
 
-const paymentSchema = z.object({ riferimento: z.string().min(1).max(200) });
-
 export interface AdoptionRoutesDeps {
   db: DbClient;
   guard: PreHandler;
@@ -137,32 +135,7 @@ export function registerAdoptionRoutes(app: FastifyInstance, deps: AdoptionRoute
     return reply.send({ adozioni });
   });
 
-  /**
-   * Il pagamento. **Non è un gateway**: è il punto in cui l'allevamento dice
-   * di aver visto i soldi, con il riferimento che li identifica — un bonifico,
-   * una ricevuta, un id di un incasso. Il giorno che ci sarà un incassatore
-   * automatico chiamerà questa stessa rotta, ed è precisamente perché esiste
-   * che quel giorno non serviranno altre porte.
-   */
-  app.post("/v1/adozioni/:id/pagamento", { preHandler: deps.guard }, async (request, reply) => {
-    const parsed = paymentSchema.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ error: "invalid body" });
-    const { id } = request.params as { id: string };
-    const accountId = await accountScope(deps.db, request, reply, { requireAdmin: true });
-    if (accountId === undefined) return reply;
-    if (!(await guardBreeding(deps.db, accountId, "alleva", reply))) return reply;
-
-    const done = await withMarket(deps.db, async (db) => {
-      const adoptions = new AdoptionService(db);
-      const pratica = await adoptions.ofKennel(accountId, id);
-      if (pratica === undefined) return "missing" as const;
-      if (!(await adoptions.markPaid(id, parsed.data.riferimento))) return { was: pratica.status };
-      return "paid" as const;
-    });
-    if (done === "missing") return reply.status(404).send({ error: "non esiste" });
-    if (done !== "paid") return reply.status(409).send({ error: `non è prenotata: è ${done.was}` });
-    return reply.send({ status: "pagata" });
-  });
+  // Il pagamento vive in `adoptionPayment.ts` (ADR-138): una sola porta, due modi di bussare.
 
   /**
    * La consegna: **qui la creatura cambia casa davvero** (ADR-082) e l'atto va

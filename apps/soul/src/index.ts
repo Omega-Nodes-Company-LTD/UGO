@@ -331,6 +331,7 @@ const face: FaceGateway = new FaceGateway({
   psyche,
   gosinoId: bootstrapExemplar.id,
   firstMeeting: env.UGO_FIRST_MEETING === "on",
+  renewalReminder: env.UGO_PAYMENTS === "on",
   // hour in project TZ so the sleep rule follows Europe/Rome, not the host
   hourOf: (at) =>
     Number(
@@ -440,6 +441,7 @@ const registry = await GosinoRegistry.load({
   localModelUp: () => true,
   initiativeEnabled: (accountId: string) => initiative.on(accountId),
   firstMeeting: env.UGO_FIRST_MEETING === "on",
+  renewalReminder: env.UGO_PAYMENTS === "on",
   // ADR-107: il giudice dell'astensione, sul modello di casa, col suo tetto
   abstain: env.UGO_ABSTAIN === "on",
   judge: judgeText,
@@ -634,6 +636,11 @@ const app = buildServer({
     registry,
     initiative,
     ...(env.UGO_INTERNAL_TOKEN !== undefined && { internalToken: env.UGO_INTERNAL_TOKEN }),
+    ...(env.UGO_COLLECTOR_TOKEN !== undefined && { collectorToken: env.UGO_COLLECTOR_TOKEN }),
+    ...(env.STRIPE_WEBHOOK_SECRET !== undefined && { stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET }),
+    ...(env.UGO_PAYMENTS === "on" && {
+      payments: { trialDays: env.UGO_TRIAL_DAYS, withdrawalDays: env.UGO_WITHDRAWAL_DAYS },
+    }),
     ...(env.UGO_JOBS_TRIGGER_URL !== undefined && { dreamTriggerUrl: env.UGO_JOBS_TRIGGER_URL }),
     ...(audio !== undefined && { audio }),
     // ADR-122: stesse credenziali, secchio diverso — una foto e una
