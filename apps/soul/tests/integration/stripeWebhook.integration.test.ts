@@ -198,6 +198,37 @@ describe("la firma non perdona", () => {
   });
 });
 
+describe("il limite sui tentativi sbagliati", () => {
+  it("20 firme sbagliate dallo stesso indirizzo: poi 429 con retry-after, e il giornale non cresce più", async () => {
+    const limited = make(true);
+    await limited.ready();
+    try {
+      const id = await booked();
+      const body = event(id, "evt_lim_1");
+      for (let i = 0; i < 20; i += 1) expect((await post(limited, body, sign(body, undefined, "whsec_altro"))).statusCode).toBe(400);
+      const rowsBefore = (await db.select().from(auditLog)).length;
+      const blocked = await post(limited, body, sign(body, undefined, "whsec_altro"));
+      expect(blocked.statusCode).toBe(429);
+      expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(0);
+      expect((await db.select().from(auditLog)).length).toBe(rowsBefore);
+      expect((await rowOf(id)).status).toBe("prenotata");
+    } finally {
+      await limited.close();
+    }
+  });
+
+  it("chi bussa giusto non consuma il limite: 25 eventi firmati bene passano tutti", async () => {
+    const limited = make(true);
+    await limited.ready();
+    try {
+      const body = JSON.stringify({ id: "evt_ok_many", type: "invoice.paid", data: { object: {} } });
+      for (let i = 0; i < 25; i += 1) expect((await post(limited, body, sign(body))).statusCode).toBe(200);
+    } finally {
+      await limited.close();
+    }
+  });
+});
+
 describe("cosa non è affare del webhook", () => {
   it("un altro tipo di evento o una sessione che non è di un'adozione: 200 «ignorato», niente cambia", async () => {
     const id = await booked();
