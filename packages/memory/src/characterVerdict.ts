@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { kendallTau, RATE_KEYS, type Drift, type MarkerRates } from "./characterMetrics.js";
 
 /**
@@ -76,4 +77,43 @@ export function characterVerdict(measures: readonly ArchetypeMeasure[], threshol
     }
   }
   return { ok: reasons.length === 0, reasons };
+}
+
+/**
+ * Il file delle soglie (`tests/character/thresholds.json`), letto con uno schema stretto. Una soglia **calibrata** che non
+ * potrebbe mai far fallire niente (un tasso massimo di 1, un ordine minimo di -1…) o che farebbe fallire tutto (zero) non è
+ * una soglia: è un modo di spegnere il controllo con una modifica che sembra un numero. Si rifiuta qui, in una funzione pura.
+ */
+const thresholdsSchema = z.object({
+  maxDriftRatio: z.number().positive(),
+  maxRateDelta: z.number().positive().lt(1),
+  maxWordsDelta: z.number().positive(),
+  minOrderTau: z.number().gt(-1).max(1),
+  minSpreadRatio: z.number().positive().max(1),
+});
+
+const thresholdsFileSchema = z.object({
+  status: z.enum(["uncalibrated", "calibrated"]),
+  thresholds: z.object({
+    maxDriftRatio: z.number(),
+    maxRateDelta: z.number(),
+    maxWordsDelta: z.number(),
+    minOrderTau: z.number(),
+    minSpreadRatio: z.number(),
+  }),
+});
+
+export type ThresholdsFile =
+  | { status: "uncalibrated" }
+  | { status: "calibrated"; thresholds: Thresholds };
+
+export function parseThresholdsFile(raw: unknown): ThresholdsFile {
+  const file = thresholdsFileSchema.parse(raw);
+  if (file.status === "uncalibrated") return { status: "uncalibrated" };
+  const parsed = thresholdsSchema.safeParse(file.thresholds);
+  if (!parsed.success) {
+    const where = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
+    throw new Error(`soglie «calibrated» non valide (${where}): una soglia che non può mai far fallire niente, o che fa fallire tutto, non è calibrata`);
+  }
+  return { status: "calibrated", thresholds: parsed.data };
 }

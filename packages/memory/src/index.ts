@@ -128,5 +128,12 @@ export {
   type RateKey,
   type ReplyMarkers,
 } from "./characterMetrics.js";
-export { characterVerdict, type ArchetypeMeasure, type Thresholds, type Verdict } from "./characterVerdict.js";
+export {
+  characterVerdict,
+  parseThresholdsFile,
+  type ArchetypeMeasure,
+  type Thresholds,
+  type ThresholdsFile,
+  type Verdict,
+} from "./characterVerdict.js";
 export { APPROVED_CHAT_MODEL, isApprovedChatModel } from "./approvedModel.js";

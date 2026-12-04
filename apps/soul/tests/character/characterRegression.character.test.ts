@@ -7,9 +7,8 @@ import {
   characterVerdict,
   LlmClient,
   OpenRouterEmbeddingsClient,
-  type Thresholds,
+  parseThresholdsFile,
 } from "@ugo/memory";
-import { z } from "zod";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { collect, measureAll, summary, type Collected } from "./runner.js";
 import { GOSINI, SITUATIONS } from "./scenarios.js";
@@ -23,6 +22,7 @@ import { GOSINI, SITUATIONS } from "./scenarios.js";
  *   UGO_CHARACTER_APPROVED        il modello «prima» (default: l'approvato nel codice). In una PR è quello del ramo BASE:
  *                                 se la PR cambia anche la costante, confrontare il nuovo con sé stesso passerebbe sempre
  *   UGO_CHARACTER_CANDIDATE       il modello «dopo» (default: l'approvato nel codice)
+ *   UGO_CHARACTER_THRESHOLDS      il file delle soglie (default: quello del ramo). In una PR è la copia del ramo BASE
  *   UGO_CHARACTER_SAMPLES         campioni per situazione, 2..6 (default 3): il tetto è duro, un input fuori scala fa
  *                                 fallire il test, non spendere
  *
@@ -35,16 +35,8 @@ const CANDIDATE = process.env.UGO_CHARACTER_CANDIDATE ?? APPROVED_CHAT_MODEL;
 const SAMPLES = Number(process.env.UGO_CHARACTER_SAMPLES ?? "3");
 const BUDGET_USD = 2;
 
-const thresholdsFile = z.object({
-  status: z.enum(["uncalibrated", "calibrated"]),
-  thresholds: z.object({
-    maxDriftRatio: z.number(),
-    maxRateDelta: z.number(),
-    maxWordsDelta: z.number(),
-    minOrderTau: z.number(),
-    minSpreadRatio: z.number(),
-  }),
-});
+/** In una PR il file delle soglie è quello del ramo BASE (il workflow lo copia): una PR non allarga la propria soglia. */
+const THRESHOLDS_PATH = process.env.UGO_CHARACTER_THRESHOLDS ?? new URL("./thresholds.json", import.meta.url);
 
 let container: StartedPostgreSqlContainer;
 let db: DbClient;
@@ -95,10 +87,10 @@ describe("il carattere al cambio di modello", () => {
   it.runIf(MODE === "compare")(
     "il candidato non fa derivare il carattere oltre le soglie calibrate",
     async () => {
-      const file = thresholdsFile.parse(JSON.parse(readFileSync(new URL("./thresholds.json", import.meta.url), "utf8")));
+      const file = parseThresholdsFile(JSON.parse(readFileSync(THRESHOLDS_PATH, "utf8")));
       // un verdetto senza soglie calibrate non si dà: sarebbe un numero scelto a caso
       if (file.status !== "calibrated") throw new Error("soglie non calibrate: far girare prima UGO_CHARACTER_MODE=calibrate");
-      const thresholds: Thresholds = file.thresholds;
+      const thresholds = file.thresholds;
 
       const approved = await collect(llmFor(APPROVED), embedder(), SAMPLES);
       const candidate = await collect(llmFor(CANDIDATE), embedder(), SAMPLES);

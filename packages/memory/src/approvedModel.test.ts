@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { APPROVED_CHAT_MODEL, isApprovedChatModel } from "./approvedModel.js";
 import { DEFAULT_CHAT_MODEL } from "./chatRequest.js";
@@ -15,3 +16,12 @@ describe("il modello approvato (UGOMKT-9)", () => {
     expect(isApprovedChatModel("")).toBe(false);
   });
 });
+
+describe("il modello approvato e il sogno (stessa variabile, un altro linguaggio)", () => {
+  it("il modello predefinito di ops/jobs è quello approvato: due costanti in due linguaggi non devono divergere in silenzio", () => {
+    const python = readFileSync(new URL("../../../ops/jobs/src/ugo_jobs/config.py", import.meta.url), "utf8");
+    const match = /^DEFAULT_CHAT_MODEL = "([^"]+)"/mu.exec(python);
+    expect(match?.[1]).toBe(APPROVED_CHAT_MODEL);
+  });
+});
+

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { centroid, cosine, embeddingDrift, kendallTau, markerRates, replyMarkers } from "./characterMetrics.js";
-import { characterVerdict, type ArchetypeMeasure, type Thresholds } from "./characterVerdict.js";
+import { characterVerdict, parseThresholdsFile, type ArchetypeMeasure, type Thresholds } from "./characterVerdict.js";
 
 describe("replyMarkers", () => {
   it("una risposta da porcellino pulita non accende nessun marcatore di difetto", () => {
@@ -123,5 +123,37 @@ describe("characterVerdict", () => {
     const flipped = [measure("timidone", 15, { meanWords: 45 }), measure("pigrone", 25), measure("curiosone", 45, { meanWords: 15 })];
     expect(characterVerdict(flipped, { ...THRESHOLDS, maxWordsDelta: 100 }).reasons.join(" ")).toContain("ordine");
     expect(() => characterVerdict([measure("solo", 20)], THRESHOLDS)).toThrow();
+  });
+});
+
+describe("parseThresholdsFile", () => {
+  const good = { maxDriftRatio: 3, maxRateDelta: 0.3, maxWordsDelta: 10, minOrderTau: 0.5, minSpreadRatio: 0.5 };
+
+  it("«uncalibrated» non porta soglie: i numeri del file non contano, nemmeno gli zeri", () => {
+    const zeros = { maxDriftRatio: 0, maxRateDelta: 0, maxWordsDelta: 0, minOrderTau: 0, minSpreadRatio: 0 };
+    expect(parseThresholdsFile({ status: "uncalibrated", thresholds: zeros })).toEqual({ status: "uncalibrated" });
+  });
+
+  it("«calibrated» con soglie sensate le restituisce", () => {
+    expect(parseThresholdsFile({ status: "calibrated", thresholds: good })).toEqual({ status: "calibrated", thresholds: good });
+  });
+
+  it("una soglia che spegne il controllo, o che fa fallire tutto, si rifiuta con il nome del campo", () => {
+    const bad = (over: Partial<Thresholds>): unknown => parseThresholdsFile({ status: "calibrated", thresholds: { ...good, ...over } });
+    expect(() => bad({ maxRateDelta: 1 })).toThrow(/maxRateDelta/);
+    expect(() => bad({ minOrderTau: -1 })).toThrow(/minOrderTau/);
+    expect(() => bad({ minSpreadRatio: 0 })).toThrow(/minSpreadRatio/);
+    expect(() => bad({ maxDriftRatio: 0 })).toThrow(/maxDriftRatio/);
+    expect(() => bad({ maxWordsDelta: -5 })).toThrow(/maxWordsDelta/);
+    expect(() => bad({ maxDriftRatio: Number.POSITIVE_INFINITY })).toThrow();
+  });
+
+  it("estremi validi: maxRateDelta appena sotto 1, minOrderTau appena sopra -1, minSpreadRatio 1", () => {
+    expect(parseThresholdsFile({ status: "calibrated", thresholds: { ...good, maxRateDelta: 0.99, minOrderTau: -0.99, minSpreadRatio: 1 } }).status).toBe("calibrated");
+  });
+
+  it("un file senza stato o con uno stato inventato è un errore, non «calibrato»", () => {
+    expect(() => parseThresholdsFile({ thresholds: good })).toThrow();
+    expect(() => parseThresholdsFile({ status: "ok", thresholds: good })).toThrow();
   });
 });

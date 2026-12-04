@@ -16,14 +16,20 @@ Al modello arriva poco carattere: il blocco di identità condiviso, una riga di 
    - **distinzione fra i gosini**: l'ordine per lunghezza deve reggere (Kendall tau) e la distanza fra il più e il meno loquace non deve schiacciarsi;
    - **deriva semantica**: distanza fra i centri degli embedding, situazione per situazione, divisa per il rumore del modello su sé stesso. Gli embedding misurano il significato, non il tono: stanno accanto ai marcatori, non al posto.
 5. **Soglie calibrate prima di guardare un candidato** (`tests/character/thresholds.json`): il modello approvato contro sé stesso, tre volte, dà il rumore; le soglie si ricavano da lì e non si adattano al candidato. Finché lo stato non è `calibrated` il test **rifiuta** di dare un verdetto.
-6. **Il controllo in CI** (`.github/workflows/character-regression.yml`): su PR che toccano il modello approvato, i prompt o ciò che compone il carattere, e a mano. **Il «prima» è il modello approvato nel ramo BASE**, non nel ramo della PR: se la PR cambiasse anche la costante, confrontare il nuovo con sé stesso passerebbe sempre. Le PR da fork non hanno il segreto: il controllo è saltato, non passato.
+6. **Il controllo in CI** (`.github/workflows/character-regression.yml`): su PR che toccano il modello approvato, i prompt o ciò che compone il carattere, e a mano.
+   - **Il «prima» è il modello approvato nel ramo BASE**, non nel ramo della PR: se la PR cambiasse anche la costante, confrontare il nuovo con sé stesso passerebbe sempre.
+   - **Le soglie sono quelle del ramo BASE**, per la stessa ragione: una PR che cambia modello non deve poter allargare la propria soglia nello stesso colpo. `parseThresholdsFile` (pura) rifiuta in più una soglia «calibrata» che non può mai far fallire niente (tasso massimo 1, ordine minimo −1…) o che fa fallire tutto (zero).
+   - **Il ramo BASE senza il file** (la PR che introduce il controllo, una volta sola): il «prima» è il `DEFAULT_CHAT_MODEL` di quel ramo, cioè il modello che ha girato fino a oggi, e le soglie sono quelle della PR; il giro lo dice. Il primo giro in CI era caduto proprio qui (`git show` su un file che sul ramo base non c'era); ora entrambi i casi sono stati eseguiti in locale.
+   - **Le PR da fork non hanno il segreto**: il job è saltato, e **per GitHub un controllo obbligatorio saltato conta come superato**. Una PR da fork va quindi fatta girare a mano (`workflow_dispatch`) da chi la unisce: non si può contare sul controllo per fermarla.
+7. **Una sola verità per il sogno**: `ops/jobs` legge la stessa variabile con un suo valore predefinito in Python. Un test unitario lo tiene uguale al modello approvato; un valore diverso messo in Coolify per il sogno, invece, **non** ferma niente (il boot check è di soul).
 
 ## Cosa NON è fatto (e perché)
 - **La calibrazione sul modello vero non è stata fatta.** Il tentativo di questa sessione ha dato **401** da OpenRouter con la chiave del `.env` locale: il codice, i test puri e il giro con Postgres arrivano fin lì, ma non ci sono numeri. Finché non ci sono, il controllo non dà verdetti e **la promessa non va scritta in nessuna pagina**.
 - **Non prova che nessun aggiornamento cambi il carattere**: dice se, su un insieme fisso di situazioni, due modelli si comportano da gosini che restano sé stessi.
 - **Il sogno, il giudice e l'iniziativa** usano lo stesso modello e non sono coperti (il banco della memoria copre in parte il giudice).
 - **Un cambio di prompt** (`identity.it.md`, `rules.it.md`) è anch'esso un cambio di carattere, ma non è un cambio di modello: il workflow parte anche su quei file (stesso modello, prima e dopo del codice), senza però un confronto fra due versioni del prompt. Da fare a parte.
-- Rendere il controllo **obbligatorio** è una regola del ramo su GitHub, fuori dal repository: va fatta da chi può.
+- Rendere il controllo **obbligatorio** è una regola del ramo su GitHub, fuori dal repository: va fatta da chi può. Manca anche un `CODEOWNERS` su `thresholds.json`, `approvedModel.ts` e il workflow (serve il nome di chi li approva: non lo invento).
+- **Il rumore è sottostimato con pochi campioni** (ogni campione è più vicino al centro del proprio gruppo che a uno nuovo): i rapporti di un modello contro sé stesso stanno sopra 1. È una ragione in più per ricavare le soglie dalla calibrazione e non da un numero scelto.
 
 ## Alternative scartate
 1. **Istantanee delle risposte «di prima» nel repository.** Si invecchiano, e confrontano un fornitore di ieri con uno di oggi.

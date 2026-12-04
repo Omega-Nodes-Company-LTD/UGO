@@ -29,7 +29,8 @@ permissions:
 
 jobs:
   character:
-    # le PR da fork non hanno il segreto: lì il controllo non può girare, e lo dice (saltato), non passa in silenzio
+    # le PR da fork non hanno il segreto: lì il controllo non può girare. ATTENZIONE: per GitHub un controllo obbligatorio
+    # SALTATO conta come superato, quindi una PR da fork va fatta girare a mano (workflow_dispatch) da chi la unisce.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     name: character drift (real model)
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
@@ -44,20 +45,42 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: il modello "prima" è quello approvato nel ramo BASE
-        # se la PR cambiasse anche la costante, confrontare il nuovo con sé stesso passerebbe sempre
+      - name: il «prima» e le soglie sono quelli del ramo BASE
+        # Il «prima» è il modello approvato nel ramo BASE: se la PR cambiasse anche la costante, il nuovo contro sé stesso
+        # passerebbe sempre. Le SOGLIE sono quelle del ramo BASE per la stessa ragione: una PR che cambia modello non deve
+        # poter allargare la propria soglia nello stesso colpo. Se il ramo BASE non ha ancora il file (la PR che lo introduce),
+        # il «prima» è il modello predefinito di quel ramo, cioè quello che ha girato fino a oggi, e le soglie sono quelle
+        # della PR: succede una volta sola, e il giro lo dice.
         run: |
           BASE_REF="${{ github.event.pull_request.base.sha || 'origin/main' }}"
-          BEFORE=$(git show "$BASE_REF:packages/memory/src/approvedModel.ts" | sed -n 's/^export const APPROVED_CHAT_MODEL = "\(.*\)";$/\1/p')
-          AFTER=$(sed -n 's/^export const APPROVED_CHAT_MODEL = "\(.*\)";$/\1/p' packages/memory/src/approvedModel.ts)
-          [ -n "$BEFORE" ] && [ -n "$AFTER" ] || { echo "non riesco a leggere il modello approvato"; exit 1; }
-          echo "UGO_CHARACTER_APPROVED=$BEFORE" >> "$GITHUB_ENV"
-          if [ -n "${{ github.event.inputs.candidate_model || '' }}" ]; then
-            echo "UGO_CHARACTER_CANDIDATE=${{ github.event.inputs.candidate_model }}" >> "$GITHUB_ENV"
+          read_const() { grep "^export const $1 = " | head -1 | cut -d'"' -f2; }
+          AFTER=$(read_const APPROVED_CHAT_MODEL < packages/memory/src/approvedModel.ts)
+          if git cat-file -e "$BASE_REF:packages/memory/src/approvedModel.ts" 2>/dev/null; then
+            BEFORE=$(git show "$BASE_REF:packages/memory/src/approvedModel.ts" | read_const APPROVED_CHAT_MODEL)
+            echo "il «prima» è il modello approvato del ramo base"
           else
-            echo "UGO_CHARACTER_CANDIDATE=$AFTER" >> "$GITHUB_ENV"
+            BEFORE=$(git show "$BASE_REF:packages/memory/src/chatRequest.ts" | read_const DEFAULT_CHAT_MODEL)
+            echo "il ramo base non ha ancora approvedModel.ts: il «prima» è il suo DEFAULT_CHAT_MODEL"
           fi
-          echo "prima: $BEFORE"
+          [ -n "$BEFORE" ] && [ -n "$AFTER" ] || { echo "non riesco a leggere il modello «prima» o «dopo»"; exit 1; }
+          THRESHOLDS="$RUNNER_TEMP/thresholds.base.json"
+          if git cat-file -e "$BASE_REF:apps/soul/tests/character/thresholds.json" 2>/dev/null; then
+            git show "$BASE_REF:apps/soul/tests/character/thresholds.json" > "$THRESHOLDS"
+            echo "soglie: quelle del ramo base"
+          else
+            cp apps/soul/tests/character/thresholds.json "$THRESHOLDS"
+            echo "soglie: il ramo base non ha il file, valgono quelle della PR (una volta sola)"
+          fi
+          {
+            echo "UGO_CHARACTER_APPROVED=$BEFORE"
+            echo "UGO_CHARACTER_THRESHOLDS=$THRESHOLDS"
+            if [ -n "${{ github.event.inputs.candidate_model || '' }}" ]; then
+              echo "UGO_CHARACTER_CANDIDATE=${{ github.event.inputs.candidate_model }}"
+            else
+              echo "UGO_CHARACTER_CANDIDATE=$AFTER"
+            fi
+          } >> "$GITHUB_ENV"
+          echo "prima: $BEFORE · dopo: $AFTER"
       - run: pnpm turbo build --filter=soul^...
       - name: test di regressione del carattere
         working-directory: apps/soul
