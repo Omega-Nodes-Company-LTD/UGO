@@ -12,7 +12,8 @@
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "start:home": "node dist/home/main.js",
-    "ugo": "tsx src/cli.ts"
+    "ugo": "tsx src/cli.ts",
+    "test:character": "vitest run --config vitest.character.config.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1106.0",

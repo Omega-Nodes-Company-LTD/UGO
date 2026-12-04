@@ -115,3 +115,18 @@ export {
   type LlmChatResult,
   type LlmHistoryTurn,
 } from "./llmClient.js";
+export {
+  RATE_KEYS,
+  centroid,
+  cosine,
+  embeddingDrift,
+  kendallTau,
+  markerRates,
+  replyMarkers,
+  type Drift,
+  type MarkerRates,
+  type RateKey,
+  type ReplyMarkers,
+} from "./characterMetrics.js";
+export { characterVerdict, type ArchetypeMeasure, type Thresholds, type Verdict } from "./characterVerdict.js";
+export { APPROVED_CHAT_MODEL, isApprovedChatModel } from "./approvedModel.js";

@@ -1,0 +1,69 @@
+name: character-regression
+
+# La regressione del carattere al cambio di modello (UGOMKT-9, ADR-141).
+# COSTA DENARO su OpenRouter (qualche centesimo): parte solo quando un cambio può toccare il carattere, mai su ogni push.
+#   - su una PR che tocca il modello approvato, i prompt o ciò che compone il carattere;
+#   - a mano: Actions > character-regression > Run workflow, con il modello candidato.
+# Va reso un controllo OBBLIGATORIO nelle regole del ramo (impostazione di GitHub, fuori dal repository).
+on:
+  pull_request:
+    paths:
+      - "packages/memory/src/approvedModel.ts"
+      - "packages/memory/src/chatRequest.ts"
+      - "packages/prompts/**"
+      - "apps/soul/src/services/council/character.ts"
+      - "apps/soul/src/services/chatService.ts"
+      - "apps/soul/tests/character/**"
+      - ".github/workflows/character-regression.yml"
+  workflow_dispatch:
+    inputs:
+      candidate_model:
+        description: "Il modello da provare (default: quello approvato nel codice, cioè un confronto con sé stesso)"
+        default: ""
+      samples:
+        description: "Campioni per situazione (2-6; ognuno è una chiamata a pagamento)"
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  character:
+    # le PR da fork non hanno il segreto: lì il controllo non può girare, e lo dice (saltato), non passa in silenzio
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    name: character drift (real model)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: il modello "prima" è quello approvato nel ramo BASE
+        # se la PR cambiasse anche la costante, confrontare il nuovo con sé stesso passerebbe sempre
+        run: |
+          BASE_REF="${{ github.event.pull_request.base.sha || 'origin/main' }}"
+          BEFORE=$(git show "$BASE_REF:packages/memory/src/approvedModel.ts" | sed -n 's/^export const APPROVED_CHAT_MODEL = "\(.*\)";$/\1/p')
+          AFTER=$(sed -n 's/^export const APPROVED_CHAT_MODEL = "\(.*\)";$/\1/p' packages/memory/src/approvedModel.ts)
+          [ -n "$BEFORE" ] && [ -n "$AFTER" ] || { echo "non riesco a leggere il modello approvato"; exit 1; }
+          echo "UGO_CHARACTER_APPROVED=$BEFORE" >> "$GITHUB_ENV"
+          if [ -n "${{ github.event.inputs.candidate_model || '' }}" ]; then
+            echo "UGO_CHARACTER_CANDIDATE=${{ github.event.inputs.candidate_model }}" >> "$GITHUB_ENV"
+          else
+            echo "UGO_CHARACTER_CANDIDATE=$AFTER" >> "$GITHUB_ENV"
+          fi
+          echo "prima: $BEFORE"
+      - run: pnpm turbo build --filter=soul^...
+      - name: test di regressione del carattere
+        working-directory: apps/soul
+        run: pnpm test:character
+        env:
+          # ADR-125/131: il fornitore vero, niente stub. Il numero di campioni ha un tetto duro dentro il test.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          UGO_CHARACTER_MODE: compare
+          UGO_CHARACTER_SAMPLES: ${{ github.event.inputs.samples || '3' }}
