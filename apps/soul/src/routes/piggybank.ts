@@ -1,4 +1,5 @@
 import { budgetLedger, feedings, gosini, accounts, type DbClient } from "@ugo/db";
+import { readHungerExemption } from "@ugo/memory";
 import { FEEDING_KINDS } from "@ugo/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -73,6 +74,11 @@ export function registerPiggyBankRoutes(app: FastifyInstance, deps: PiggyBankRou
 
     const fedUsd = Number(fed?.total ?? 0);
     const eatenUsd = Number(eaten?.total ?? 0);
+    /**
+     * UGOMKT-19, ADR-142: lo stesso giudizio del guard di `LlmClient` (stessa funzione), così il
+     * pannello non dice «ha fame» di un abbonato a cui la chat risponde. `hungerExempt` dice PERCHÉ.
+     */
+    const hungerExempt = await readHungerExemption(db, accountId, id);
     return {
       metabolism: house?.on ?? false,
       fedUsd,
@@ -80,7 +86,8 @@ export function registerPiggyBankRoutes(app: FastifyInstance, deps: PiggyBankRou
       balanceUsd: fedUsd - eatenUsd,
       // con il metabolismo spento il saldo si vede lo stesso: si guarda prima
       // di accendere, invece di scoprire una creatura affamata dopo
-      hungry: (house?.on ?? false) && fedUsd - eatenUsd <= 0,
+      hungry: (house?.on ?? false) && hungerExempt === null && fedUsd - eatenUsd <= 0,
+      hungerExempt,
       meals: meals.map((meal) => ({ ...meal, amountUsd: Number(meal.amountUsd) })),
     };
     });
