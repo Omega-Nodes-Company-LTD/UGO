@@ -59,6 +59,12 @@ export const commercialFields = {
       collectedMarginEur: z.number(),
       housesInLoss: z.number().int(),
       perHouse: z.object({ min: z.number(), median: z.number(), max: z.number() }).nullable(),
+      /**
+       * UGOMKT-19: il piano **base** = il prezzo più basso fra i piani assegnati alle case (IVA esclusa), `null` se
+       * nessuna casa ha un piano. È una convenzione dichiarata (il listino non marca un piano come «base»), e serve
+       * solo al CFO per dire se un domestico tipico ci sta dentro. Un solo numero: mai l'etichetta del piano.
+       */
+      basePlanPriceEur: z.number().positive().nullable().optional(),
     })
     .optional(),
 };
@@ -67,6 +73,11 @@ export type CommercialSection = NonNullable<z.infer<typeof commercialFields.comm
 
 const latestOf = (rates: readonly RateInput[]): RateInput | null =>
   [...rates].sort((a, b) => (a.rateDate < b.rateDate ? 1 : a.rateDate > b.rateDate ? -1 : 0))[0] ?? null;
+
+const basePlanPriceOf = (configs: readonly HouseConfig[]): number | null => {
+  const prices = configs.map((house) => house.planPriceEur ?? null).filter((price): price is number => price !== null && price > 0);
+  return prices.length === 0 ? null : Math.min(...prices);
+};
 
 export function buildCommercialSection(
   configs: readonly HouseConfig[],
@@ -122,5 +133,6 @@ export function buildCommercialSection(
     collectedMarginEur: total.collectedMarginEur,
     housesInLoss: total.housesInLoss,
     perHouse: total.perHouse,
+    basePlanPriceEur: basePlanPriceOf(configs),
   };
 }
