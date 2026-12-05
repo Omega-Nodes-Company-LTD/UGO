@@ -1,3 +1,4 @@
+import { generateReportsForAllHouses } from "./services/reception/monthlyReports.js";
 import { resolve } from "node:path";
 import { createDbClient, createScopedDbClient, gosini, accounts, runMigrations, traitSets, type DbClient } from "@ugo/db";
 import { asc, desc, eq } from "drizzle-orm";
@@ -968,6 +969,19 @@ const mortalityTimer = setInterval(() => {
 }, MORTALITY_TICK_MS);
 mortalityTimer.unref();
 periodic.push(mortalityTimer);
+
+/**
+ * UGOMKT-23, ADR-143: il resoconto del mese scorso per i clienti in «modalità impresa». Idempotente, quindi un tick
+ * ogni sei ore basta: il primo del mese lo scrive, gli altri lo riscrivono uguale.
+ */
+const REPORTS_TICK_MS = 6 * 3_600_000;
+const reportsTimer = setInterval(() => {
+  generateReportsForAllHouses(db, dbFor, new Date()).catch((error: unknown) => {
+    app.log.warn(error, "monthly reports tick failed");
+  });
+}, REPORTS_TICK_MS);
+reportsTimer.unref();
+periodic.push(reportsTimer);
 
 const snapshotTimer = setInterval(() => {
   psyche.snapshot().catch((error: unknown) => {

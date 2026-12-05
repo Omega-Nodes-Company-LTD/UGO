@@ -11,6 +11,7 @@ import { COSTS_JS } from "./script/costs.js";
 import { LIFECYCLE_JS } from "./script/lifecycle.js";
 import { COUNCIL_JS } from "./script/council.js";
 import { CUSTOMERS_JS } from "./script/customers.js";
+import { ENTERPRISE_JS } from "./script/enterprise.js";
 import { DATA_JS } from "./script/data.js";
 import { DIAGNOSTICS_JS } from "./script/diagnostics.js";
 import { ADOPTIONS_JS } from "./script/adoptions.js";
@@ -53,6 +54,7 @@ export const ADMIN_SCRIPT = [
   ROOMS_JS,
   FEEDS_JS,
   CUSTOMERS_JS,
+  ENTERPRISE_JS,
   PROPS_JS,
   PRINTS_JS,
   ALBUM_JS,

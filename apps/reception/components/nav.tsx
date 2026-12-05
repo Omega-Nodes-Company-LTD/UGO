@@ -9,6 +9,7 @@ const ROOMS = [
   { href: "/lavori", label: "I lavori" },
   { href: "/ticket", label: "I ticket" },
   { href: "/conversazioni", label: "Le conversazioni" },
+  { href: "/resoconto", label: "Il resoconto" },
   { href: "/branco", label: "Il branco" },
   { href: "/impostazioni", label: "Impostazioni" },
 ] as const;

@@ -229,6 +229,8 @@ export function registerCustomersRoutes(app: FastifyInstance, deps: CustomersDep
       hasContactEmail: customer.contactEmailHash !== null,
       rewardsThisWeek: Number(givenThisWeek?.count ?? 0),
       knowledgeEpoch: customer.knowledgeEpoch,
+      // UGOMKT-23, ADR-143: `open` o `approved_only`
+      answerMode: customer.answerMode,
       createdAt: customer.createdAt.toISOString(),
       archivedAt: customer.archivedAt?.toISOString() ?? null,
       gosini: assigned,
