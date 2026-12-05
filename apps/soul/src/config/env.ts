@@ -1,5 +1,6 @@
 import {
   DEFAULT_CHAT_MODEL,
+  isApprovedChatModel,
   DEFAULT_EMBED_MODEL,
   DEFAULT_PROVIDERS,
   DEFAULT_STT_MODEL,
@@ -92,6 +93,15 @@ export const soulEnvSchema = z.object({
   OPENROUTER_CHAT_MODEL: z.preprocess(
     (value) => (value === "" ? undefined : value),
     z.string().min(1).default(DEFAULT_CHAT_MODEL),
+  ),
+  /**
+   * UGOMKT-9, ADR-141: un modello di chat che il test di regressione del carattere non ha approvato ferma il boot.
+   * «Acceso» vuol dire: so che questo modello non è stato misurato e lo voglio lo stesso (una casa che sceglie il suo,
+   * ADR-132). Il carattere di UGO non è più garantito da un controllo, e lo dice il registro all'avvio.
+   */
+  UGO_ALLOW_UNAPPROVED_MODEL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.enum(["on", "off"]).default("off"),
   ),
   /**
    * L'elenco chiuso e ORDINATO dei fornitori (ADR-125 §3): in testa quelli che
@@ -353,6 +363,17 @@ export const soulEnvSchema = z.object({
         "UGO_CHAT_LOCAL_FIRST non esiste più (ADR-124): l'ordine della catena è " +
         "solo OpenRouter (ADR-131). Togli la riga.",
       path: ["UGO_CHAT_LOCAL_FIRST"],
+    });
+  }
+  // ADR-141: cambiare modello è cambiare carattere. Un modello non approvato dal test si sceglie a occhi aperti.
+  if (env.UGO_ALLOW_UNAPPROVED_MODEL !== "on" && !isApprovedChatModel(env.OPENROUTER_CHAT_MODEL)) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        `OPENROUTER_CHAT_MODEL=${env.OPENROUTER_CHAT_MODEL} non è il modello approvato (ADR-141): il test di regressione ` +
+        "del carattere non l'ha misurato. Fallo girare (pnpm --filter soul test:character) e approvalo in " +
+        "packages/memory/src/approvedModel.ts, oppure scegli UGO_ALLOW_UNAPPROVED_MODEL=on.",
+      path: ["OPENROUTER_CHAT_MODEL"],
     });
   }
   // ADR-139: i pagamenti accesi senza l'incassatore sono una prova che non può convertirsi

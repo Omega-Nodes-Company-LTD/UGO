@@ -1,3 +1,4 @@
+import { isApprovedChatModel } from "@ugo/memory";
 import { httpProbe, probeDb, probeMqtt, type ProbeReading } from "./probes.js";
 import { dreamReading, perceptionProbe } from "./readings.js";
 import type { DiagnosticsDeps } from "./deps.js";
@@ -158,7 +159,11 @@ export function catalogue(deps: DiagnosticsDeps): Spec[] {
               Promise.resolve({
                 ms: 0,
                 reached: true,
-                detail: `${chatModel} · dichiarato, non sondato: una prova sarebbe una chiamata pagata`,
+                detail:
+                  `${chatModel} · dichiarato, non sondato: una prova sarebbe una chiamata pagata · ` +
+                  (isApprovedChatModel(chatModel)
+                    ? "approvato dal test del carattere (ADR-141)"
+                    : "NON approvato dal test del carattere: il suo carattere non è misurato (ADR-141)"),
               }),
           }),
       hint:

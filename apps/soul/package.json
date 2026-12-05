@@ -7,12 +7,13 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run src",
+    "test": "vitest run src tests/character/scenarios.unit.test.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "start:home": "node dist/home/main.js",
-    "ugo": "tsx src/cli.ts"
+    "ugo": "tsx src/cli.ts",
+    "test:character": "vitest run --config vitest.character.config.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1106.0",

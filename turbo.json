@@ -28,6 +28,21 @@
         "build"
       ]
     },
+    "test:character": {
+      "dependsOn": [
+        "build",
+        "^build"
+      ],
+      "cache": false,
+      "passThroughEnv": [
+        "OPENROUTER_API_KEY",
+        "UGO_CHARACTER_*",
+        "DOCKER_HOST",
+        "TESTCONTAINERS_*",
+        "HTTP_PROXY",
+        "HTTPS_PROXY"
+      ]
+    },
     "test:integration": {
       "dependsOn": [
         "build",

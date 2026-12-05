@@ -1,4 +1,4 @@
-import { DEFAULT_CHAT_MODEL, DEFAULT_PROVIDERS, DEFAULT_TTS_MODEL } from "@ugo/memory";
+import { APPROVED_CHAT_MODEL, DEFAULT_CHAT_MODEL, DEFAULT_PROVIDERS, DEFAULT_TTS_MODEL } from "@ugo/memory";
 import { describe, expect, it } from "vitest";
 import { appDatabaseUrl, audioStorageFromEnv, soulEnvSchema } from "./env.js";
 
@@ -108,6 +108,19 @@ describe("OpenRouter, unico varco (ADR-125)", () => {
     expect(env.OPENROUTER_CHAT_MODEL).toBe(DEFAULT_CHAT_MODEL);
     expect(env.OPENROUTER_TTS_MODEL).toBe(DEFAULT_TTS_MODEL);
     expect(env.OPENROUTER_PROVIDERS).toEqual([...DEFAULT_PROVIDERS]);
+  });
+
+  it("un modello di chat non approvato ferma il boot (ADR-141), salvo UGO_ALLOW_UNAPPROVED_MODEL=on", () => {
+    const refused = soulEnvSchema.safeParse({ ...base, OPENROUTER_CHAT_MODEL: "altro/modello-nuovo" });
+    expect(refused.success).toBe(false);
+    expect(refused.error?.issues.some((i) => i.path[0] === "OPENROUTER_CHAT_MODEL")).toBe(true);
+    expect(parse({ OPENROUTER_CHAT_MODEL: "altro/modello-nuovo", UGO_ALLOW_UNAPPROVED_MODEL: "on" }).OPENROUTER_CHAT_MODEL).toBe(
+      "altro/modello-nuovo",
+    );
+    // il modello approvato, anche scritto esplicitamente, passa senza il permesso
+    expect(parse({ OPENROUTER_CHAT_MODEL: APPROVED_CHAT_MODEL }).OPENROUTER_CHAT_MODEL).toBe(APPROVED_CHAT_MODEL);
+    // il permesso non vale se scritto a metà: solo "on" o "off"
+    expect(soulEnvSchema.safeParse({ ...base, UGO_ALLOW_UNAPPROVED_MODEL: "si" }).success).toBe(false);
   });
 
   it("una stringa vuota (i default vuoti del compose) vale come assente", () => {

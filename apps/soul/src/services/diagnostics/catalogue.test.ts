@@ -1,4 +1,7 @@
+import { APPROVED_CHAT_MODEL } from "@ugo/memory";
 import { describe, expect, it } from "vitest";
+import { catalogue } from "./catalogue.js";
+import type { DiagnosticsDeps } from "./deps.js";
 import { dreamReading, facultyLine } from "./readings.js";
 
 /**
@@ -91,5 +94,26 @@ describe("il sogno, e cosa lo sta aspettando", () => {
     const reading = await dreamReading(() => Promise.resolve(hoursAgo(3)), undefined);
     expect(reading.detail).toBe("ultimo sogno 3 ore fa");
     expect(reading.hint).toBeUndefined();
+  });
+});
+
+/**
+ * UGOMKT-9, ADR-141: la riga del provider dice se il modello è quello che il test del carattere ha approvato. Un pannello
+ * che mostra solo il nome del modello lascia pensare che un modello qualsiasi sia lo stesso.
+ */
+describe("la riga del provider e il modello approvato", () => {
+  const providerDetail = async (chatModel: string): Promise<string | undefined> => {
+    const deps = { chatModel, mqtt: {}, db: {} } as unknown as DiagnosticsDeps;
+    const entry = catalogue(deps).find((spec) => spec.id === "provider");
+    return (await entry?.probe?.())?.detail;
+  };
+
+  it("il modello approvato lo dice", async () => {
+    expect(await providerDetail(APPROVED_CHAT_MODEL)).toContain("approvato dal test del carattere");
+    expect(await providerDetail(APPROVED_CHAT_MODEL)).not.toContain("NON approvato");
+  });
+
+  it("un altro modello dice che il suo carattere non è misurato", async () => {
+    expect(await providerDetail("altro/modello-nuovo")).toContain("NON approvato");
   });
 });

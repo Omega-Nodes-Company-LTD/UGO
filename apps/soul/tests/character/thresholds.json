@@ -1,0 +1,11 @@
+{
+  "status": "uncalibrated",
+  "note": "Le soglie si ricavano dalla calibrazione (modello approvato contro sé stesso) PRIMA di guardare un candidato. Finché lo stato non è 'calibrated' il confronto rifiuta di dare un verdetto.",
+  "thresholds": {
+    "maxDriftRatio": 0,
+    "maxRateDelta": 0,
+    "maxWordsDelta": 0,
+    "minOrderTau": 0,
+    "minSpreadRatio": 0
+  }
+}
