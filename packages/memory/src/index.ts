@@ -92,7 +92,12 @@ export {
 } from "./abstain.js";
 export { asksForAVerdict } from "./reporting.js";
 export { searchTranscripts, type RetrievedTranscript } from "./transcripts.js";
-export { searchCustomerChunks, type RetrievedCustomerChunk } from "./customerChunks.js";
+export {
+  searchCustomerChunks,
+  searchCustomerChunksByVector,
+  type ChunkSearchOptions,
+  type RetrievedCustomerChunk,
+} from "./customerChunks.js";
 export { searchHouseChunks, type RetrievedHouseChunk } from "./houseChunks.js";
 export { type TokenUsage } from "./pricing.js";
 export {
@@ -105,6 +110,9 @@ export {
   type ChatChannel,
   type ChatMessage,
 } from "./chatRequest.js";
+export { citedNumbers, verifyCitations, type CitationResult, type SourceBlock } from "./citation.js";
+export { monthlyReport, type MonthlyReport, type QuestionEvent, type QuestionOutcome } from "./closedQuestions.js";
+export { detectHealthSignals, type HealthSignal } from "./healthGuard.js";
 export {
   LlmClient,
   DEGRADED_REPLY,

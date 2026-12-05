@@ -68,6 +68,12 @@ export const customerDocuments = pgTable(
     indexedAt: timestamp("indexed_at", { withTimezone: true }),
     status: customerSourceStatus("status").notNull().default("pending"),
     lastError: text("last_error"),
+    /**
+     * UGOMKT-23, ADR-143: il titolare ha letto e approvato questo documento come fonte di risposte. `null` = non
+     * approvato, e in «modalità impresa» non risponde. Una nuova versione è una nuova riga (si carica di nuovo), e
+     * una riga nuova nasce non approvata: l'approvazione non sopravvive a una modifica del file.
+     */
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
   },
   (table) => [
     index("customer_documents_customer_idx").on(table.customerId),

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  check,
   foreignKey,
   index,
   integer,
@@ -66,6 +67,12 @@ export const customers = pgTable(
      * non è nel database.
      */
     contactEmailHash: text("contact_email_hash"),
+    /**
+     * UGOMKT-23, ADR-143: `open` (com'era: risponde da tutto ciò che è indicizzato) oppure `approved_only` («modalità
+     * impresa»): solo dai documenti approvati dal titolare, con la fonte in ogni risposta. È una scelta della casa
+     * per quel cliente, non una manopola del carattere (regola 13).
+     */
+    answerMode: text("answer_mode").notNull().default("open"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
   },
@@ -75,6 +82,7 @@ export const customers = pgTable(
     unique("customers_account_contact_uq").on(table.accountId, table.contactEmailHash),
     // the target of the composite keys that pin a ticket to one house
     unique("customers_account_id_uq").on(table.accountId, table.id),
+    check("customers_answer_mode", sql`${table.answerMode} in ('open', 'approved_only')`),
   ],
 );
 
