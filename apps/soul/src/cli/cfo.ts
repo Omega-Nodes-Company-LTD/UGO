@@ -1,4 +1,5 @@
 import { renderCommercial } from "./cfoCommercial.js";
+import { renderHunger } from "./cfoHunger.js";
 import { MIN_GOSINO_MONTHS, numbersSchema, type Numbers } from "./costReport.js";
 
 /**
@@ -120,6 +121,8 @@ export function renderCfo(numbers: Numbers): string {
   }
 
   if (numbers.commercial !== undefined) renderCommercial(out, numbers.commercial, numbers.generatedAt);
+
+  renderHunger(out, numbers);
 
   out.push("## Proiezione (lineare, non una previsione)");
   out.push("");

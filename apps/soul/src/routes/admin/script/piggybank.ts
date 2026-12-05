@@ -12,9 +12,16 @@ async function loadPiggyBank() {
   if (WHO === "") { $("bank-summary").innerHTML = ""; return; }
   const bank = await call("/v1/gosini/" + encodeURIComponent(WHO) + "/piggybank", {});
 
+  // UGOMKT-19, ADR-142: il pannello dice la stessa cosa che fa la chat — uno stato esente non è «sazio»
+  const EXEMPT = {
+    subscription: "non si applica: la casa ha un abbonamento attivo o in prova (il tetto giornaliero resta)",
+    work: "non si applica: lavora, ha clienti assegnati (il tetto giornaliero resta)",
+  };
   const state = !bank.metabolism
     ? '<span class="muted">metabolismo spento: mangia dal budget di casa come sempre</span>'
-    : bank.hungry
+    : bank.hungerExempt
+      ? '<span class="muted">fame ' + EXEMPT[bank.hungerExempt] + "</span>"
+      : bank.hungry
       ? '<b class="err">ha fame</b> — il salvadanaio è vuoto, e finché resta così risponde che ha fame'
       : '<b class="ok">sazio</b>';
 

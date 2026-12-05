@@ -480,8 +480,11 @@ export const ACCOUNT_PAGES = `
        quello che consuma parlando. A saldo vuoto ha fame e te lo dice, invece di continuare a
        spendere il budget di casa. <b>Non allarga niente</b>: il tetto giornaliero qui sopra
        resta il muro esterno per tutti.</p>
+    <p class="lede"><b>Non vale per chi paga né per chi lavora.</b> Con un abbonamento attivo o in
+       prova nessun gosino della casa ha fame, e nemmeno un gosino con clienti assegnati: il costo
+       lo ferma il tetto giornaliero, non la pancia.</p>
     <p class="lede">Il salvadanaio di ognuno sta nella sua pagina <b>Il suo salvadanaio</b>.
-       Guardali prima di accendere: chi è a zero smetterà di parlare finché non mangia.</p>
+       Guardali prima di accendere: chi è a zero (e non è esente) smetterà di parlare finché non mangia.</p>
     <div class="row" style="align-items:center">
       <button id="meta-toggle" class="ghost" data-testid="meta-toggle">—</button>
       <span id="meta-state" data-testid="meta-state" class="lede" style="margin:0;flex:1 1 14rem"></span>

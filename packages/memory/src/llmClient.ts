@@ -16,6 +16,7 @@ import {
   type ChatChannel,
   type ChatTurn,
 } from "./chatRequest.js";
+import { readHungerExemption } from "./hunger.js";
 import { recordSpend } from "./ledger.js";
 import type { TokenUsage } from "./pricing.js";
 import { textCompletionBody } from "./textRequest.js";
@@ -166,7 +167,9 @@ export class LlmClient {
    * lavoro di ieri paga le parole di oggi.
    *
    * `undefined` quando la casa non ha il metabolismo acceso — e allora vale
-   * solo il tetto di famiglia, esattamente come prima di questo ADR.
+   * solo il tetto di famiglia, esattamente come prima di questo ADR — **e anche
+   * quando il gosino è esente dalla fame** (UGOMKT-19, ADR-142: un abbonato, o
+   * un gosino da lavoro). Il saldo, per chi vuole guardarlo, lo dà la rotta.
    */
   public async piggyBankUsd(): Promise<number | undefined> {
     const [house] = await this.options.db
@@ -174,6 +177,7 @@ export class LlmClient {
       .from(accounts)
       .where(eq(accounts.id, this.accountId));
     if (house?.on !== true) return undefined;
+    if ((await readHungerExemption(this.options.db, this.accountId, this.gosinoId)) !== null) return undefined;
 
     const [fed] = await this.options.db
       .select({ total: sql<string>`coalesce(sum(${feedings.amountUsd}), 0)` })
