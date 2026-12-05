@@ -161,6 +161,7 @@ export function registerCustomerSourcesRoutes(
           uploadedAt: customerDocuments.uploadedAt,
           indexedAt: customerDocuments.indexedAt,
           status: customerDocuments.status,
+          approvedAt: customerDocuments.approvedAt,
         })
         .from(customerDocuments)
         .where(eq(customerDocuments.customerId, scope.customerId))
@@ -192,6 +193,7 @@ export function registerCustomerSourcesRoutes(
         filename: safeDecrypt(document.filename, dataKey),
         uploadedAt: document.uploadedAt.toISOString(),
         indexedAt: document.indexedAt?.toISOString() ?? null,
+        approvedAt: document.approvedAt?.toISOString() ?? null,
       })),
       mailAccounts: mail.map((account) => ({
         ...account,

@@ -9,6 +9,7 @@ import {
   type DbClient,
 } from "@ugo/db";
 import {
+  detectHealthSignals,
   searchCustomerChunks,
   type EmbeddingsClient,
   type ChatLlm,
@@ -24,6 +25,7 @@ import { and, desc, eq, gt, ne } from "drizzle-orm";
 import { characterFrom } from "../council/character.js";
 import type { AuditLogger } from "../auditLog.js";
 import type { AnswerCache } from "./answerCache.js";
+import { answerFromApproved, isApprovedOnly, recordQuestionEvent, SENSITIVE_REPLY } from "./approvedAnswer.js";
 import type { CustomerContext } from "./customerAuth.js";
 import type { CustomerQuota } from "./customerQuota.js";
 import type { GithubLiveService } from "./githubLiveService.js";
@@ -224,6 +226,21 @@ export class CustomerChatService {
       return { kind: "ok", reply: CUSTOMER_BUDGET_REPLY, degraded: true, cached: false };
     }
 
+    // UGOMKT-23, ADR-143: in «modalità impresa» la guardia sanitaria viene PRIMA di tutto, anche del ticket esplicito:
+    // un titolo di ticket è un testo salvato. Se scatta, niente fornitore e niente testo: si conta e basta.
+    const approvedOnly = await isApprovedOnly(db, context.customerId);
+    if (approvedOnly && detectHealthSignals(request.text).flagged) {
+      const clock = await this.houseClock(context.accountId);
+      await recordQuestionEvent(db, {
+        accountId: context.accountId,
+        customerId: context.customerId,
+        timezone: clock?.timezone ?? "UTC",
+        at,
+        outcome: "blocked-sensitive",
+      });
+      return { kind: "ok", reply: SENSITIVE_REPLY, degraded: false, cached: false, ...this.mood(gosinoId) };
+    }
+
     // the deterministic shortcut: an explicit "apri un ticket: ..." never
     // spends a token — the request is already in the customer's own words
     const shortcut = TICKET_PREFIX.exec(request.text.trim());
@@ -233,6 +250,8 @@ export class CustomerChatService {
       await this.persistTurns(request, reply, at, { ticketId });
       return { kind: "ok", reply, degraded: false, cached: false, ticketId, ...this.mood(gosinoId) };
     }
+
+    if (approvedOnly) return this.handleApprovedOnly(request, at);
 
     // a guide is a question like the others: quota, cache and budget valgono.
     // Il flag deriva dalla DOMANDA, così il replay dalla cache lo conserva.
@@ -301,6 +320,69 @@ export class CustomerChatService {
       ...(guide && !result.degraded && { guide }),
       ...this.mood(gosinoId),
       ...(result.costUsd !== undefined && { costUsd: result.costUsd }),
+    };
+  }
+
+  private async houseClock(accountId: string): Promise<HouseClock | undefined> {
+    const [house] = await this.dbOf(accountId)
+      .select({ timezone: accounts.timezone, locale: accounts.locale })
+      .from(accounts)
+      .where(eq(accounts.id, accountId));
+    return house === undefined ? undefined : { timezone: house.timezone, locale: house.locale };
+  }
+
+  /**
+   * «Modalità impresa» (UGOMKT-23, ADR-143). Niente cache: una risposta ricordata sopravviverebbe alla revoca di un
+   * documento, e la fonte che cita non sarebbe più approvata. Il costo è quello di una chiamata in più, dichiarato.
+   */
+  private async handleApprovedOnly(request: CustomerChatRequest, at: Date): Promise<CustomerChatResult> {
+    const { context, gosinoId } = request;
+    const db = this.dbOf(context.accountId);
+    const clock = await this.houseClock(context.accountId);
+    const timezone = clock?.timezone ?? "UTC";
+    const [customer] = await db
+      .select({ name: customers.name })
+      .from(customers)
+      .where(eq(customers.id, context.customerId));
+    const answer = await answerFromApproved(
+      {
+        db,
+        dataKey: this.deps.dataKey,
+        embedder: this.deps.embedder,
+        llm: this.deps.llmFor(context.accountId, gosinoId, clock),
+      },
+      {
+        accountId: context.accountId,
+        customerId: context.customerId,
+        customerName: customer?.name ?? "cliente",
+        text: request.text,
+        timezone,
+        at,
+        history: await this.loadHistory(request, at),
+      },
+    );
+    if (answer.kind === "blocked") {
+      // il testo non si salva: solo il conto
+      await recordQuestionEvent(db, { accountId: context.accountId, customerId: context.customerId, timezone, at, outcome: "blocked-sensitive" });
+      return { kind: "ok", reply: answer.reply, degraded: false, cached: false, ...this.mood(gosinoId) };
+    }
+    await this.persistTurns(request, answer.reply, at, { degraded: answer.kind === "degraded", ...answer.spend });
+    if (answer.kind !== "degraded") {
+      await recordQuestionEvent(db, {
+        accountId: context.accountId,
+        customerId: context.customerId,
+        timezone,
+        at,
+        outcome: answer.kind === "answer" ? "answered" : "handed-to-person",
+      });
+    }
+    return {
+      kind: "ok",
+      reply: answer.reply,
+      degraded: answer.kind === "degraded",
+      cached: false,
+      ...this.mood(gosinoId),
+      ...(answer.spend.costUsd !== undefined && { costUsd: answer.spend.costUsd }),
     };
   }
 

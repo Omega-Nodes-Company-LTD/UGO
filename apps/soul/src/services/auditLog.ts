@@ -72,6 +72,10 @@ export const AUDIT_VERBS = [
   "ticket_status_changed",
   /** una fonte di conoscenza collegata a un cliente (ADR-054) */
   "customer_source_added",
+  /** UGOMKT-23: il titolare approva o revoca un documento come fonte di risposte (ADR-143) */
+  "customer_document_approval_set",
+  /** UGOMKT-23: un cliente passa a «solo da documenti approvati» o torna com'era (ADR-143) */
+  "customer_answer_mode_set",
   /** ADR-057: un volto ignoto ha preso un nome — chi ha insegnato cosa */
   "face_claimed",
   /** un'impronta ignota distrutta dal pannello, una per una */

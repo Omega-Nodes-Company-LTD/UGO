@@ -72,6 +72,9 @@ export interface ExportBundle {
   games: unknown[];
   /** ADR-128: solo i numeri delle chiamate a cui ha risposto un gosino */
   phoneCalls: unknown[];
+  /** UGOMKT-23, ADR-143: gli esiti delle domande in «modalità impresa» e i resoconti: numeri, mai testo */
+  customerQuestionEvents: unknown[];
+  monthlyReports: unknown[];
   /** ADR-089: la casa stessa, e tutto ciò che nessuno aveva mai portato fuori */
   account: unknown[];
   rooms: unknown[];
@@ -310,6 +313,8 @@ export class ExportService {
       memoryBeings,
       auditLog,
       phoneCallRows,
+      questionEventRows,
+      monthlyReportRows,
     ] = await Promise.all([
       rows(sql`select id, slug, name, kind, timezone, locale, daily_budget_usd, metabolism,
                       created_at
@@ -383,6 +388,12 @@ export class ExportService {
       rows(sql`select id, gosino_id, call_ref, customer_id, started_at, last_turn_at, turns,
                       handovers, cost_usd, outcome
                from phone_calls where account_id = ${accountId} order by started_at`),
+      // UGOMKT-23, ADR-143: solo esiti e conteggi di «modalità impresa», mai un testo: è tutto ciò che il database ne sa
+      rows(sql`select id, customer_id, month, outcome, at
+               from customer_question_events where account_id = ${accountId} order by at`),
+      rows(sql`select id, customer_id, month, received, closed_alone, answered_then_ticket, handed_to_person,
+                      blocked_sensitive, generated_at
+               from monthly_reports where account_id = ${accountId} order by month`),
     ]);
 
     return {
@@ -421,6 +432,8 @@ export class ExportService {
       houseChunks: this.decryptColumn(houseChunks),
       games: this.decryptColumn(gameRows, ["secret"]),
       phoneCalls: phoneCallRows,
+      customerQuestionEvents: questionEventRows,
+      monthlyReports: monthlyReportRows,
       account,
       places: placeRows,
       rooms,

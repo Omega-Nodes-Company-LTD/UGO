@@ -147,3 +147,4 @@ Questa directory accoglie le **nuove** decisioni, a partire da **ADR-012**.
 | [139](./139-il-ciclo-dell-abbonamento.md) | Il ciclo dell'abbonamento: prova senza carta, disdetta, recesso, e chi dice «pagato» (fase 2 di UGOMKT-8, spenta di default) | In lavoro |
 | [140](./140-il-webhook-di-stripe.md) | Il webhook di Stripe: la parte che si prova senza il fornitore (firma e pagamento delle adozioni) | In lavoro |
 | [141](./141-il-carattere-al-cambio-di-modello.md) | Il carattere al cambio di modello: una promessa che si misura (UGOMKT-9; controllo non ancora calibrato) | In lavoro |
+| [143](./143-l-offerta-imprese-risposte-da-documenti-approvati.md) | L'offerta imprese: risposte da documenti approvati, con fonte (UGOMKT-23; proposta, bloccata da UGOMKT-2) | Proposta |

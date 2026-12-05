@@ -114,11 +114,15 @@ async function loadCustomerSources() {
   for (const d of src.documents) {
     parts.push(line("cust-doc-del", d.id, escape(d.filename),
       SOURCE_STATE[d.status] + " · " + Math.ceil(d.sizeBytes / 1024) + " KB" +
-      (d.indexedAt ? " · indicizzato" : "")));
+      (d.indexedAt ? " · indicizzato" : "") +
+      (d.approvedAt ? " · <b>approvato</b> il " + d.approvedAt.slice(0, 10) : " · non approvato") +
+      ' <button class="ghost cust-doc-approve" data-src="' + d.id + '" data-approved="' + (d.approvedAt ? "1" : "0") +
+      '" data-testid="cust-doc-approve">' + (d.approvedAt ? "revoca" : "approva") + "</button>"));
   }
   $("cust-sources").innerHTML = parts.length === 0
     ? '<p class="empty">Nessuna fonte: il gosino risponder\\u00e0 solo di ticket e conversazioni.</p>'
     : parts.join("");
+  await loadEnterprise();
 }
 
 $("cust-go").addEventListener("click", async () => {

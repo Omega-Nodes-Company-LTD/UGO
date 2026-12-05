@@ -75,3 +75,4 @@ export { subscriptionReceipts } from "./receipts.js";
 export { paymentEvents } from "./payments.js";
 export { PRIME_GOSINO_ID } from "./self.js";
 export { phoneCalls, PHONE_OUTCOMES } from "./phone.js";
+export { customerQuestionEvents, monthlyReports } from "./question-events.js";

@@ -82,6 +82,24 @@ export const CUSTOMER_PAGES = `
        da <b>leggere soltanto</b>, documenti nel bucket privato. Le credenziali entrano cifrate
        e non escono mai più.</p>
     <div id="cust-sources"></div>
+
+    <h3>Come risponde (modalità impresa)</h3>
+    <p class="lede">«Solo da documenti approvati»: il gosino risponde <b>soltanto</b> con ciò che dicono i documenti che
+       hai approvato qui sopra, e ogni risposta porta la <b>fonte</b>. Repository ed email non rispondono. Se non
+       trova un documento che risponda, passa la domanda a una persona. Le domande che parlano di salute non
+       arrivano al modello e non vengono salvate. È una scelta per questo cliente, non una regolazione del carattere.</p>
+    <div class="row" style="align-items:center">
+      <select id="cust-mode" data-testid="cust-mode">
+        <option value="open">come prima: da tutto ciò che sa</option>
+        <option value="approved_only">solo da documenti approvati, con la fonte</option>
+      </select>
+      <button id="cust-mode-go" data-testid="cust-mode-go">Salva</button>
+    </div>
+    <div id="cust-mode-msg"></div>
+    <h3>Resoconto mensile</h3>
+    <p class="lede">Quante domande sono arrivate e quante UGO ha chiuso da solo: risposta con fonte e nessun ticket
+       dello stesso cliente nei tre giorni dopo. Solo numeri, nessun testo.</p>
+    <div id="cust-reports" data-testid="cust-reports"></div>
     <div class="row" style="margin-top:.5rem">
       <div><label for="cust-repo-url">Repository (URL git)</label>
         <input id="cust-repo-url" data-testid="cust-repo-url" placeholder="https://github.com/studio/progetto"></div>

@@ -63,6 +63,7 @@ import type { DiagnosticsDeps } from "./services/diagnostics/deps.js";
 import { registerMeetingArchiveRoutes } from "./routes/meetingArchive.js";
 import { registerMeetingsRoutes } from "./routes/meetings.js";
 import { registerCustomersRoutes } from "./routes/customers.js";
+import { registerCustomerApprovalRoutes } from "./routes/customerApproval.js";
 import { registerCustomerSourcesRoutes } from "./routes/customerSources.js";
 import { registerPrintRoutes } from "./routes/prints.js";
 import { registerFeedRoutes } from "./routes/feeds.js";
@@ -762,6 +763,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         // ADR-093: l'oblio cancella anche i documenti dal bucket
         ...(customers.docsStorage !== undefined && { docsStorage: customers.docsStorage }),
       });
+      registerCustomerApprovalRoutes(app, { db: options.db, guard, audit });
       registerCustomerSourcesRoutes(app, {
         db: options.db,
         guard,

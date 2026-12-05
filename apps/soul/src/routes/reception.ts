@@ -8,6 +8,7 @@ import {
   tickets,
   withAccount,
   type DbClient,
+  monthlyReports,
 } from "@ugo/db";
 import {
   decryptText,
@@ -132,6 +133,31 @@ export function registerReceptionRoutes(app: FastifyInstance, deps: ReceptionDep
       // accanto al bottone senza una chiamata in più
       rewards: await deps.reward.allowance(context.customerId, new Date(), context.accountId),
     };
+  });
+
+  /**
+   * UGOMKT-23, ADR-143: i resoconti mensili **del cliente che chiede**, mai quelli di un altro: solo numeri, nessun
+   * testo. Il cliente vede quante domande sono arrivate e quante UGO ha chiuso da solo.
+   */
+  app.get("/v1/reception/reports", { preHandler: gate }, async (request, reply) => {
+    const context = request.receptionCustomer;
+    if (context === null) return problem(reply, 401, "Unauthorized");
+    const reports = await inHouse(context, (tx) =>
+      tx
+        .select({
+          month: monthlyReports.month,
+          received: monthlyReports.received,
+          closedAlone: monthlyReports.closedAlone,
+          answeredThenTicket: monthlyReports.answeredThenTicket,
+          handedToPerson: monthlyReports.handedToPerson,
+          blockedSensitive: monthlyReports.blockedSensitive,
+        })
+        .from(monthlyReports)
+        .where(and(eq(monthlyReports.customerId, context.customerId), eq(monthlyReports.accountId, context.accountId)))
+        .orderBy(desc(monthlyReports.month))
+        .limit(24),
+    );
+    return { reports };
   });
 
   /**
