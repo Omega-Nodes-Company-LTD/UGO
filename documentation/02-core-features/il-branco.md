@@ -1,8 +1,8 @@
 ---
 title: "Il branco: più gosini, e le cucciolate"
 description: "Come una casa arriva ad avere più gosini: chi può farli nascere, la cucciolata da due genitori, e il pedigree che dice da chi discendono."
-version: "0.43.0"
-last_updated: "2026-12-02"
+version: "0.44.0"
+last_updated: "2026-12-05"
 author: "ThinkPink Studio"
 ---
 
@@ -257,6 +257,15 @@ finito il budget della casa. Basta dargli qualcosa e torna a parlare.
 
 Il metabolismo **stringe soltanto**: il tetto giornaliero della casa resta il limite di
 tutti, e una pancia piena non permette a nessuno di spendere di più.
+
+### Chi non ha mai fame
+
+**Se la casa ha un abbonamento attivo o in prova, nessun gosino ha fame**: non devi riempire
+niente per continuare a parlare con lui. Lo stesso vale per un gosino **da lavoro**, cioè con
+dei clienti assegnati. Nella sua pagina **Il suo salvadanaio** lo vedi scritto: *«non si applica»*.
+
+Resta un solo limite, ed è di costo, non di affetto: il **tetto giornaliero** della casa. Se la
+casa lo raggiunge, UGO dice *«per oggi ho finito le parole»*, e non *«ho fame»*.
 
 ### Quanto costa davvero un gosino
 

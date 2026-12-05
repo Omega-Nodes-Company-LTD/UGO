@@ -147,3 +147,4 @@ Questa directory accoglie le **nuove** decisioni, a partire da **ADR-012**.
 | [139](./139-il-ciclo-dell-abbonamento.md) | Il ciclo dell'abbonamento: prova senza carta, disdetta, recesso, e chi dice «pagato» (fase 2 di UGOMKT-8, spenta di default) | In lavoro |
 | [140](./140-il-webhook-di-stripe.md) | Il webhook di Stripe: la parte che si prova senza il fornitore (firma e pagamento delle adozioni) | In lavoro |
 | [141](./141-il-carattere-al-cambio-di-modello.md) | Il carattere al cambio di modello: una promessa che si misura (UGOMKT-9; controllo non ancora calibrato) | In lavoro |
+| [142](./142-la-fame-non-punisce-chi-paga.md) | La fame non punisce chi paga né chi lavora: l'abbonato e il gosino da lavoro sono esenti, il tetto resta (UGOMKT-19; criterio 1 non ancora dimostrato) | In lavoro |
